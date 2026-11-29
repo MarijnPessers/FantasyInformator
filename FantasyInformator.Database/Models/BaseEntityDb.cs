@@ -1,6 +1,6 @@
 namespace FantasyInformator.Database.Models;
 
-public abstract class BaseEntityDb
+internal abstract class BaseEntityDb
 {
     public Guid Id { get; set; }
 

@@ -2,7 +2,7 @@ using System.Data.Common;
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Resources;
 using FantasyInformator.Database.Settings;
-using FantasyInformator.Shared.Progress;
+using FantasyInformator.Shared.Notices;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -14,7 +14,7 @@ public interface IDatabaseWakeUpService
 {
     /// <summary>
     /// Runs <c>SELECT 1</c> once, without retry. False when the database gives an error or doesn't answer within
-    /// <see cref="DatabaseSettings.WakeUpTimeout"/>; it then reports that the database isn't available.
+    /// <see cref="DatabaseSettings.WakeUpTimeout"/>; it then pins a notice that the database isn't available.
     /// </summary>
     Task<bool> WakeUpAsync(CancellationToken cancellationToken);
 }
@@ -22,8 +22,10 @@ public interface IDatabaseWakeUpService
 internal class DatabaseWakeUpService(
     IDbContextFactory<FantasyInformatorDbContext> contextFactory,
     IOptions<DatabaseSettings> settings,
-    IProgress<ProgressReport> progress) : IDatabaseWakeUpService
+    INoticeBoard noticeBoard) : IDatabaseWakeUpService
 {
+    private const int MaxConnectRetryCount = 255;
+
     private static readonly TimeSpan ConnectRetryInterval = TimeSpan.FromSeconds(10);
 
     public async Task<bool> WakeUpAsync(CancellationToken cancellationToken)
@@ -42,21 +44,21 @@ internal class DatabaseWakeUpService(
         }
         catch (DbException exception)
         {
-            ReportUnavailable(exception);
+            PinUnavailableNotice(exception);
 
             return false;
         }
         catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
-            ReportUnavailable(exception);
+            PinUnavailableNotice(exception);
 
             return false;
         }
     }
 
-    private void ReportUnavailable(Exception exception) =>
-        progress.Report(new ProgressReport(
-            MessageLevel.Error,
+    private void PinUnavailableNotice(Exception exception) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
             Texts.DatabaseUnavailableHeader,
             Texts.DatabaseUnavailableMessage,
             ShowToUser: true,
@@ -67,6 +69,9 @@ internal class DatabaseWakeUpService(
         {
             ConnectTimeout = (int)settings.Value.WakeUpTimeout.TotalSeconds,
             ConnectRetryInterval = (int)ConnectRetryInterval.TotalSeconds,
-            ConnectRetryCount = Math.Clamp((int)(settings.Value.WakeUpTimeout / ConnectRetryInterval), 0, 255),
+            ConnectRetryCount = Math.Clamp(
+                (int)(settings.Value.WakeUpTimeout / ConnectRetryInterval),
+                0,
+                MaxConnectRetryCount),
         }.ConnectionString;
 }

@@ -8,7 +8,7 @@ namespace FantasyInformator.Database.Models.Scoring;
 /// Calculated by the application from <see cref="FantasyScoreDb"/>, never retrieved from Sleeper.
 /// The season comes through the league instance.
 /// </summary>
-public class PlayerSeasonStatsDb : BaseEntityDb
+internal class PlayerSeasonStatsDb : BaseEntityDb
 {
     public Guid PlayerId { get; set; }
 

@@ -10,7 +10,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// Maps the Sleeper users and rosters to the FantasyTeam group.
 /// Links to other records are stubs that hold only the <c>ExternalId</c>.
 /// </summary>
-public static class FantasyTeamMapper
+internal static class FantasyTeamMapper
 {
     /// <summary>Throws when the user id is empty.</summary>
     public static Owner ToOwner(SleeperModels.User user)

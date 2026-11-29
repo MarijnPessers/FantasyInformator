@@ -2,7 +2,7 @@ using FantasyInformator.Database.Models.Leagues;
 
 namespace FantasyInformator.Database.Models.Nfl;
 
-public class SeasonDb : BaseEntityDb
+internal class SeasonDb : BaseEntityDb
 {
     /// <summary>The year the season starts in.</summary>
     public int Year { get; set; }

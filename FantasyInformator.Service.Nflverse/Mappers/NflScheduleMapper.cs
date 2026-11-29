@@ -6,7 +6,7 @@ namespace FantasyInformator.Service.Nflverse.Mappers;
 /// <summary>
 /// Maps a nflverse schedule row to a <c>Game</c> of the Nfl group.
 /// </summary>
-public static class NflScheduleMapper
+internal static class NflScheduleMapper
 {
     private const string EasternTimeZoneId = "America/New_York";
 

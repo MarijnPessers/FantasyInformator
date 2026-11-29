@@ -2,7 +2,7 @@ using FantasyInformator.Database.Models.Leagues;
 
 namespace FantasyInformator.Database.Models.FantasyTeams;
 
-public class FantasyTeamDb : BaseEntityDb
+internal class FantasyTeamDb : BaseEntityDb
 {
     public required string ExternalId { get; set; }
 

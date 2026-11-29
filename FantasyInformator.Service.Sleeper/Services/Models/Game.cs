@@ -4,7 +4,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// One game of the unofficial schedule call. Seen in a live response, not in the Sleeper docs.
 /// Holds only the fields the application uses.
 /// </summary>
-public class Game
+internal class Game
 {
     public string GameId { get; set; } = string.Empty;
 

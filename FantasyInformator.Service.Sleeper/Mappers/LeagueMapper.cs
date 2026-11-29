@@ -10,7 +10,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// Maps the Sleeper league to the League group and the Lineup counts of that league.
 /// Links to other records are stubs that hold only the key (<c>ExternalId</c>, or <c>Year</c> for a season).
 /// </summary>
-public static class LeagueMapper
+internal static class LeagueMapper
 {
     /// <summary>Throws when the name of the league is empty.</summary>
     public static League ToLeague(SleeperModels.League league)

@@ -1,6 +1,6 @@
 namespace FantasyInformator.Database.Models.Leagues;
 
-public class LeagueDb : BaseEntityDb
+internal class LeagueDb : BaseEntityDb
 {
     public required string Name { get; set; }
 

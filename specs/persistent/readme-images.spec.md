@@ -1,23 +1,28 @@
-# READMEs
+# README visuals
 
 ## Choosing a visual
 
-- Make a simple visual with Markdown itself first, such as a Mermaid diagram or a table. When a visual looks complex, ask whether to draw it in draw.io or to try Markdown first.
-- An image file that a README shows sits in the same folder as that README and shows up in the IDE: in its project, or in the solution items for the solution README.
+- Make a visual with Markdown first, such as a Mermaid diagram or a table. When a visual looks complex, ask whether to draw it in draw.io or try Markdown first.
+- An image file sits in the same folder as the README that shows it, and shows in the IDE: in its project, or in the solution items for the solution README.
 
-## Images in the READMEs
+## Image links
 
-Visual Studio caches images in the README preview. Every image link in a README ends with `?t=` and a UTC timestamp, for example `models.drawio.svg?t=20261105003433`. Each time you change a README that holds such a link, or the image file it points to, set the timestamp to the current UTC time in the format `yyyyMMddHHmmss`. Do not use a version number.
+- Visual Studio caches the images in its README preview, so every image link ends with `?t=` and a UTC timestamp in the format `yyyyMMddHHmmss`, such as `models.drawio.svg?t=20261105003433`; never a version number.
+- Each time a README with such a link changes, or the image it points to, set the timestamp to the current UTC time.
 
-## Diagram
+## Models diagram
 
 The models diagram is `FantasyInformator.Domain/models.drawio.svg`, shown in the Models README.
 
-- Every box lists `Id` first and, when the model has one, `ExternalId` second.
-- Every line has only 90-degree corners. The exception is a line between two tables directly above and below each other: it is one straight line.
-- The ends of a line are crow's feet (draw.io ER arrows), not arrows and not text. Two bars mean exactly one, a circle and a fork mean none or many, a bar and a fork mean at least one, a circle and a bar mean none or one.
-- `League` and `Nfl` are at the top of the diagram, always.
+- Every box lists `Id` first and, when the model has one, `ExternalId` second. A read-only property shows `get` in the key column.
+- `League` and `Nfl` are always at the top.
+- Lines have only 90-degree corners. A line between two boxes directly above each other is one straight line.
+- A line ends in crow's feet (draw.io ER arrows), not arrows or text:
+  - Two bars: exactly one
+  - A circle and a fork: none or many
+  - A bar and a fork: at least one
+  - A circle and a bar: none or one
 - The groups (folders) have the same order in the table and in the description below the diagram: League, FantasyTeam, Player, Nfl, Lineup, Scoring, Administration. A new group goes at the end of both.
-- The file has an editable part (the `content` attribute) and a drawn part, the picture that the README preview shows. Update both on every change. The drawn part is plain rectangles, text and lines, so it can be edited by hand. When a box grows or moves, also move the ends of the lines that attach to it. Opening the file in draw.io and saving it redraws the drawn part, which is how to check it.
-- `FantasyInformator.Database/models.drawio.svg` is a copy of the models diagram, without the read-only fields (such as `IsIrEligible`), because the database does not store them. A read-only field shows `get` in the key column.
 - The description below the diagram is plain English, without jargon.
+- The file has an editable part (the `content` attribute) and a drawn part, the picture the README preview shows. Update both on every change. The drawn part is plain rectangles, text and lines, so it can be edited by hand; when a box grows or moves, also move the ends of the lines attached to it. Opening and saving the file in draw.io redraws the drawn part, which shows whether both parts match.
+- `FantasyInformator.Database/models.drawio.svg` is a copy of the models diagram without the read-only properties (such as `IsIrEligible`), because the database doesn't store them. Change it along with the models diagram.

@@ -4,7 +4,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// The league object of <c>GET /league/&lt;league_id&gt;</c>. The user-leagues call returns the same object.
 /// Holds only the fields the application uses.
 /// </summary>
-public class League
+internal class League
 {
     public string LeagueId { get; set; } = string.Empty;
 

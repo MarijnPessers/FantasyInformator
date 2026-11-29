@@ -3,7 +3,7 @@ using FantasyInformator.Database.Models.FantasyTeams;
 namespace FantasyInformator.Database.Models.Lineups;
 
 /// <summary>A place in a lineup that a player can fill, such as QB, Flex or Bench.</summary>
-public class SlotDb : BaseEntityDb
+internal class SlotDb : BaseEntityDb
 {
     /// <summary>The Sleeper code of the slot, such as SUPER_FLEX.</summary>
     public required string ExternalId { get; set; }

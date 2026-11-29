@@ -1,7 +1,7 @@
 using System.Reflection;
 using FantasyInformator.Logic.Extensions;
-using FantasyInformator.Shared.Progress;
-using FantasyInformator.State.Progress;
+using FantasyInformator.Shared.Notices;
+using FantasyInformator.State.Notices;
 using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,9 +14,7 @@ public static class StateServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Binds <see cref="StateSettings"/> and checks it when the application starts, so a missing owner name stops
-        /// the start instead of failing when the owners are first needed. Then registers the mediator, TimeWarp.State,
-        /// the progress reporter (one per user session) and the services of Logic.
+        /// Registers the services of State and Logic, and checks <see cref="StateSettings"/> when the application starts.
         /// </summary>
         public IServiceCollection AddStateServices(IConfiguration configuration)
         {
@@ -26,7 +24,7 @@ public static class StateServiceCollectionExtensions
                 x.Assemblies = [Assembly.GetExecutingAssembly()];
                 _ = x.UseReduxDevTools();
             });
-            _ = services.AddScoped<IProgress<ProgressReport>, ProgressReporter>();
+            _ = services.AddScoped<INoticeBoard, NoticeBoard>();
 
             _ = services.AddOptions<StateSettings>()
                 .Bind(configuration.GetSection(StateSettings.SectionName))

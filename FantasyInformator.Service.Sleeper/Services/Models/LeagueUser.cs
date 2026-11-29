@@ -3,7 +3,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// <summary>
 /// One user of <c>GET /league/&lt;league_id&gt;/users</c>. Holds only the fields the application uses.
 /// </summary>
-public class LeagueUser
+internal class LeagueUser
 {
     public string UserId { get; set; } = string.Empty;
 

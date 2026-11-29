@@ -4,7 +4,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// One roster of <c>GET /league/&lt;league_id&gt;/rosters</c>. Holds only the fields the application uses.
 /// All lists hold Sleeper player ids, which can also be a team abbreviation such as "DET" for a defense.
 /// </summary>
-public class Roster
+internal class Roster
 {
     /// <summary>The number of the roster within its league. It is not unique across leagues.</summary>
     public int RosterId { get; set; }

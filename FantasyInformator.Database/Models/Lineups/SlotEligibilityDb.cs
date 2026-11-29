@@ -3,7 +3,7 @@ using FantasyInformator.Database.Models.Players;
 namespace FantasyInformator.Database.Models.Lineups;
 
 /// <summary>A slot a position can start in. A position has one or more.</summary>
-public class SlotEligibilityDb : BaseEntityDb
+internal class SlotEligibilityDb : BaseEntityDb
 {
     public Guid PositionId { get; set; }
 

@@ -4,7 +4,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// One player of <c>GET /players/nfl</c>, which returns an object keyed by player id.
 /// Holds only the fields the application uses.
 /// </summary>
-public class Player
+internal class Player
 {
     public string PlayerId { get; set; } = string.Empty;
 

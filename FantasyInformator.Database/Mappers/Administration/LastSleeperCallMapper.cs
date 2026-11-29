@@ -3,7 +3,7 @@ using AppAdministration = FantasyInformator.Domain.Administration;
 
 namespace FantasyInformator.Database.Mappers.Administration;
 
-public static class LastSleeperCallMapper
+internal static class LastSleeperCallMapper
 {
     extension(LastSleeperCallDb? lastSleeperCall)
     {

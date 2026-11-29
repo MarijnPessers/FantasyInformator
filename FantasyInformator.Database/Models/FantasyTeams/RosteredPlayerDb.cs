@@ -4,7 +4,7 @@ using FantasyInformator.Database.Models.Players;
 namespace FantasyInformator.Database.Models.FantasyTeams;
 
 /// <summary>A player on the roster of a fantasy team. The league comes through the team.</summary>
-public class RosteredPlayerDb : BaseEntityDb
+internal class RosteredPlayerDb : BaseEntityDb
 {
     public Guid FantasyTeamId { get; set; }
 

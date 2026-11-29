@@ -22,7 +22,7 @@ Every functionality is a separate project. A project's README holds its details.
 | [FantasyInformator.State](FantasyInformator.State/README.md) | Holds the data the app shows, changes it and marks what changed. |
 | [FantasyInformator.Logic](FantasyInformator.Logic/README.md) | Fetches data from Sleeper and nflverse, reads and writes the database, and decides when to save. |
 | [FantasyInformator.Domain](FantasyInformator.Domain/README.md) | The application models, known to every project |
-| [FantasyInformator.Shared](FantasyInformator.Shared/README.md) | The application's own library of shared functionality, such as the progress reports every project uses to report errors and progress, and the mappers |
+| [FantasyInformator.Shared](FantasyInformator.Shared/README.md) | The application's own library of shared functionality, such as the notice board every project uses to tell about errors and progress, and the mappers |
 | [FantasyInformator.Tool.MapGenerator](Tools/FantasyInformator.Tool.MapGenerator/README.md) | Console app that writes the `.Map()` extension methods for every model into a project, just before it compiles |
 | [FantasyInformator.Service.Sleeper](FantasyInformator.Service.Sleeper/README.md) | Retrieval from Sleeper |
 | [FantasyInformator.Service.Nflverse](FantasyInformator.Service.Nflverse/README.md) | Kickoff times from nflverse |

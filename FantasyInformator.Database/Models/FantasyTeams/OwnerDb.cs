@@ -1,6 +1,6 @@
 namespace FantasyInformator.Database.Models.FantasyTeams;
 
-public class OwnerDb : BaseEntityDb
+internal class OwnerDb : BaseEntityDb
 {
     public required string ExternalId { get; set; }
 

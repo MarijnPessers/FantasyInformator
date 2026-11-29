@@ -5,7 +5,7 @@ using FantasyInformator.Domain.Enums;
 
 namespace FantasyInformator.Database.Models.Players;
 
-public class PlayerDb : BaseEntityDb
+internal class PlayerDb : BaseEntityDb
 {
     public required string ExternalId { get; set; }
 

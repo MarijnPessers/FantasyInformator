@@ -8,7 +8,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// Maps the Sleeper players and stat lines to the Player group.
 /// Links to other records are stubs that hold only the key (<c>ExternalId</c>, or <c>Abbreviation</c> for a position).
 /// </summary>
-public static class PlayerMapper
+internal static class PlayerMapper
 {
     /// <summary>Throws when the player id or the team code is empty.</summary>
     public static Player ToPlayer(SleeperModels.Player player)

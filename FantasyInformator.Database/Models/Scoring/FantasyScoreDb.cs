@@ -4,7 +4,7 @@ using FantasyInformator.Database.Models.Players;
 namespace FantasyInformator.Database.Models.Scoring;
 
 /// <summary>The fantasy points a player scored in a game for a league instance.</summary>
-public class FantasyScoreDb : BaseEntityDb
+internal class FantasyScoreDb : BaseEntityDb
 {
     public Guid GameAppearanceId { get; set; }
 

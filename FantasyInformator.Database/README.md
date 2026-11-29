@@ -124,7 +124,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Save list of players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -154,7 +154,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Save list of players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -185,7 +185,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Save list of players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -217,7 +217,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Save list of players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -271,7 +271,7 @@ sequenceDiagram
     participant Caller as ⚙️ Caller ⚙️
     participant Save as 🧩 Save service 🧩
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Get players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -296,7 +296,7 @@ sequenceDiagram
     participant Caller as ⚙️ Caller ⚙️
     participant Save as 🧩 Save service 🧩
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     Caller->>Save: ⚪ Get players ⚪
     Note over Save,Sql: Saving waiting files runs
@@ -334,7 +334,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     rect rgba(0, 200, 0, 0.25)
         Caller->>Save: ⚪ A. Save list of players ⚪
@@ -397,7 +397,7 @@ sequenceDiagram
     participant Save as 🧩 Save service 🧩
     participant Files as 📄 File system 📄
     participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Progress report ✉️
+    participant Progress as ✉️ Notice board ✉️
 
     rect rgba(0, 200, 0, 0.25)
         Caller->>Save: ⚪ A. Save list of players ⚪

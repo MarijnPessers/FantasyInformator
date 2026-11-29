@@ -4,8 +4,8 @@ using TimeWarp.Mediator;
 namespace FantasyInformator.State.Behaviors;
 
 /// <summary>
-/// Runs around every action. It runs the handler inside an activity named after the action, so every progress report
-/// made while it runs carries the same trace ID and the action's name. An action sent by a click starts a new trace;
+/// Runs around every action. It runs the handler inside an activity named after the action, so every notice made
+/// while it runs carries the same trace ID and the action's name. An action sent by a click starts a new trace;
 /// an action sent while another action runs stays in that action's trace.
 /// </summary>
 public sealed class TraceBehavior<TAction, TResponse> : IPipelineBehavior<TAction, TResponse>

@@ -6,7 +6,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// and not yet seen in a live response.
 /// Holds only the fields the application uses.
 /// </summary>
-public class Matchup
+internal class Matchup
 {
     /// <summary>
     /// Player id to the points scored with the scoring of the league. Null when the player did not play.

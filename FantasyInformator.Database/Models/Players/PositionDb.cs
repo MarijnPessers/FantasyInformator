@@ -5,7 +5,7 @@ namespace FantasyInformator.Database.Models.Players;
 /// <summary>
 /// A position a player plays, such as QB or LB. Added when a player arrives with an unknown position.
 /// </summary>
-public class PositionDb : BaseEntityDb
+internal class PositionDb : BaseEntityDb
 {
     public required string Name { get; set; }
 

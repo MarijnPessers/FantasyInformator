@@ -3,7 +3,7 @@ namespace FantasyInformator.Service.Nflverse.Services.Models;
 /// <summary>
 /// One row of the nflverse <c>games.csv</c>. Holds only the columns the application uses.
 /// </summary>
-public class Game
+internal class Game
 {
     public int Season { get; set; }
 

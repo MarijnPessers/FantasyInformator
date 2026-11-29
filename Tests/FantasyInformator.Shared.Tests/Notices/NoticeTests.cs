@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using AutoFixture;
-using FantasyInformator.Shared.Progress;
+using FantasyInformator.Shared.Notices;
 
-namespace FantasyInformator.Shared.Tests.Progress;
+namespace FantasyInformator.Shared.Tests.Notices;
 
 [TestClass]
-public class ProgressReportTests
+public class NoticeTests
 {
     private Fixture _fixture = null!;
 
@@ -14,15 +14,15 @@ public class ProgressReportTests
         _fixture = new Fixture();
 
     [TestMethod]
-    public void CreatedUtc_ShouldBeTheTimeTheReportWasMade_WhenNotSet()
+    public void CreatedUtc_ShouldBeTheTimeTheNoticeWasMade_WhenNotSet()
     {
         var before = DateTime.UtcNow;
 
-        var report = CreateReport();
+        var notice = CreateNotice();
 
         var after = DateTime.UtcNow;
-        Assert.IsTrue(report.CreatedUtc >= before && report.CreatedUtc <= after);
-        Assert.AreEqual(DateTimeKind.Utc, report.CreatedUtc.Kind);
+        Assert.IsTrue(notice.CreatedUtc >= before && notice.CreatedUtc <= after);
+        Assert.AreEqual(DateTimeKind.Utc, notice.CreatedUtc.Kind);
     }
 
     [TestMethod]
@@ -30,9 +30,9 @@ public class ProgressReportTests
     {
         using var activity = new Activity(_fixture.Create<string>()).Start();
 
-        var report = CreateReport();
+        var notice = CreateNotice();
 
-        Assert.AreEqual(activity.TraceId, report.TraceId);
+        Assert.AreEqual(activity.TraceId, notice.TraceId);
     }
 
     [TestMethod]
@@ -40,9 +40,9 @@ public class ProgressReportTests
     {
         Activity.Current = null;
 
-        var report = CreateReport();
+        var notice = CreateNotice();
 
-        Assert.IsNull(report.TraceId);
+        Assert.IsNull(notice.TraceId);
     }
 
     [TestMethod]
@@ -50,9 +50,9 @@ public class ProgressReportTests
     {
         using var activity = new Activity(_fixture.Create<string>()).Start();
 
-        var report = CreateReport();
+        var notice = CreateNotice();
 
-        Assert.AreEqual(activity.OperationName, report.ActivityName);
+        Assert.AreEqual(activity.OperationName, notice.ActivityName);
     }
 
     [TestMethod]
@@ -60,14 +60,14 @@ public class ProgressReportTests
     {
         Activity.Current = null;
 
-        var report = CreateReport();
+        var notice = CreateNotice();
 
-        Assert.IsNull(report.ActivityName);
+        Assert.IsNull(notice.ActivityName);
     }
 
-    private ProgressReport CreateReport() =>
+    private Notice CreateNotice() =>
         new(
-            _fixture.Create<MessageLevel>(),
+            _fixture.Create<NoticeLevel>(),
             _fixture.Create<string>(),
             _fixture.Create<string>(),
             _fixture.Create<bool>(),

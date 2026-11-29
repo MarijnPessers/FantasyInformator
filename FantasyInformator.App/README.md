@@ -48,11 +48,11 @@ await sender.Send(new DatabaseState.DatabaseWakeUpAction(), CancellationToken.No
 
 ## Toasts
 
-Every progress report goes to `ProgressReportState` in State. `Components/Layout/Toaster.razor`, which `MainLayout` holds once, shows some of them as toasts at the top right of the page.
+Any project pins a `Notice` on the `INoticeBoard`, and State stores it in `NoticeState`. `Components/Layout/Toaster.razor`, which `MainLayout` holds once, reads `NoticeState` and shows some notices as toasts at the top right of the page.
 
-- A report shows as a toast when its level is at or above `DisplayLevel`, or when it's marked to show to the user (`ShowToUser`).
+- A notice shows as a toast when its level is at or above `DisplayLevel`, or when it's marked to show to the user (`ShowToUser`).
 - A toast disappears after 15 seconds (`ToastDuration`), or when you click it.
-- The color follows the report's level:
+- The color follows the notice's level:
 
 | Level | Color |
 |---|---|
@@ -62,7 +62,7 @@ Every progress report goes to `ProgressReportState` in State. `Components/Layout
 | Warning | yellow |
 | Error | red |
 
-Both settings are in the `App` section of `appsettings.json`. `appsettings.json` sets `DisplayLevel` to `Warning`, so Debug, Information and Success reports stay hidden unless they're marked to show to the user. Without the setting, it's `Success`. To see every report while developing, set it to `Debug`:
+Both settings are in the `App` section of `appsettings.json`. `appsettings.json` sets `DisplayLevel` to `Warning`, so Debug, Information and Success notices stay hidden unless they're marked to show to the user. Without the setting, it's `Success`. To see every notice while developing, set it to `Debug`:
 
 ```json
 "App": {

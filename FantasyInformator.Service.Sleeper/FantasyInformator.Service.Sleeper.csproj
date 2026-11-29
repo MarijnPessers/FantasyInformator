@@ -21,4 +21,8 @@
     <ProjectReference Include="..\FantasyInformator.Shared\FantasyInformator.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="FantasyInformator.Service.Sleeper.Tests" />
+  </ItemGroup>
+
 </Project>

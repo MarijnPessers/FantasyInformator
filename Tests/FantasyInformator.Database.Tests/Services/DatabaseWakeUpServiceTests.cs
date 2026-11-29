@@ -2,7 +2,7 @@ using System.Data.Common;
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Services;
 using FantasyInformator.Database.Settings;
-using FantasyInformator.Shared.Progress;
+using FantasyInformator.Shared.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -13,30 +13,30 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
 {
     private static readonly TimeSpan ShortTimeout = TimeSpan.FromMilliseconds(50);
 
-    private RecordingProgress _progress = null!;
+    private RecordingNoticeBoard _noticeBoard = null!;
 
     [TestInitialize]
     public void Initialize() =>
-        _progress = new RecordingProgress();
+        _noticeBoard = new RecordingNoticeBoard();
 
     [TestMethod]
-    public async Task WakeUpAsync_ShouldReportTheDatabaseIsUnavailable_WhenTheDatabaseGivesAnError()
+    public async Task WakeUpAsync_ShouldPinThatTheDatabaseIsUnavailable_WhenTheDatabaseGivesAnError()
     {
         var service = CreateService(_ => throw new TestDbException());
 
         _ = await service.WakeUpAsync(testContext.CancellationToken);
 
-        AssertReportedUnavailable();
+        AssertPinnedUnavailable();
     }
 
     [TestMethod]
-    public async Task WakeUpAsync_ShouldReportTheDatabaseIsUnavailable_WhenTheDatabaseDoesNotAnswerInTime()
+    public async Task WakeUpAsync_ShouldPinThatTheDatabaseIsUnavailable_WhenTheDatabaseDoesNotAnswerInTime()
     {
         var service = CreateService(WaitForever);
 
         _ = await service.WakeUpAsync(testContext.CancellationToken);
 
-        AssertReportedUnavailable();
+        AssertPinnedUnavailable();
     }
 
     [TestMethod]
@@ -80,21 +80,21 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
         new(
             new StubContextFactory(create),
             Options.Create(new DatabaseSettings { WakeUpTimeout = ShortTimeout }),
-            _progress);
+            _noticeBoard);
 
-    private void AssertReportedUnavailable()
+    private void AssertPinnedUnavailable()
     {
-        var report = Assert.ContainsSingle(_progress.ProgressReports);
-        Assert.AreEqual(MessageLevel.Error, report.Severity);
-        Assert.IsTrue(report.ShowToUser);
+        var notice = Assert.ContainsSingle(_noticeBoard.Notices);
+        Assert.AreEqual(NoticeLevel.Error, notice.Severity);
+        Assert.IsTrue(notice.ShowToUser);
     }
 
-    private sealed class RecordingProgress : IProgress<ProgressReport>
+    private sealed class RecordingNoticeBoard : INoticeBoard
     {
-        public List<ProgressReport> ProgressReports { get; } = [];
+        public List<Notice> Notices { get; } = [];
 
-        public void Report(ProgressReport value) =>
-            ProgressReports.Add(value);
+        public void Pin(Notice notice) =>
+            Notices.Add(notice);
     }
 
     private sealed class StubContextFactory(Func<CancellationToken, Task<FantasyInformatorDbContext>> create)

@@ -8,7 +8,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// Maps the Sleeper state and schedule to the Nfl group.
 /// Links to other records are stubs that hold only the <c>ExternalId</c>.
 /// </summary>
-public static class NflMapper
+internal static class NflMapper
 {
     /// <summary>Throws when the season of the state is not a number.</summary>
     public static Season ToSeason(SleeperModels.State state) =>

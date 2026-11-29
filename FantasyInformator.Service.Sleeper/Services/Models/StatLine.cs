@@ -4,7 +4,7 @@ namespace FantasyInformator.Service.Sleeper.Services.Models;
 /// The line of one player in one game, from the unofficial weekly stats call.
 /// Seen in a live response, not in the Sleeper docs. Holds only the fields the application uses.
 /// </summary>
-public class StatLine
+internal class StatLine
 {
     public string PlayerId { get; set; } = string.Empty;
 

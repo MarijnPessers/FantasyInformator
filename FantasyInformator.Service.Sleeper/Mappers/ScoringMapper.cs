@@ -7,7 +7,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// <summary>
 /// Maps the Sleeper matchups to the Scoring group.
 /// </summary>
-public static class ScoringMapper
+internal static class ScoringMapper
 {
     /// <summary>
     /// One <c>FantasyScore</c> per player in the matchup. Null points stay null (the player did not play).

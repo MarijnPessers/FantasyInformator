@@ -4,7 +4,7 @@ using FantasyInformator.Database.Models.Scoring;
 namespace FantasyInformator.Database.Models.Players;
 
 /// <summary>A player taking part in a game.</summary>
-public class GameAppearanceDb : BaseEntityDb
+internal class GameAppearanceDb : BaseEntityDb
 {
     public Guid PlayerId { get; set; }
 

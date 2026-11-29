@@ -1,14 +1,14 @@
-using FantasyInformator.Shared.Progress;
+using FantasyInformator.Shared.Notices;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using TimeWarp.Mediator;
 using TimeWarp.State;
-using static FantasyInformator.State.Store.ProgressReportState;
+using static FantasyInformator.State.Store.NoticeState;
 
-namespace FantasyInformator.State.Tests.Store.ProgressReports;
+namespace FantasyInformator.State.Tests.Store.Notices;
 
 [TestClass]
-public class AddProgressReportHandlerTests
+public class PinNoticeHandlerTests
 {
     private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
@@ -29,16 +29,15 @@ public class AddProgressReportHandlerTests
         await _serviceProvider.DisposeAsync();
 
     [TestMethod]
-    public async Task Handle_ShouldAddTheReportAfterTheEarlierOnes_WhenReportsWereAddedBeforeAsync()
+    public async Task Handle_ShouldAddTheNoticeAfterTheEarlierOnes_WhenNoticesWerePinnedBeforeAsync()
     {
-        var firstReport = new ProgressReport(MessageLevel.Information, "Players", "Players loaded.", false, null);
-        var secondReport = new ProgressReport(MessageLevel.Error, "Database", "Saving failed.", true, null);
-        await _sender.Send(new AddProgressReportAction(firstReport), TestContext.CancellationToken);
+        var firstNotice = new Notice(NoticeLevel.Information, "Players", "Players loaded.", false, null);
+        var secondNotice = new Notice(NoticeLevel.Error, "Database", "Saving failed.", true, null);
+        await _sender.Send(new PinNoticeAction(firstNotice), TestContext.CancellationToken);
 
-        await _sender.Send(new AddProgressReportAction(secondReport), TestContext.CancellationToken);
+        await _sender.Send(new PinNoticeAction(secondNotice), TestContext.CancellationToken);
 
-        Assert.AreSequenceEqual(
-            [firstReport, secondReport], _store.GetState<ProgressReportState>().ProgressReports);
+        Assert.AreSequenceEqual([firstNotice, secondNotice], _store.GetState<NoticeState>().Notices);
     }
 
     private static ServiceProvider CreateServices()
@@ -47,7 +46,7 @@ public class AddProgressReportHandlerTests
         _ = services.AddGeneratedMediator<ClientPipeline>();
         _ = services.AddTimeWarpState(x =>
         {
-            x.Assemblies = [typeof(ProgressReportState).Assembly];
+            x.Assemblies = [typeof(NoticeState).Assembly];
             x.UseStateTransactionBehavior = false;
         });
 
