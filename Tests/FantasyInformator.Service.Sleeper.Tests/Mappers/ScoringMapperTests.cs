@@ -4,15 +4,24 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
+/// <summary>
+/// Tests <see cref="ScoringMapper"/>.
+/// </summary>
 [TestClass]
 public class ScoringMapperTests
 {
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that 12.5 points stay 12.5, null points stay null, and 0 points stay 0.
+    /// </summary>
     [TestMethod]
     public void ToFantasyScores_ShouldKeepNullAndZeroApart_WhenPointsAreNullOrZero()
     {
@@ -37,6 +46,9 @@ public class ScoringMapperTests
         Assert.AreEqual(0m, pointsByPlayer[playerIds[2]]);
     }
 
+    /// <summary>
+    /// Checks that a matchup without players gives an empty list.
+    /// </summary>
     [TestMethod]
     public void ToFantasyScores_ShouldReturnEmptyList_WhenThereAreNoPlayers()
     {
@@ -47,6 +59,9 @@ public class ScoringMapperTests
         Assert.IsEmpty(result);
     }
 
+    /// <summary>
+    /// Checks that an empty player id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToFantasyScores_ShouldThrow_WhenPlayerIdIsEmpty()
     {

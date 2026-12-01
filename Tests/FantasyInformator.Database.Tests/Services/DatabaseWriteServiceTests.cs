@@ -9,9 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FantasyInformator.Database.Tests.Services;
 
 /// <summary>
-/// DatabaseWriteService decides by the state of each model what to do with it, so each test saves one Player in one
-/// state and then looks at what is in the database. The database is EF's in-memory database, a new one per test.
-/// Example: a New Player is added, and a Deleted Player is removed.
+/// Tests <see cref="DatabaseWriteService"/> by saving one player in one tracking state and checking the database.
 /// </summary>
 [TestClass]
 public sealed class DatabaseWriteServiceTests(TestContext testContext)
@@ -22,7 +20,9 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     private IDbContextFactory<FantasyInformatorDbContext> _contextFactory = null!;
     private DatabaseWriteService _service = null!;
 
-    // Every test gets its own in-memory database, so the tests never see each other's players.
+    /// <summary>
+    /// Makes a new in-memory database for each test, so the tests never see each other's players.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -35,10 +35,16 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         _service = new DatabaseWriteService(_contextFactory);
     }
 
+    /// <summary>
+    /// Disposes the service provider.
+    /// </summary>
     [TestCleanup]
     public void Cleanup() =>
         _services.Dispose();
 
+    /// <summary>
+    /// Checks that a <see cref="TrackingState.New"/> player is added, with the same created and updated time.
+    /// </summary>
     [TestMethod]
     public async Task SaveAll_ShouldAddPlayer_WhenPlayerIsNew()
     {
@@ -52,6 +58,9 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         Assert.AreEqual(saved.CreatedUtc, saved.UpdatedUtc);
     }
 
+    /// <summary>
+    /// Checks that a <see cref="TrackingState.Pending"/> player is updated and keeps its created time.
+    /// </summary>
     [TestMethod]
     public async Task SaveAll_ShouldUpdatePlayerAndKeepCreatedUtc_WhenPlayerIsPending()
     {
@@ -68,6 +77,9 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         Assert.IsGreaterThan(MondayUtc, saved.UpdatedUtc);
     }
 
+    /// <summary>
+    /// Checks that a <see cref="TrackingState.Deleted"/> player is removed.
+    /// </summary>
     [TestMethod]
     public async Task SaveAll_ShouldRemovePlayer_WhenPlayerIsDeleted()
     {
@@ -80,6 +92,10 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         Assert.IsNull(await FindPlayerAsync(id));
     }
 
+    /// <summary>
+    /// Checks that a <see cref="TrackingState.New"/> player whose external id is in the database updates that player
+    /// instead of adding one.
+    /// </summary>
     [TestMethod]
     public async Task SaveAll_ShouldUpdateDatabaseEntry_WhenNewPlayerHasExternalIdInDatabase()
     {
@@ -96,6 +112,9 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         Assert.AreEqual(1, await CountPlayersAsync());
     }
 
+    /// <summary>
+    /// Checks that an <see cref="TrackingState.Unchanged"/> player is not saved.
+    /// </summary>
     [TestMethod]
     public async Task SaveAll_ShouldSkipPlayer_WhenPlayerIsUnchanged()
     {
@@ -115,8 +134,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
             State = state,
         };
 
-    // The player is added straight into the database, created and updated on Monday, so a test can check that an
-    // update keeps Monday as its created time.
+    // Adds the player straight into the database, created and updated on Monday.
     private async Task AddPlayerAsync(Guid id, string name)
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);

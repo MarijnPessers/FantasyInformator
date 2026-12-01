@@ -9,6 +9,7 @@ namespace FantasyInformator.State.Behaviors;
 public sealed class StateLockBehavior<TAction, TResponse>(IStore store) : IPipelineBehavior<TAction, TResponse>
     where TAction : IAction
 {
+    /// <inheritdoc/>
     public async Task<TResponse> Handle(
         TAction request,
         RequestHandlerDelegate<TResponse> next,

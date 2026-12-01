@@ -2,7 +2,9 @@ using FantasyInformator.Domain.Leagues;
 
 namespace FantasyInformator.Domain.Lineups;
 
-/// <summary>How many slots of one kind a league instance has.</summary>
+/// <summary>
+/// How many times a league instance has one slot.
+/// </summary>
 public class LeagueSlot : BaseEntity
 {
     public Guid LeagueInstanceId { get; set; }

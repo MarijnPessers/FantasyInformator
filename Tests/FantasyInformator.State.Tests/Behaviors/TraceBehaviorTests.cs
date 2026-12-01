@@ -7,6 +7,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Behaviors;
 
+/// <summary>
+/// Tests <see cref="TraceBehavior{TAction, TResponse}"/>.
+/// </summary>
 [TestClass]
 public class TraceBehaviorTests
 {
@@ -15,6 +18,9 @@ public class TraceBehaviorTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the Fixture and the behavior.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -22,6 +28,9 @@ public class TraceBehaviorTests
         _behavior = new TraceBehavior<SampleState.SampleAction, Unit>();
     }
 
+    /// <summary>
+    /// Checks that the State project declares the trace behavior for every action in the <see cref="ClientPipeline"/>.
+    /// </summary>
     [TestMethod]
     public void TraceBehavior_ShouldWrapEveryAction_WhenTheStateProjectIsUsed()
     {
@@ -32,6 +41,9 @@ public class TraceBehaviorTests
         Assert.IsTrue(declared);
     }
 
+    /// <summary>
+    /// Checks that the handler runs in an activity named after the action, such as SampleAction.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldRunTheHandlerInAnActivityNamedAfterTheAction_WhenCalledAsync()
     {
@@ -49,6 +61,9 @@ public class TraceBehaviorTests
         Assert.AreEqual(nameof(SampleState.SampleAction), running?.OperationName);
     }
 
+    /// <summary>
+    /// Checks that an action gets a new trace, not the trace of the activity that already runs.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldStartANewTrace_WhenNoActionRunsAsync()
     {
@@ -67,6 +82,9 @@ public class TraceBehaviorTests
         Assert.AreNotEqual(connection.TraceId, running?.TraceId);
     }
 
+    /// <summary>
+    /// Checks that two actions that run at the same time get different traces.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldGiveEachActionItsOwnTrace_WhenTwoRunSideBySideAsync()
     {
@@ -75,7 +93,7 @@ public class TraceBehaviorTests
         var started = 0;
         var traceIds = new ActivityTraceId?[2];
 
-        // Each action waits until the other one has started too, so both run at the same time.
+        // Returns a handler that waits until both actions have started, so they run at the same time.
         RequestHandlerDelegate<Unit> HoldUntilBothStarted(int index) => async _ =>
         {
             traceIds[index] = Activity.Current?.TraceId;
@@ -95,6 +113,9 @@ public class TraceBehaviorTests
         Assert.AreNotEqual(traceIds[0], traceIds[1]);
     }
 
+    /// <summary>
+    /// Checks that an action sent from inside another action stays in the trace of that action.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldStayInTheTraceOfTheRunningAction_WhenAnotherActionRunsAsync()
     {
@@ -122,12 +143,10 @@ public class TraceBehaviorTests
 
     private static SampleState.SampleAction CreateAction() => new();
 
-    // The behavior works the same for every action, so the tests use this stand-in instead of a real action.
-    // TimeWarp only accepts an action nested in a state, so the stand-in has a state of its own.
-    // Example: an action that adds a player would be traced the same way.
+    // A stand-in state with one action, since TimeWarp only accepts an action nested in a state.
     private sealed class SampleState : State<SampleState>
     {
-        // The stand-in holds no data, so there is nothing to reset.
+        // Holds no data, so there is nothing to reset.
         public override void Initialize() { }
 
         public sealed record SampleAction : IAction;

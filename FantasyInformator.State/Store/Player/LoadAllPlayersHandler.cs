@@ -7,13 +7,21 @@ namespace FantasyInformator.State.Store;
 
 public partial class PlayerState
 {
+    /// <summary>
+    /// The action that loads all players from the database.
+    /// </summary>
     /// <param name="Force">When true, the players are loaded even when the state already holds players.</param>
     public record LoadAllPlayersAction(bool Force = false) : ISpinnerAction;
 
+    /// <summary>
+    /// Loads all players into the state in place of the players it held, unless it holds players and the action
+    /// isn't forced.
+    /// </summary>
     public class LoadAllPlayersHandler(IStore store, IPlayerLogic playerLogic) : ActionHandler<LoadAllPlayersAction>
     {
         private PlayerState PlayerState => store.GetState<PlayerState>();
 
+        /// <inheritdoc/>
         public override async ValueTask Handle(LoadAllPlayersAction request, CancellationToken cancellationToken)
         {
             if (!request.Force && PlayerState.Players.Count > 0)
@@ -23,7 +31,7 @@ public partial class PlayerState
 
             var players = await playerLogic.LoadAllPlayersAsync(cancellationToken);
 
-            // On null, Logic has already reported the failure, and the players already shown stay.
+            // On null, the players already held stay.
             if (players is not null)
             {
                 PlayerState.ReplacePlayers(players);

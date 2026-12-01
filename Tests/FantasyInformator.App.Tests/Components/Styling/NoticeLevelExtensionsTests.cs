@@ -3,9 +3,15 @@ using FantasyInformator.Shared.Notices;
 
 namespace FantasyInformator.App.Tests.Components.Styling;
 
+/// <summary>
+/// Tests <see cref="NoticeLevelExtensions"/>.
+/// </summary>
 [TestClass]
 public class NoticeLevelExtensionsTests
 {
+    /// <summary>
+    /// Checks that each notice level gives its color, such as <see cref="ColorVariant.Danger"/> for an error.
+    /// </summary>
     [TestMethod]
     [DataRow(NoticeLevel.Debug, ColorVariant.Secondary)]
     [DataRow(NoticeLevel.Information, ColorVariant.Info)]

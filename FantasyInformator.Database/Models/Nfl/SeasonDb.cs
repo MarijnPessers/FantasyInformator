@@ -4,7 +4,9 @@ namespace FantasyInformator.Database.Models.Nfl;
 
 internal class SeasonDb : BaseEntityDb
 {
-    /// <summary>The year the season starts in.</summary>
+    /// <summary>
+    /// The year the season starts in.
+    /// </summary>
     public int Year { get; set; }
 
     public List<LeagueInstanceDb>? LeagueInstances { get; init; }

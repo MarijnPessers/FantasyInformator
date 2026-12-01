@@ -1,5 +1,8 @@
 namespace FantasyInformator.Tool.MapGenerator;
 
+/// <summary>
+/// Makes the source of the generated Map method files.
+/// </summary>
 public static class GeneratedFiles
 {
     public const string MapExtensionsClassName = "MapExtensions";
@@ -12,9 +15,8 @@ public static class GeneratedFiles
     private const string MappersNamespace = "global::FantasyInformator.Shared.Mappers";
 
     /// <summary>
-    /// Writes the source of every file: one class per Map method, named after its source class, and one class with the
-    /// generic Map method that gives its copy through out.
-    /// Example: the Map method from Player to PlayerDb gives the file PlayerMapExtensions.g.cs.
+    /// Returns the source of each file by file name, such as PlayerMapExtensions.g.cs for the Map method from Player
+    /// to PlayerDb, plus MapExtensions.g.cs with the generic Map method.
     /// </summary>
     public static IReadOnlyDictionary<string, string> Create(
         IReadOnlyList<MapMethod> mapMethods,

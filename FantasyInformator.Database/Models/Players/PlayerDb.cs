@@ -11,7 +11,6 @@ internal class PlayerDb : BaseEntityDb
 
     public required string Name { get; set; }
 
-    /// <summary>Null when the player has no NFL team.</summary>
     public Guid? CurrentNflTeamId { get; set; }
 
     public NflTeamDb? CurrentNflTeam { get; set; }

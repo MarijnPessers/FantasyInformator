@@ -1,10 +1,16 @@
 namespace FantasyInformator.Tool.MapGenerator.Tests;
 
+/// <summary>
+/// Tests <see cref="MapGeneratorArguments"/>.
+/// </summary>
 [TestClass]
 public class MapGeneratorArgumentsTests
 {
     private List<string> _args = null!;
 
+    /// <summary>
+    /// Makes the required arguments, with the suffix Db and no prefix.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _args =
@@ -17,6 +23,9 @@ public class MapGeneratorArgumentsTests
             MapGeneratorArguments.OutputName, "Generated",
         ];
 
+    /// <summary>
+    /// Checks that every given value is read, the prefix becomes empty and there are no explicit pairs.
+    /// </summary>
     [TestMethod]
     public void Parse_ShouldReadEveryValue_WhenRequiredArgumentsAreGiven()
     {
@@ -32,6 +41,9 @@ public class MapGeneratorArgumentsTests
         Assert.IsEmpty(result.ExplicitPairs);
     }
 
+    /// <summary>
+    /// Checks that the pair Shop.Domain.Player=Shop.Database.SuperPlayer is read as an explicit pair.
+    /// </summary>
     [TestMethod]
     public void Parse_ShouldReadExplicitPair_WhenPairIsGiven()
     {
@@ -42,11 +54,17 @@ public class MapGeneratorArgumentsTests
         Assert.AreEqual("Shop.Database.SuperPlayer", result.ExplicitPairs["Shop.Domain.Player"]);
     }
 
+    /// <summary>
+    /// Checks that only a suffix throws a <see cref="MapGeneratorException"/>.
+    /// </summary>
     [TestMethod]
     public void Parse_ShouldThrow_WhenRequiredArgumentIsMissing() =>
         _ = Assert.ThrowsExactly<MapGeneratorException>(
             () => MapGeneratorArguments.Parse([MapGeneratorArguments.SuffixName, "Db"]));
 
+    /// <summary>
+    /// Checks that a pair without = throws a <see cref="MapGeneratorException"/>.
+    /// </summary>
     [TestMethod]
     public void Parse_ShouldThrow_WhenPairHasNoEqualsSign()
     {
@@ -55,6 +73,9 @@ public class MapGeneratorArgumentsTests
         _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(_args));
     }
 
+    /// <summary>
+    /// Checks that the unknown argument --colour throws a <see cref="MapGeneratorException"/>.
+    /// </summary>
     [TestMethod]
     public void Parse_ShouldThrow_WhenArgumentIsUnknown()
     {

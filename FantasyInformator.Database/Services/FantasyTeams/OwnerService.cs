@@ -3,7 +3,9 @@ using FantasyInformator.Shared.Database;
 
 namespace FantasyInformator.Database.Services.FantasyTeams;
 
-/// <summary>What Logic can read about owners.</summary>
+/// <summary>
+/// The database service for owners.
+/// </summary>
 public interface IOwnerService : IEntityService<Owner>;
 
 internal class OwnerService(IDatabaseReadService databaseReadService)

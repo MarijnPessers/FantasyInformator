@@ -6,6 +6,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Extensions;
 
+/// <summary>
+/// Tests <see cref="SenderSpinnerExtensions"/>.
+/// </summary>
 [TestClass]
 public class SenderSpinnerExtensionsTests
 {
@@ -15,10 +18,16 @@ public class SenderSpinnerExtensionsTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes a stand-in sender.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _sender = Substitute.For<ISender<ClientPipeline>>();
 
+    /// <summary>
+    /// Checks that starting a spinner sends one <see cref="SpinnerState.SpinnerStartAction"/> with the message.
+    /// </summary>
     [TestMethod]
     public async Task StartSpinnerAsync_ShouldStartASpinnerWithTheMessage_WhenCalledAsync()
     {
@@ -29,6 +38,9 @@ public class SenderSpinnerExtensionsTests
             Arg.Any<CancellationToken>());
     }
 
+    /// <summary>
+    /// Checks that no <see cref="SpinnerState.SpinnerEndAction"/> is sent before the spinner scope is disposed.
+    /// </summary>
     [TestMethod]
     public async Task StartSpinnerAsync_ShouldNotEndTheSpinner_WhileTheScopeIsNotDisposedAsync()
     {

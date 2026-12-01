@@ -2,7 +2,9 @@ using FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.Domain.Lineups;
 
-/// <summary>A slot a position can start in. A position has one or more.</summary>
+/// <summary>
+/// A slot a position can start in.
+/// </summary>
 public class SlotEligibility : BaseEntity
 {
     public Guid PositionId { get; set; }
@@ -13,6 +15,8 @@ public class SlotEligibility : BaseEntity
 
     public Slot? Slot { get; set; }
 
-    /// <summary>True when the position is preferred to start in this slot.</summary>
+    /// <summary>
+    /// True when the position is preferred to start in this slot.
+    /// </summary>
     public bool IsPreferred { get; set; }
 }

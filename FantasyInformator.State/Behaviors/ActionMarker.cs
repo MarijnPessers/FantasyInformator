@@ -1,9 +1,8 @@
 namespace FantasyInformator.State.Behaviors;
 
 /// <summary>
-/// The label that <see cref="TraceBehavior{TAction, TResponse}"/> puts on every activity it starts. It ends in a GUID
-/// that is made anew each time the app starts, so nothing else can use the same label by accident. It lives outside
-/// TraceBehavior because each filled-in version of TraceBehavior would get its own GUID.
+/// The label of every activity an action starts, ending in a new GUID at each app start so nothing else uses it, and
+/// kept out of the generic <see cref="TraceBehavior{TAction, TResponse}"/> so there's only one.
 /// </summary>
 internal static class ActionMarker
 {

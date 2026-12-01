@@ -3,9 +3,8 @@ using FantasyInformator.Shared.Database;
 namespace FantasyInformator.Database.Models;
 
 /// <summary>
-/// The database models of this project: every model that builds on <see cref="BaseEntityDb"/>, named after its model
-/// with Db added. Searching for them is slow, so <see cref="Lookup"/> picks them out once.
-/// Example: PlayerDb, LeagueDb and every other database model.
+/// Finds the database models of this project: the classes that derive from <see cref="BaseEntityDb"/>, named after
+/// their model plus Db.
 /// </summary>
 internal static class DatabaseModelTypes
 {
@@ -14,8 +13,7 @@ internal static class DatabaseModelTypes
     private static DatabaseModelLookup Lookup { get; } = new(typeof(BaseEntityDb), DatabaseModelSuffix);
 
     /// <summary>
-    /// The database model of a model. Throws when there is none or more than one.
-    /// Example: Player gives PlayerDb.
+    /// Returns the database model of <paramref name="modelType"/>, and throws when there is none or more than one.
     /// </summary>
     public static Type Find(Type modelType) =>
         Lookup.Find(modelType);

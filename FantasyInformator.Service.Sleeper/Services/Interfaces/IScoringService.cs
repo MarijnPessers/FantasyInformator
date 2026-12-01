@@ -3,14 +3,13 @@ using FantasyInformator.Domain.Scoring;
 namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
 
 /// <summary>
-/// Retrieves the data of the Scoring group: <c>FantasyScore</c>.
-/// <c>PlayerSeasonStats</c> is calculated by the application and has no call.
-/// The Sleeper models stay inside this project.
+/// Gets fantasy scores from Sleeper.
 /// </summary>
 public interface IScoringService
 {
     /// <summary>
-    /// Gets the points of all players of a league in one week, scored with the scoring of that league.
+    /// Gets the points of all players of the league with <paramref name="leagueId"/> in <paramref name="week"/>,
+    /// scored with the scoring of that league.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/league/&lt;league_id&gt;/matchups/&lt;week&gt;</c>.
@@ -19,9 +18,6 @@ public interface IScoringService
     /// <list type="bullet">
     /// <item><c>players_points</c>: <c>FantasyScore.Points</c>.
     /// Null means the player did not play, 0 means active without score.
-    /// The player's <c>GameAppearance</c> for that week, from
-    /// <see cref="IPlayerService.GetWeekStatsAsync(int, int, IReadOnlyCollection{string}, CancellationToken)"/>,
-    /// tells which game the points belong to.
     /// The map is assumed to cover only players on a roster of that league in that week; that is not verified.</item>
     /// </list>
     /// <para>Not used: <c>points</c> (team total), <c>custom_points</c>, <c>starters</c>, <c>starters_points</c>,

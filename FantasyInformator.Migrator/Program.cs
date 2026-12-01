@@ -5,7 +5,7 @@ using FantasyInformator.Migrator.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
-// The user secrets are added last, so they override the defaults in appsettings.json.
+// Adds the user secrets last, so they override appsettings.json.
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", false)
@@ -19,7 +19,7 @@ var migratorOptions = configuration
     .GetSection(MigratorSettings.SectionName)
     .Get<MigratorSettings>() ?? new MigratorSettings();
 
-// The serverless database pauses itself, so the first connection can fail while it wakes up.
+// Retries on failure, so the first connection works while the paused serverless database wakes up.
 var contextOptions = new DbContextOptionsBuilder<FantasyInformatorDbContext>()
     .UseSqlServer(databaseOptions.ConnectionStringEF, sqlServer => sqlServer.EnableRetryOnFailure())
     .Options;

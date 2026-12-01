@@ -6,13 +6,13 @@ using TimeWarp.State;
 namespace FantasyInformator.State.Behaviors;
 
 /// <summary>
-/// Runs around every action. For an <see cref="ISpinnerAction"/>, it starts a spinner before the handler runs and ends
-/// it when the handler is done, also when the handler throws. Other actions pass straight through.
+/// Shows a spinner while the handler of an <see cref="ISpinnerAction"/> runs, and ends it when the handler throws too.
 /// </summary>
 public sealed class SpinnerBehavior<TAction, TResponse>(ISender<ClientPipeline> sender)
     : IPipelineBehavior<TAction, TResponse>
     where TAction : IAction
 {
+    /// <inheritdoc/>
     public async Task<TResponse> Handle(
         TAction request,
         RequestHandlerDelegate<TResponse> next,

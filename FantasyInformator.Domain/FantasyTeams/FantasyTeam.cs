@@ -2,11 +2,13 @@ using FantasyInformator.Domain.Leagues;
 
 namespace FantasyInformator.Domain.FantasyTeams;
 
+/// <summary>
+/// A fantasy team in one league instance, with its owner and its rostered players.
+/// </summary>
 public class FantasyTeam : BaseEntity
 {
     public required string ExternalId { get; set; }
 
-    /// <summary>Null when the team has no owner.</summary>
     public Guid? OwnerId { get; set; }
 
     public Owner? Owner { get; set; }

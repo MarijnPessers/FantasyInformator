@@ -4,9 +4,8 @@ using FantasyInformator.Domain;
 namespace FantasyInformator.Database.Tests.Models;
 
 /// <summary>
-/// Reading and saving find the database model of a model by name while the program runs. A missing one would only
-/// fail the first time that model is read or saved, so this test checks every model at once.
-/// Example: Player needs a PlayerDb.
+/// Tests <see cref="DatabaseModelTypes"/>, so a missing database model fails a test instead of the first read or save
+/// of its model.
 /// </summary>
 [TestClass]
 public class DatabaseModelTypesTests
@@ -17,6 +16,9 @@ public class DatabaseModelTypesTests
             .Where(x => x is { IsClass: true, IsAbstract: false } && x.IsAssignableTo(typeof(BaseEntity))),
     ];
 
+    /// <summary>
+    /// Checks that each model has exactly one database model, such as PlayerDb for Player.
+    /// </summary>
     [TestMethod]
     public void Find_ShouldFindOneDatabaseModel_WhenAnyModelIsGiven()
     {
@@ -28,8 +30,7 @@ public class DatabaseModelTypesTests
         Assert.IsEmpty(modelsWithout, string.Join(", ", modelsWithout));
     }
 
-    // Find throws when it finds none or more than one. That is caught here, so the test can list every model that
-    // fails instead of stopping at the first one.
+    // Returns null instead of throwing, so the test lists every failing model instead of stopping.
     private static Type? TryFind(Type model)
     {
         try

@@ -1,6 +1,8 @@
 namespace FantasyInformator.Shared.Notices;
 
-/// <summary>How important a notice is, lowest first.</summary>
+/// <summary>
+/// How important a notice is, lowest first.
+/// </summary>
 public enum NoticeLevel
 {
     Debug,

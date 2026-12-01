@@ -1,7 +1,7 @@
 using AutoFixture;
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Logic.Services.FantasyTeams;
-using FantasyInformator.State.Settings;
+using FantasyInformator.Shared.Settings;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -12,10 +12,13 @@ using static FantasyInformator.State.Store.OwnerState;
 
 namespace FantasyInformator.State.Tests.Store.Owners;
 
+/// <summary>
+/// Tests <see cref="LoadAllOwnersHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class LoadAllOwnersHandlerTests
 {
-    private const string FocusOwnerName = "GoudaCheesewizz";
+    private const string SleeperUsername = "GoudaCheesewizz";
 
     private Fixture _fixture = null!;
     private IOwnerLogic _ownerLogic = null!;
@@ -25,6 +28,9 @@ public class LoadAllOwnersHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the Fixture and the services, with a stand-in owner logic.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -35,10 +41,16 @@ public class LoadAllOwnersHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that a second load replaces the owners of the first load.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldOverrideTheOwners_WhenCalledAgainAsync()
     {
@@ -54,6 +66,9 @@ public class LoadAllOwnersHandlerTests
             [.. _store.GetState<OwnerState>().Owners.Select(owner => owner.ExternalId)]);
     }
 
+    /// <summary>
+    /// Checks that the owners already held stay when the owner logic returns null.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldKeepTheOwners_WhenLogicReturnsNullAsync()
     {
@@ -68,11 +83,14 @@ public class LoadAllOwnersHandlerTests
             [.. _store.GetState<OwnerState>().Owners.Select(owner => owner.ExternalId)]);
     }
 
+    /// <summary>
+    /// Checks that the owner named GoudaCheesewizz, the Sleeper username in the settings, becomes the focus owner.
+    /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldSetTheFocusOwner_WhenAnOwnerHasTheFocusOwnerNameAsync()
+    public async Task Handle_ShouldSetTheFocusOwner_WhenAnOwnerHasTheSleeperUsernameAsync()
     {
         var owners = CreateOwners();
-        owners[1].Name = FocusOwnerName;
+        owners[1].Name = SleeperUsername;
         _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(owners);
 
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
@@ -80,8 +98,11 @@ public class LoadAllOwnersHandlerTests
         Assert.AreSame(owners[1], _store.GetState<OwnerState>().FocusOwner);
     }
 
+    /// <summary>
+    /// Checks that there is no focus owner when no owner has the Sleeper username.
+    /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldLeaveTheFocusOwnerEmpty_WhenNoOwnerHasTheFocusOwnerNameAsync()
+    public async Task Handle_ShouldLeaveTheFocusOwnerEmpty_WhenNoOwnerHasTheSleeperUsernameAsync()
     {
         _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(CreateOwners());
 
@@ -98,12 +119,11 @@ public class LoadAllOwnersHandlerTests
         {
             x.Assemblies = [typeof(OwnerState).Assembly];
 
-            // TimeWarp copies the state before each action with AnyClone, whose shared lookup table breaks when
-            // tests running in parallel fill it at the same time.
+            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
             x.UseStateTransactionBehavior = false;
         });
         _ = services.AddSingleton(_ownerLogic);
-        _ = services.AddSingleton(Options.Create(new StateSettings { FocusOwnerName = FocusOwnerName }));
+        _ = services.AddSingleton(Options.Create(new SharedSettings { SleeperUsername = SleeperUsername }));
 
         return services.BuildServiceProvider();
     }

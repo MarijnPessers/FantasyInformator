@@ -10,11 +10,12 @@ public class AppSettings
     public const string SectionName = "App";
 
     /// <summary>
-    /// The lowest severity a notice needs to show as a toast. A notice marked to show to the user shows anyway.
-    /// Success by default.
+    /// The lowest severity a notice needs to show as a toast.
     /// </summary>
     public NoticeLevel DisplayLevel { get; set; } = NoticeLevel.Success;
 
-    /// <summary>How long a toast stays before it disappears by itself. Five seconds by default.</summary>
+    /// <summary>
+    /// How long a toast shows before it disappears.
+    /// </summary>
     public TimeSpan ToastDuration { get; set; } = TimeSpan.FromSeconds(5);
 }

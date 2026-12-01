@@ -3,7 +3,9 @@ using FantasyInformator.Database.Models.Players;
 
 namespace FantasyInformator.Database.Models.FantasyTeams;
 
-/// <summary>A player on the roster of a fantasy team. The league comes through the team.</summary>
+/// <summary>
+/// A player on the roster of a fantasy team, with the slot the player is in.
+/// </summary>
 internal class RosteredPlayerDb : BaseEntityDb
 {
     public Guid FantasyTeamId { get; set; }
@@ -14,7 +16,6 @@ internal class RosteredPlayerDb : BaseEntityDb
 
     public PlayerDb? Player { get; set; }
 
-    /// <summary>The slot the player is in on this team right now, such as QB or Bench.</summary>
     public Guid SlotId { get; set; }
 
     public SlotDb? Slot { get; set; }

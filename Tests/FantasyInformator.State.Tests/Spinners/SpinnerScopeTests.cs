@@ -6,15 +6,24 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Spinners;
 
+/// <summary>
+/// Tests <see cref="SpinnerScope"/>.
+/// </summary>
 [TestClass]
 public class SpinnerScopeTests
 {
     private ISender<ClientPipeline> _sender = null!;
 
+    /// <summary>
+    /// Makes a stand-in sender.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _sender = Substitute.For<ISender<ClientPipeline>>();
 
+    /// <summary>
+    /// Checks that disposing the scope sends one <see cref="SpinnerState.SpinnerEndAction"/> with its spinner id.
+    /// </summary>
     [TestMethod]
     public async Task DisposeAsync_ShouldEndTheSpinner_WhenDisposedAsync()
     {

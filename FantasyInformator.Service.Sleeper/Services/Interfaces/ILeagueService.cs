@@ -3,14 +3,13 @@ using FantasyInformator.Domain.Leagues;
 namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
 
 /// <summary>
-/// Retrieves the data of the League group: <c>League</c> and <c>LeagueInstance</c>.
-/// A league comes back as a <c>LeagueInstance</c> with its <c>League</c> (the name), a <c>Season</c> that holds only
-/// the year, and its <c>LeagueSlot</c> records. The Sleeper models stay inside this project.
+/// Gets leagues from Sleeper as league instances, each with its league, a season that holds only the year, and its
+/// league slots.
 /// </summary>
 public interface ILeagueService
 {
     /// <summary>
-    /// Gets the leagues a user plays in during one season.
+    /// Gets the leagues <paramref name="userId"/> plays in during <paramref name="season"/>.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/user/&lt;user_id&gt;/leagues/nfl/&lt;season&gt;</c></para>
@@ -37,7 +36,7 @@ public interface ILeagueService
         GetLeaguesOfUserAsync(userId, season, CancellationToken.None);
 
     /// <summary>
-    /// Gets one league, to refresh a league that is already known.
+    /// Gets the league with <paramref name="leagueId"/>.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/league/&lt;league_id&gt;</c></para>

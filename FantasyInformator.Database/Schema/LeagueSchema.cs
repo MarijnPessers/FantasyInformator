@@ -1,11 +1,17 @@
 using FantasyInformator.Database.Models.Leagues;
+using FantasyInformator.Database.Schema.Definitions;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
-/// <summary>The tables of the League group.</summary>
+/// <summary>
+/// The tables of the League group.
+/// </summary>
 public static class LeagueSchema
 {
+    /// <summary>
+    /// Sets up the League tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<LeagueDb>(league =>

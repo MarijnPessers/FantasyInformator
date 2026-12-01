@@ -6,6 +6,9 @@ using static FantasyInformator.State.Store.SpinnerState;
 
 namespace FantasyInformator.State.Tests.Store.Spinners;
 
+/// <summary>
+/// Tests <see cref="SpinnerEndHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class SpinnerEndHandlerTests
 {
@@ -18,6 +21,9 @@ public class SpinnerEndHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the services.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -26,10 +32,16 @@ public class SpinnerEndHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that the spinner is hidden when the only active spinner ends.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldHideTheSpinner_WhenTheOnlyActiveSpinnerEndsAsync()
     {
@@ -41,6 +53,9 @@ public class SpinnerEndHandlerTests
         Assert.IsFalse(_store.GetState<SpinnerState>().IsSpinnerShown);
     }
 
+    /// <summary>
+    /// Checks that ending the "Connecting to database" spinner shows the message of the other active spinner.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldShowTheOtherMessage_WhenOneOfTwoActiveSpinnersEndsAsync()
     {

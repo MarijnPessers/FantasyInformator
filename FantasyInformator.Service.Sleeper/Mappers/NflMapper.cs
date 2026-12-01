@@ -5,12 +5,15 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// Maps the Sleeper state and schedule to the Nfl group.
-/// Links to other records are stubs that hold only the <c>ExternalId</c>.
+/// Maps the Sleeper state and schedule to a season and games, with links as stubs that hold only the
+/// <c>ExternalId</c>.
 /// </summary>
 internal static class NflMapper
 {
-    /// <summary>Throws when the season of the state is not a number.</summary>
+    /// <summary>
+    /// Copies <paramref name="state"/> into a <see cref="Season"/> with its current week, and throws when its season
+    /// isn't a number.
+    /// </summary>
     public static Season ToSeason(SleeperModels.State state) =>
         new()
         {
@@ -19,9 +22,8 @@ internal static class NflMapper
         };
 
     /// <summary>
-    /// The schedule gives only the day, so <c>KickoffUtc</c> is midnight UTC of that day until the time of day
-    /// from the nflverse schedule replaces it. The season is not on the schedule game; the caller sets it.
-    /// Throws when a team code is empty.
+    /// Copies <paramref name="game"/> into a <see cref="Game"/> without its season and with its kickoff at midnight UTC,
+    /// because the schedule gives only the day, and throws when a team code is empty.
     /// </summary>
     public static Game ToGame(SleeperModels.Game game)
     {

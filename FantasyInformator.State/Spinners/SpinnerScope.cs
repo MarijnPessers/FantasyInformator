@@ -4,10 +4,12 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Spinners;
 
-/// <summary>A started spinner. Disposing it ends that spinner.</summary>
+/// <summary>
+/// A started spinner that ends when it's disposed.
+/// </summary>
 public sealed class SpinnerScope(ISender<ClientPipeline> sender, Guid spinnerId) : IAsyncDisposable
 {
-    /// <summary>Ends the spinner, so it no longer counts as active.</summary>
+    /// <inheritdoc/>
     public async ValueTask DisposeAsync() =>
         await sender.Send(new SpinnerState.SpinnerEndAction(spinnerId), CancellationToken.None);
 }

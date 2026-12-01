@@ -4,7 +4,7 @@ using NflverseModels = FantasyInformator.Service.Nflverse.Services.Models;
 namespace FantasyInformator.Service.Nflverse.Mappers;
 
 /// <summary>
-/// Maps a nflverse schedule row to a <c>Game</c> of the Nfl group.
+/// Maps a line of the nflverse <c>games.csv</c> to a <see cref="Game"/>.
 /// </summary>
 internal static class NflScheduleMapper
 {
@@ -13,10 +13,8 @@ internal static class NflScheduleMapper
     private static readonly TimeZoneInfo EasternTimeZone = TimeZoneInfo.FindSystemTimeZoneById(EasternTimeZoneId);
 
     /// <summary>
-    /// The kickoff in the file is Eastern time, so it is converted to UTC. The teams are stubs that hold only the
-    /// <c>ExternalId</c>, written as Sleeper writes the code. The caller matches the game to the Sleeper game by
-    /// week and teams. Throws when the time does not exist in Eastern time
-    /// (the hour skipped when the clocks go forward), or when a team code is empty.
+    /// Copies <paramref name="game"/> into a <see cref="Game"/> with its kickoff in UTC and stub teams that hold only
+    /// the Sleeper team code, and throws when the kickoff doesn't exist in Eastern time or a team code is empty.
     /// </summary>
     public static Game ToGame(NflverseModels.Game game)
     {

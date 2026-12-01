@@ -6,9 +6,7 @@ using AutoFixture.Kernel;
 namespace FantasyInformator.Database.Tests;
 
 /// <summary>
-/// Builds a database model one level deep: the own fields get random values, every link to another database model
-/// gets an object with random own fields, and every list gets <see cref="ListElementCount"/> such objects.
-/// The links of those objects stay empty, so the source never has loops and stays small.
+/// Makes database models with random values, one level deep, so the source has no loops and stays small.
 /// </summary>
 public static class SourceFactory
 {
@@ -18,6 +16,10 @@ public static class SourceFactory
 
     private static readonly SpecimenContext SpecimenContext = new(new Fixture());
 
+    /// <summary>
+    /// Makes a <typeparamref name="TModel"/> with random own fields, an object with random own fields in each link, and
+    /// <see cref="ListElementCount"/> of them in each list.
+    /// </summary>
     public static TModel Create<TModel>()
         where TModel : class
     {
@@ -31,12 +33,21 @@ public static class SourceFactory
         return (TModel)databaseModel;
     }
 
+    /// <summary>
+    /// Returns the fields of <paramref name="modelType"/> that hold a database model or a list of them.
+    /// </summary>
     public static IEnumerable<PropertyInfo> GetLinks(Type modelType) =>
         modelType.GetProperties().Where(IsLink);
 
+    /// <summary>
+    /// Returns the fields of <paramref name="modelType"/> that hold a list of database models.
+    /// </summary>
     public static IEnumerable<PropertyInfo> GetChildLists(Type modelType) =>
         GetLinks(modelType).Where(x => IsList(x.PropertyType));
 
+    /// <summary>
+    /// Returns the fields of <paramref name="modelType"/> that hold no database model.
+    /// </summary>
     public static IEnumerable<PropertyInfo> GetOwnFields(Type modelType) =>
         modelType.GetProperties().Where(x => !IsLink(x));
 

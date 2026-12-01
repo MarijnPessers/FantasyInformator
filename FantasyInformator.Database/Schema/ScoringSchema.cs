@@ -1,11 +1,17 @@
 using FantasyInformator.Database.Models.Scoring;
+using FantasyInformator.Database.Schema.Definitions;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
-/// <summary>The tables of the Scoring group.</summary>
+/// <summary>
+/// The tables of the Scoring group.
+/// </summary>
 public static class ScoringSchema
 {
+    /// <summary>
+    /// Sets up the Scoring tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<FantasyScoreDb>(fantasyScore =>

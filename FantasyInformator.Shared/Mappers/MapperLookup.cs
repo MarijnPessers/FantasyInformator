@@ -3,14 +3,16 @@ using System.Reflection;
 
 namespace FantasyInformator.Shared.Mappers;
 
+/// <summary>
+/// Finds the mapper between two models in an assembly, and makes each mapper only once.
+/// </summary>
 public static class MapperLookup
 {
     private static readonly ConcurrentDictionary<(Assembly Assembly, Type Source, Type Target), IMapper> Mappers = new();
 
     /// <summary>
-    /// Returns the mapper for the types provided,  regardless of order since a mapper holds mappings both ways.
-    /// Uses caching.
-    /// Throws when there is none or more than one.
+    /// Returns the mapper between <typeparamref name="TModel"/> and <typeparamref name="TOtherModel"/> in
+    /// <paramref name="assembly"/>, declared in either order, and throws when there is none or more than one.
     /// </summary>
     public static Mapper<TModel, TOtherModel> Find<TModel, TOtherModel>(Assembly assembly)
         where TModel : class
@@ -19,7 +21,7 @@ public static class MapperLookup
         {
             Mapper<TModel, TOtherModel> mapper => mapper,
 
-            // The mapper was declared with TOtherModel first, so it is given with the order turned around.
+            // The mapper is declared as Mapper<TOtherModel, TModel>, so its Reversed is returned.
             var mapper => ((Mapper<TOtherModel, TModel>)mapper).Reversed,
         };
 

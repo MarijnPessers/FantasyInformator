@@ -8,6 +8,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Behaviors;
 
+/// <summary>
+/// Tests <see cref="SpinnerBehavior{TAction, TResponse}"/>.
+/// </summary>
 [TestClass]
 public class SpinnerBehaviorTests
 {
@@ -17,10 +20,16 @@ public class SpinnerBehaviorTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes a stand-in sender.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _sender = Substitute.For<ISender<ClientPipeline>>();
 
+    /// <summary>
+    /// Checks that the State project declares the spinner behavior for every action in the <see cref="ClientPipeline"/>.
+    /// </summary>
     [TestMethod]
     public void SpinnerBehavior_ShouldWrapEveryAction_WhenTheStateProjectIsUsed()
     {
@@ -31,6 +40,9 @@ public class SpinnerBehaviorTests
         Assert.IsTrue(declared);
     }
 
+    /// <summary>
+    /// Checks that a spinner action sends one <see cref="SpinnerState.SpinnerStartAction"/> with its message.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldStartASpinnerWithTheActionMessage_WhenTheActionIsASpinnerActionAsync()
     {
@@ -44,6 +56,9 @@ public class SpinnerBehaviorTests
             Arg.Any<CancellationToken>());
     }
 
+    /// <summary>
+    /// Checks that a <see cref="SpinnerState.SpinnerEndAction"/> is sent when the handler throws.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldEndTheSpinner_WhenTheHandlerThrowsAsync()
     {
@@ -57,6 +72,9 @@ public class SpinnerBehaviorTests
         await _sender.Received(1).Send(Arg.Any<SpinnerState.SpinnerEndAction>(), Arg.Any<CancellationToken>());
     }
 
+    /// <summary>
+    /// Checks that an action that is no spinner action sends nothing.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldSendNoAction_WhenTheActionIsNoSpinnerActionAsync()
     {

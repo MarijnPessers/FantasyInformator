@@ -5,68 +5,68 @@ using FantasyInformator.Database.Models.Lineups;
 using FantasyInformator.Database.Models.Nfl;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Models.Scoring;
+using FantasyInformator.Database.Schema;
 using Microsoft.EntityFrameworkCore;
 
 namespace FantasyInformator.Database.Context;
 
 /// <summary>
-/// The tables of the database. Which table has which settings is in this folder,
-/// one <c>Schema</c> class per group.
+/// The tables of the database.
 /// </summary>
 public class FantasyInformatorDbContext(DbContextOptions<FantasyInformatorDbContext> options) : DbContext(options)
 {
-    public DbSet<LeagueDb> Leagues =>
+    internal DbSet<LeagueDb> Leagues =>
         Set<LeagueDb>();
 
-    public DbSet<LeagueInstanceDb> LeagueInstances =>
+    internal DbSet<LeagueInstanceDb> LeagueInstances =>
         Set<LeagueInstanceDb>();
 
-    public DbSet<OwnerDb> Owners =>
+    internal DbSet<OwnerDb> Owners =>
         Set<OwnerDb>();
 
-    public DbSet<FantasyTeamDb> FantasyTeams =>
+    internal DbSet<FantasyTeamDb> FantasyTeams =>
         Set<FantasyTeamDb>();
 
-    public DbSet<RosteredPlayerDb> RosteredPlayers =>
+    internal DbSet<RosteredPlayerDb> RosteredPlayers =>
         Set<RosteredPlayerDb>();
 
-    public DbSet<PlayerDb> Players =>
+    internal DbSet<PlayerDb> Players =>
         Set<PlayerDb>();
 
-    public DbSet<PositionDb> Positions =>
+    internal DbSet<PositionDb> Positions =>
         Set<PositionDb>();
 
-    public DbSet<PlayerPositionDb> PlayerPositions =>
+    internal DbSet<PlayerPositionDb> PlayerPositions =>
         Set<PlayerPositionDb>();
 
-    public DbSet<GameAppearanceDb> GameAppearances =>
+    internal DbSet<GameAppearanceDb> GameAppearances =>
         Set<GameAppearanceDb>();
 
-    public DbSet<SeasonDb> Seasons =>
+    internal DbSet<SeasonDb> Seasons =>
         Set<SeasonDb>();
 
-    public DbSet<NflTeamDb> NflTeams =>
+    internal DbSet<NflTeamDb> NflTeams =>
         Set<NflTeamDb>();
 
-    public DbSet<GameDb> Games =>
+    internal DbSet<GameDb> Games =>
         Set<GameDb>();
 
-    public DbSet<SlotDb> Slots =>
+    internal DbSet<SlotDb> Slots =>
         Set<SlotDb>();
 
-    public DbSet<LeagueSlotDb> LeagueSlots =>
+    internal DbSet<LeagueSlotDb> LeagueSlots =>
         Set<LeagueSlotDb>();
 
-    public DbSet<SlotEligibilityDb> SlotEligibilities =>
+    internal DbSet<SlotEligibilityDb> SlotEligibilities =>
         Set<SlotEligibilityDb>();
 
-    public DbSet<FantasyScoreDb> FantasyScores =>
+    internal DbSet<FantasyScoreDb> FantasyScores =>
         Set<FantasyScoreDb>();
 
-    public DbSet<PlayerSeasonStatsDb> PlayerSeasonStats =>
+    internal DbSet<PlayerSeasonStatsDb> PlayerSeasonStats =>
         Set<PlayerSeasonStatsDb>();
 
-    public DbSet<LastSleeperCallDb> LastSleeperCalls =>
+    internal DbSet<LastSleeperCallDb> LastSleeperCalls =>
         Set<LastSleeperCallDb>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

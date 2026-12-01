@@ -9,6 +9,9 @@ using static FantasyInformator.State.Store.DatabaseState;
 
 namespace FantasyInformator.State.Tests.Store.Databases;
 
+/// <summary>
+/// Tests <see cref="DatabaseWakeUpHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class DatabaseWakeUpHandlerTests
 {
@@ -19,6 +22,9 @@ public class DatabaseWakeUpHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the services, with a stand-in wake-up logic.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -28,14 +34,23 @@ public class DatabaseWakeUpHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that the wake-up status is <see cref="DatabaseWakeUpStatus.NotStarted"/> before any action is sent.
+    /// </summary>
     [TestMethod]
     public void DatabaseWakeUpStatus_ShouldBeNotStarted_WhenNothingIsSentYet() =>
         Assert.AreEqual(DatabaseWakeUpStatus.NotStarted, _store.GetState<DatabaseState>().DatabaseWakeUpStatus);
 
+    /// <summary>
+    /// Checks that the wake-up status becomes <see cref="DatabaseWakeUpStatus.Awake"/> when the database answers.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldSetAwake_WhenTheDatabaseAnswersAsync()
     {
@@ -46,6 +61,10 @@ public class DatabaseWakeUpHandlerTests
         Assert.AreEqual(DatabaseWakeUpStatus.Awake, _store.GetState<DatabaseState>().DatabaseWakeUpStatus);
     }
 
+    /// <summary>
+    /// Checks that the wake-up status becomes <see cref="DatabaseWakeUpStatus.Unavailable"/> when the database does
+    /// not answer.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldSetUnavailable_WhenTheDatabaseDoesNotAnswerAsync()
     {
@@ -64,8 +83,7 @@ public class DatabaseWakeUpHandlerTests
         {
             x.Assemblies = [typeof(DatabaseState).Assembly];
 
-            // TimeWarp copies the state before each action with AnyClone, whose shared lookup table breaks when
-            // tests running in parallel fill it at the same time.
+            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
             x.UseStateTransactionBehavior = false;
         });
         _ = services.AddSingleton(_databaseWakeUpLogic);

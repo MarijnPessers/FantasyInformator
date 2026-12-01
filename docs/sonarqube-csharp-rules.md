@@ -2,7 +2,8 @@
 
 A downloaded list of SonarSource's C# rules (S100 and up): the messages the `SonarAnalyzer.CSharp` package gives in
 Visual Studio. "On by default (Sonar way)" says whether the package switches the rule on without any setting. "On in
-this project" also takes the `dotnet_diagnostic.Sxxx.severity` lines in the `.editorconfig` into account. Everything
+this project" also takes the `dotnet_diagnostic.Sxxx.severity` lines in the `*.{cs,razor}` section of the
+`.editorconfig` into account; rules switched off for some folders only are in "Off in some folders" below. Everything
 below the end-of-header line is generated from SonarSource's own rule files and the `.editorconfig`.
 
 After a new download, apply this project's settings from `.editorconfig` again.
@@ -36,6 +37,15 @@ $rows = $tree.tree.path | Where-Object { $_ -match '^S\d+\.json$' } | Sort-Objec
 $body = @('| Rule | Title | Type | Severity | Status | On by default (Sonar way) | On in this project |', '| - | - | - | - | - | - | - |') + $rows
 Set-Content $file ($header + "<!-- end of header -->`n`n" + ($body -join "`n") + "`n") -NoNewline -Encoding utf8
 ```
+
+## Off in some folders
+
+Set in `.editorconfig`. The script above doesn't read these sections, so keep this table up to date by hand.
+
+| Rule | Files | Severity |
+|------|-------|----------|
+| All rules | `**/Migrations/**` | none |
+| S2931 | `Tests/**.cs` | none |
 
 <!-- end of header -->
 

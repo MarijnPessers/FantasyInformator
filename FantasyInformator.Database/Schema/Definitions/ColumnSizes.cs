@@ -1,8 +1,8 @@
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema.Definitions;
 
 /// <summary>
-/// The sizes of the columns, so the tables stay the same wherever they are used.
-/// A column without a size would become nvarchar(max), which cannot be indexed.
+/// The column sizes, so a column has the same size in every table and no text column becomes nvarchar(max), which
+/// can't be indexed.
 /// </summary>
 public static class ColumnSizes
 {
@@ -17,7 +17,7 @@ public static class ColumnSizes
     public const int InjuryStatus = 16;
 
     /// <summary>
-    /// Digits in total of a score. Fantasy points have two decimals; averages and the median get four.
+    /// The total number of digits of a score.
     /// </summary>
     public const int ScorePrecision = 10;
 

@@ -230,7 +230,7 @@ dotnet_naming_style.underscore_camel_case.required_prefix = _
 dotnet_naming_style.underscore_camel_case.capitalization = camel_case
 
 # Each handler is a partial class of its state, so it keeps the state's namespace instead of its folder's.
-[FantasyInformator.App/State/Handlers/**.cs]
+[FantasyInformator.State/Store/*/*.cs]
 dotnet_diagnostic.IDE0130.severity = none
 
 # A component must continue on its own thread after an await, or StateHasChanged fails.
@@ -244,6 +244,10 @@ dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1707.severity = none
 # Test methods are called by MSTest, not by code, so their names do not end in Async.
 dotnet_naming_rule.async_methods_end_in_async.severity = none
+# A test class disposes its fields in [TestCleanup], which Sonar and CA1001 don't count, so it doesn't implement
+# IDisposable.
+dotnet_diagnostic.S2931.severity = none
+dotnet_diagnostic.CA1001.severity = none
 
 [*.Designer.cs]
 generated_code = true

@@ -6,7 +6,6 @@ internal class FantasyTeamDb : BaseEntityDb
 {
     public required string ExternalId { get; set; }
 
-    /// <summary>Null when the team has no owner.</summary>
     public Guid? OwnerId { get; set; }
 
     public OwnerDb? Owner { get; set; }

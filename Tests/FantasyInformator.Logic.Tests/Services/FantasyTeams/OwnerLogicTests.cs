@@ -6,6 +6,9 @@ using NSubstitute;
 
 namespace FantasyInformator.Logic.Tests.Services.FantasyTeams;
 
+/// <summary>
+/// Tests <see cref="OwnerLogic"/>.
+/// </summary>
 [TestClass]
 public sealed class OwnerLogicTests(TestContext testContext)
 {
@@ -15,6 +18,9 @@ public sealed class OwnerLogicTests(TestContext testContext)
     private IOwnerService _ownerService = null!;
     private OwnerLogic _logic = null!;
 
+    /// <summary>
+    /// Makes the Fixture and the logic with a stand-in owner service.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -23,6 +29,9 @@ public sealed class OwnerLogicTests(TestContext testContext)
         _logic = new OwnerLogic(_ownerService);
     }
 
+    /// <summary>
+    /// Checks that the logic returns the owners the owner service gives, in the same order.
+    /// </summary>
     [TestMethod]
     public async Task LoadAllOwnersAsync_ShouldReturnAllOwners_WhenDatabaseHasOwners()
     {

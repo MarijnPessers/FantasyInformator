@@ -5,23 +5,21 @@ using FantasyInformator.Domain.Scoring;
 
 namespace FantasyInformator.Domain.Players;
 
+/// <summary>
+/// An NFL player, with their positions, game appearances, rostered players and season stats.
+/// </summary>
 public class Player : BaseEntity
 {
     public required string ExternalId { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>Null when the player has no NFL team.</summary>
     public Guid? CurrentNflTeamId { get; set; }
 
     public NflTeam? CurrentNflTeam { get; set; }
 
     public InjuryStatus InjuryStatus { get; set; }
 
-    /// <summary>
-    /// True when the player may be moved to an IR slot: the injury status is IR, PUP or OUT.
-    /// Not stored: worked out from the injury status.
-    /// </summary>
     public bool IsIrEligible =>
         InjuryStatus is InjuryStatus.IR or InjuryStatus.PUP or InjuryStatus.OUT;
 

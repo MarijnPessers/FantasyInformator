@@ -3,7 +3,9 @@ using FantasyInformator.Shared.Database;
 
 namespace FantasyInformator.Database.Services.Players;
 
-/// <summary>What Logic can read about players.</summary>
+/// <summary>
+/// The database service for players.
+/// </summary>
 public interface IPlayerService : IEntityService<Player>;
 
 internal class PlayerService(IDatabaseReadService databaseReadService)

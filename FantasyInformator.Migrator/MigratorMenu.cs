@@ -14,12 +14,12 @@ namespace FantasyInformator.Migrator;
 /// </summary>
 public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dotnetEfRunner)
 {
-    // The ids of migrations start with the UTC time they were created, for example 20261105003433_InitialCreate.
+    // A migration id starts with the UTC time it was created, such as 20261105003433_InitialCreate.
     private const string MigrationIdTimestampFormat = "yyyyMMddHHmmss";
     private const char MigrationIdNameSeparator = '_';
     private const string ListedDateFormat = "yyyy-MM-dd HH:mm";
 
-    // Part of the text that the has-pending-model-changes command prints when the model has changed.
+    // Part of the text that has-pending-model-changes prints when the model has changed.
     private const string ModelChangedText = "Changes have been made to the model";
 
     private const string ConfirmRollbackAnswer = "yes";
@@ -41,13 +41,16 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
         NotBuiltYet
     }
 
-    // The empty database is listed as a state too. It uses the id that EF has for "before the first migration".
+    // A migration in the list, or the empty database when its id is the constant `Migration.InitialDatabase`.
     private sealed record ListedMigration(string Id, MigrationStatus Status)
     {
         public bool IsEmptyDatabase =>
             Id == Migration.InitialDatabase;
     }
 
+    /// <summary>
+    /// Shows the menu and runs each choice, until the developer chooses <see cref="MenuChoice.Exit"/>.
+    /// </summary>
     public async Task RunAsync()
     {
         while (true)
@@ -67,7 +70,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
                 return;
             }
 
-            // The program must stay open after a failure, so the developer sees the error and can choose again.
+            // Prints a failure instead of throwing, so the developer sees the error and can choose again.
             try
             {
                 await RunChoiceAsync(choice.Value);
@@ -112,8 +115,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
     {
         var answer = Console.ReadLine();
 
-        // A null answer means the input has ended (for example the console was closed), so there is nothing left to
-        // choose.
+        // A null answer means the input has ended, so the menu exits.
         return answer switch
         {
             null => MenuChoice.Exit,
@@ -152,7 +154,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             return;
         }
 
-        // The command also ends with an error code when it fails (for example when the build fails).
+        // The command also ends with an error code when it fails, such as on a failed build.
         if (!modelCheck.Output.Contains(ModelChangedText, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
@@ -192,7 +194,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             return;
         }
 
-        // The running program cannot apply a migration it was not built with, but dotnet ef builds the project first.
+        // dotnet ef builds the project first, so it can apply migrations the running program was not built with.
         if (fileOnlyMigrationIds.Count > 0)
         {
             await UpdateDatabaseWithEfAsync(null);
@@ -233,8 +235,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             return;
         }
 
-        // The empty database is not in the list of built migrations, so its index is -1, the same as a database with
-        // nothing applied.
+        // The empty database is not a built migration, so its index is -1, like a database with nothing applied.
         var targetIndex = allMigrationIds.IndexOf(targetMigrationId);
         var lastAppliedIndex = appliedMigrationIds.Count == 0
             ? -1
@@ -267,8 +268,8 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
     }
 
     /// <summary>
-    /// Shows the migrations in pages of <see cref="PageSize"/>, newest page first, until the developer picks one.
-    /// Returns null when the developer goes back to the menu.
+    /// Shows the migrations in pages of <see cref="PageSize"/>, newest page first, and returns the one the developer
+    /// picks, or null when the developer goes back to the menu.
     /// </summary>
     private static ListedMigration? ChooseMigration(List<ListedMigration> listedMigrations)
     {
@@ -306,7 +307,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
 
             var answer = Console.ReadLine()?.Trim().ToUpperInvariant();
 
-            // The input has ended (for example the console was closed), so there is nothing left to choose.
+            // A null answer means the input has ended, so it goes back to the menu too.
             if (answer is null or BackToMenuAnswer)
             {
                 return null;
@@ -385,7 +386,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
         }
     }
 
-    // The oldest state comes first: the empty database, then the migrations from old to new.
+    // Lists the empty database first, then the migrations from old to new.
     private List<ListedMigration> ListMigrations(List<string> allMigrationIds, List<string> appliedMigrationIds)
     {
         var builtMigrations = allMigrationIds
@@ -410,7 +411,7 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             ? MigrationStatus.Applied
             : MigrationStatus.Pending;
 
-    // Migrations created since the program was built are only in the files, not in the running program.
+    // Returns the ids of the migration files, so migrations made after the program was built are found too.
     private IEnumerable<string> ReadMigrationIdsFromFiles()
     {
         var migrationsFolder = Path.Combine(dotnetEfRunner.ResolveDatabaseProjectPath(), MigrationsFolderName);

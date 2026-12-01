@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Components;
 
 namespace FantasyInformator.App.Components.Pages;
 
+/// <summary>
+/// The error page, with the request id when there is one.
+/// </summary>
 public partial class Error
 {
     [CascadingParameter]

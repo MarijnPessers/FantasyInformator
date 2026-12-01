@@ -1,11 +1,14 @@
 namespace FantasyInformator.App.Components.Styling;
 
+/// <summary>
+/// Turns a <see cref="ColorVariant"/> into Tailwind classes.
+/// </summary>
 public static class ColorVariantExtensions
 {
     extension(ColorVariant colorVariant)
     {
         /// <summary>
-        /// The Tailwind classes for the background color and a text color that is readable on it, for example
+        /// Returns the Tailwind classes for this background color and a text color that is readable on it, such as
         /// <c>"bg-warning text-dark"</c> for <see cref="ColorVariant.Warning"/>.
         /// </summary>
         public string ToColorClasses() =>

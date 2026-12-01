@@ -2,12 +2,15 @@ using FantasyInformator.Shared.Notices;
 
 namespace FantasyInformator.App.Components.Styling;
 
+/// <summary>
+/// Turns a <see cref="NoticeLevel"/> into a color.
+/// </summary>
 public static class NoticeLevelExtensions
 {
     extension(NoticeLevel noticeLevel)
     {
         /// <summary>
-        /// The color that shows this level, for example <see cref="ColorVariant.Danger"/> for an error.
+        /// Returns the color that shows this level, such as <see cref="ColorVariant.Danger"/> for an error.
         /// </summary>
         public ColorVariant ToColorVariant() =>
             noticeLevel switch

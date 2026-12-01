@@ -6,9 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FantasyInformator.Database.Services;
 
 /// <summary>
-/// Reads any model from this database. <see cref="BaseDatabaseReadService"/> does the reading; this class gives it the
-/// context and the database model of each model.
-/// Example: reading all Players reads every PlayerDb and returns them as Players.
+/// Reads any model from this database.
 /// </summary>
 internal sealed class DatabaseReadService(IDbContextFactory<FantasyInformatorDbContext> contextFactory)
     : BaseDatabaseReadService

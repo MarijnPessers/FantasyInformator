@@ -5,12 +5,15 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// Maps the Sleeper players and stat lines to the Player group.
-/// Links to other records are stubs that hold only the key (<c>ExternalId</c>, or <c>Abbreviation</c> for a position).
+/// Maps Sleeper players and stat lines to players, player positions and game appearances, with links as stubs that
+/// hold only the key: <c>ExternalId</c>, or <c>Abbreviation</c> for a position.
 /// </summary>
 internal static class PlayerMapper
 {
-    /// <summary>Throws when the player id or the team code is empty.</summary>
+    /// <summary>
+    /// Copies <paramref name="player"/> into a <see cref="Player"/>, and throws when its player id or team code is
+    /// empty.
+    /// </summary>
     public static Player ToPlayer(SleeperModels.Player player)
     {
         ArgumentException.ThrowIfNullOrEmpty(player.PlayerId);
@@ -32,8 +35,8 @@ internal static class PlayerMapper
     }
 
     /// <summary>
-    /// One <c>PlayerPosition</c> per different position among <c>position</c> and <c>fantasy_positions</c>.
-    /// The caller adds them to the player. Throws when a position code is empty.
+    /// Returns one <see cref="PlayerPosition"/> per different position among <c>position</c> and
+    /// <c>fantasy_positions</c> of <paramref name="player"/>, and throws when a position code is empty.
     /// </summary>
     public static List<PlayerPosition> ToPlayerPositions(SleeperModels.Player player)
     {
@@ -59,8 +62,8 @@ internal static class PlayerMapper
     }
 
     /// <summary>
-    /// <c>IsHome</c> is true when the team of the stat line is the home team of the game. The stat line
-    /// holds the team of that game, so a traded player is handled. Throws when the player id is empty.
+    /// Copies <paramref name="statLine"/> into a <see cref="GameAppearance"/> that is home when its team is the home
+    /// team of <paramref name="game"/>, and throws when its player id is empty.
     /// </summary>
     public static GameAppearance ToGameAppearance(
         SleeperModels.StatLine statLine,

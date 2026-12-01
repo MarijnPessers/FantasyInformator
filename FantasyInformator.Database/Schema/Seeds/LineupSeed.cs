@@ -1,8 +1,10 @@
 using FantasyInformator.Database.Models.Lineups;
 
-namespace FantasyInformator.Database.Context.Seeds;
+namespace FantasyInformator.Database.Schema.Seeds;
 
-/// <summary>The Sleeper codes of the seeded slots.</summary>
+/// <summary>
+/// The Sleeper codes of the seeded slots.
+/// </summary>
 public static class SlotCodes
 {
     public const string Quarterback = "QB";
@@ -35,10 +37,9 @@ public static class SlotCodes
 }
 
 /// <summary>
-/// The slots of a lineup and the slots each position can start in. Every position fits BN, IR and TAX. Whether a
-/// player may use IR depends on the injury flags of the player, not on the position.
+/// The seeded slots of a lineup and the slots each position can start in, with BN, IR and TAX for every position.
 /// </summary>
-public static class LineupSeed
+internal static class LineupSeed
 {
     public static readonly IReadOnlyList<SlotDb> Slots =
     [
@@ -101,6 +102,9 @@ public static class LineupSeed
             .SelectMany(p => AnyPositionSlotCodes.Select(s => CreateEligibility(p.Abbreviation, s, false))),
     ];
 
+    /// <summary>
+    /// Returns the seed id of the slot with <paramref name="code"/>.
+    /// </summary>
     public static Guid SlotId(string code) =>
         SeedIds.For(nameof(SlotDb), code);
 

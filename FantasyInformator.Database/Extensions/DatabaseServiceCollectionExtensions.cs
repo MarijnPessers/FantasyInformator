@@ -11,13 +11,16 @@ using Microsoft.Extensions.Options;
 
 namespace FantasyInformator.Database.Extensions;
 
+/// <summary>
+/// Registers what the Database project needs.
+/// </summary>
 public static class DatabaseServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Binds <see cref="DatabaseSettings"/> and checks it when the application starts,
-        /// so a missing connection string stops the start instead of failing at the first save.
+        /// Binds <see cref="DatabaseSettings"/> and checks it at startup, so a missing connection string stops the start,
+        /// not the first save.
         /// </summary>
         public IServiceCollection AddDatabaseOptions(IConfiguration configuration)
         {
@@ -30,19 +33,17 @@ public static class DatabaseServiceCollectionExtensions
         }
 
         /// <summary>
-        /// Registers the context factory, the save service and the read services. A factory is used instead of one
-        /// shared context, because a Blazor Server circuit lives long and a context must not.
+        /// Registers a context factory and the database services, with a factory because a Blazor Server circuit lives
+        /// long and a context must not.
         /// </summary>
         public IServiceCollection AddDatabaseServices()
         {
             _ = services.AddDbContextFactory<FantasyInformatorDbContext>((serviceProvider, builder) =>
                 builder.UseSqlServer(
                     serviceProvider.GetRequiredService<IOptions<DatabaseSettings>>().Value.ConnectionStringApp));
-            // general serices
             _ = services.AddScoped<IDatabaseWriteService, DatabaseWriteService>();
             _ = services.AddScoped<IDatabaseReadService, DatabaseReadService>();
             _ = services.AddScoped<IDatabaseWakeUpService, DatabaseWakeUpService>();
-            // data specific services
             _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();
             _ = services.AddScoped<IOwnerService, OwnerService>();
             _ = services.AddScoped<IPlayerService, PlayerService>();

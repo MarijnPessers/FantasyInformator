@@ -4,7 +4,7 @@ The code-first database. It has its own database models and hand-written mappers
 
 - References `FantasyInformator.Domain`. Uses Entity Framework Core.
 - Target: Azure SQL Database.
-- The connection strings and the failed-save queue folder are in .NET user secrets. One connection string is for the user that reads and writes while the application runs (required), the other for the user that changes tables (migrations only). This one can be copied and used by migration software.
+- The connection strings and the limited-call data folder (`LimitedCallDataFolder`) are in .NET user secrets. One connection string is for the user that reads and writes while the application runs (required), the other for the user that changes tables (migrations only). This one can be copied and used by migration software.
 
 [[_TOC_]]
 
@@ -27,7 +27,7 @@ At startup the app wakes the database once. An error, or no answer within `WakeU
 
 ## Tables
 
-The settings of the tables are in the `Context` folder, next to the `FantasyInformatorDbContext`, one `<Group>Schema` class per group, together with `ColumnSizes`. They are not models, but they define how the models behave in the database.
+The settings of the tables are in the `Schema` folder: one `<Group>Schema` class per group, `ColumnSizes` in `Definitions` and the seed data in `Seeds`. They are not models, but they define how the models behave in the database. The `FantasyInformatorDbContext` stays in the `Context` folder.
 
 The diagram is a copy of `models.drawio.svg` in the Models project, without the read-only values (such as `IsIrEligible`), because the database does not store them.
 
@@ -64,7 +64,7 @@ Instead of `database update` you can use `FantasyInformator.Migrator` (see its R
 - Not being in a save deletes nothing. Only a Deleted object is deleted.
 - The change tracker of Entity Framework is not used. The state in the application models decides.
 - The global players list is saved right after it is fetched because this is informationt hat cannot be retried for a while. Saving it should not be forgotten.
-- Planned: a failed save of limited-call data (data that may only be fetched once per time period, such as the players list) is written as a JSON file to the queue folder, and a retry saves the files in the order they were written.
+- Planned: a failed save of limited-call data (data that may only be fetched once per time period, such as the players list) is written as a JSON file to the limited-call data folder, and a retry saves the files in the order they were written.
 
 Before every call, the waiting JSON files are saved first. This subflow is described in [Saving waiting files](#saving-waiting-files) at the end of this README. Every scenario below includes it.
 

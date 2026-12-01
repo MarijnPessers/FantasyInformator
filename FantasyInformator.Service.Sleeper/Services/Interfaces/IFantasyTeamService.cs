@@ -4,12 +4,12 @@ using FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
 
 /// <summary>
-/// Retrieves the data of the FantasyTeam group: <c>Owner</c>, <c>FantasyTeam</c> and <c>RosteredPlayer</c>.
+/// Gets owners, fantasy teams and rostered players from Sleeper.
 /// </summary>
 public interface IFantasyTeamService
 {
     /// <summary>
-    /// Gets a user by username, to find the user id that the leagues call needs.
+    /// Gets the user with <paramref name="username"/> as an <see cref="Owner"/>.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/user/&lt;username&gt;</c></para>
@@ -27,7 +27,7 @@ public interface IFantasyTeamService
         GetUserAsync(username, CancellationToken.None);
 
     /// <summary>
-    /// Gets the users of a league, the owners of its teams.
+    /// Gets the users of the league with <paramref name="leagueId"/>, the owners of its teams.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/league/&lt;league_id&gt;/users</c></para>
@@ -40,14 +40,14 @@ public interface IFantasyTeamService
     /// <para>Not used: <c>username</c>, <c>avatar</c>, <c>is_owner</c> (commissioner),
     /// and any other key of <c>metadata</c>.</para>
     /// </remarks>
-    Task<IReadOnlyList<LeagueUser>> GetLeagueUsersAsync(string leagueId, CancellationToken cancellationToken);
+    internal Task<IReadOnlyList<LeagueUser>> GetLeagueUsersAsync(string leagueId, CancellationToken cancellationToken);
 
     /// <inheritdoc cref="GetLeagueUsersAsync(string, CancellationToken)"/>
-    Task<IReadOnlyList<LeagueUser>> GetLeagueUsersAsync(string leagueId) =>
+    internal Task<IReadOnlyList<LeagueUser>> GetLeagueUsersAsync(string leagueId) =>
         GetLeagueUsersAsync(leagueId, CancellationToken.None);
 
     /// <summary>
-    /// Gets the rosters of all teams in a league, in one call.
+    /// Gets the rosters of all teams in the league with <paramref name="leagueId"/>, in one call.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/league/&lt;league_id&gt;/rosters</c></para>
@@ -64,9 +64,9 @@ public interface IFantasyTeamService
     /// <para>Not used: <c>league_id</c> (already known from the call), <c>settings</c> (wins, losses, ties, fpts,
     /// fpts_against, fpts_decimal, fpts_against_decimal, waiver_position, waiver_budget_used, total_moves).</para>
     /// </remarks>
-    Task<IReadOnlyList<Roster>> GetRostersAsync(string leagueId, CancellationToken cancellationToken);
+    internal Task<IReadOnlyList<Roster>> GetRostersAsync(string leagueId, CancellationToken cancellationToken);
 
     /// <inheritdoc cref="GetRostersAsync(string, CancellationToken)"/>
-    Task<IReadOnlyList<Roster>> GetRostersAsync(string leagueId) =>
+    internal Task<IReadOnlyList<Roster>> GetRostersAsync(string leagueId) =>
         GetRostersAsync(leagueId, CancellationToken.None);
 }

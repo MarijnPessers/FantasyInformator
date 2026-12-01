@@ -5,9 +5,8 @@ using FantasyInformator.Database.Models;
 namespace FantasyInformator.Database.Tests;
 
 /// <summary>
-/// Checks a mapped application model against the database model it came from, by reflection, so a field that a mapper
-/// forgets makes the test fail. It checks every own field of the model and of each child in its lists (one level deep, like
-/// <see cref="SourceFactory"/>). Enums are compared by name.
+/// Checks by reflection that a model holds the values of the database model it was mapped from, so a field a mapper
+/// forgets makes the test fail.
 /// </summary>
 public static class MappedAssert
 {
@@ -18,6 +17,10 @@ public static class MappedAssert
         nameof(BaseEntityDb.UpdatedUtc),
     ];
 
+    /// <summary>
+    /// Checks the own fields of <paramref name="model"/>, and of each child in its lists, against
+    /// <paramref name="databaseModel"/>.
+    /// </summary>
     public static void Equal(object databaseModel, object model)
     {
         OwnFieldsEqual(databaseModel, model);
@@ -36,6 +39,10 @@ public static class MappedAssert
         }
     }
 
+    /// <summary>
+    /// Checks that <paramref name="model"/> has each own field of <paramref name="databaseModel"/>, except
+    /// <see cref="DatabaseOnlyFields"/>, with the same value, comparing enums by name.
+    /// </summary>
     public static void OwnFieldsEqual(object databaseModel, object model)
     {
         List<PropertyInfo> databaseFields =

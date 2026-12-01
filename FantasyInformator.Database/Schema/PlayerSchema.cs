@@ -1,12 +1,18 @@
-using FantasyInformator.Database.Context.Seeds;
 using FantasyInformator.Database.Models.Players;
+using FantasyInformator.Database.Schema.Definitions;
+using FantasyInformator.Database.Schema.Seeds;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
-/// <summary>The tables of the Player group.</summary>
+/// <summary>
+/// The tables of the Player group.
+/// </summary>
 public static class PlayerSchema
 {
+    /// <summary>
+    /// Sets up the Player tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<PlayerDb>(player =>

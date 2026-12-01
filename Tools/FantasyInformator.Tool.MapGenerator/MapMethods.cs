@@ -2,16 +2,16 @@ using System.Reflection;
 
 namespace FantasyInformator.Tool.MapGenerator;
 
+/// <summary>
+/// Finds the Map methods to generate.
+/// </summary>
 public static class MapMethods
 {
     /// <summary>
-    /// Finds one Map method per class: first both ways of every explicit pair, then both ways of every model in
-    /// <paramref name="modelsAssembly"/> that derives from the model base, for each class that has none yet.
-    /// The other model of a model is its name with the prefix and suffix, in the other models namespace.
-    /// Example: FantasyInformator.Domain.Players.Player with suffix Db and other models namespace
-    /// FantasyInformator.Database.Models gives FantasyInformator.Database.Models.Players.PlayerDb.
-    /// Throws a <see cref="MapGeneratorException"/> when a class is in two explicit pairs, the model base is missing,
-    /// or two classes with a Map method have the same name.
+    /// Returns the Map methods both ways for each explicit pair, then for each model in
+    /// <paramref name="modelsAssembly"/> that derives from the model base and has none yet, and throws a
+    /// <see cref="MapGeneratorException"/> when a class is in two pairs, the model base is missing, a model is outside
+    /// the namespace named after its assembly, or two classes with a Map method share a name.
     /// </summary>
     public static IReadOnlyList<MapMethod> Find(Assembly modelsAssembly, MapGeneratorArguments arguments)
     {
@@ -67,6 +67,10 @@ public static class MapMethods
             .OrderBy(x => x.FullName, StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Returns the full name of the other model of <paramref name="model"/>, such as
+    /// FantasyInformator.Database.Models.Players.PlayerDb for FantasyInformator.Domain.Players.Player with suffix Db.
+    /// </summary>
     private static string CreateOtherModelName(Type model, string modelsNamespace, MapGeneratorArguments arguments)
     {
         var subNamespace = model.Namespace switch

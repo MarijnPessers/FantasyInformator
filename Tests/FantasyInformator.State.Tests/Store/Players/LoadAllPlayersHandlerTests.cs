@@ -11,6 +11,9 @@ using AppPlayer = FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.State.Tests.Store.Players;
 
+/// <summary>
+/// Tests <see cref="LoadAllPlayersHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class LoadAllPlayersHandlerTests
 {
@@ -22,6 +25,9 @@ public class LoadAllPlayersHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the Fixture and the services, with a stand-in player logic.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -32,10 +38,17 @@ public class LoadAllPlayersHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that a load with <see cref="LoadAllPlayersAction.Force"/> set to true replaces the players
+    /// already held.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldReplaceThePlayers_WhenOverrideIsTrueAsync()
     {
@@ -51,6 +64,10 @@ public class LoadAllPlayersHandlerTests
             [.. _store.GetState<PlayerState>().Players.Select(player => player.ExternalId)]);
     }
 
+    /// <summary>
+    /// Checks that a second load without <see cref="LoadAllPlayersAction.Force"/> does not call the player
+    /// logic again.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldNotAskLogic_WhenTheStateAlreadyHoldsPlayersAsync()
     {
@@ -62,6 +79,9 @@ public class LoadAllPlayersHandlerTests
         _ = _playerLogic.Received(1).LoadAllPlayersAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>
+    /// Checks that every loaded player gets the tracking state <see cref="TrackingState.Unchanged"/>.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldSetEveryPlayerToUnchanged_WhenLogicReturnsPlayersAsync()
     {
@@ -72,6 +92,9 @@ public class LoadAllPlayersHandlerTests
         Assert.IsTrue(_store.GetState<PlayerState>().Players.TrueForAll(player => player.State == TrackingState.Unchanged));
     }
 
+    /// <summary>
+    /// Checks that the players already held stay when the player logic returns null.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsNullAsync()
     {
@@ -95,8 +118,7 @@ public class LoadAllPlayersHandlerTests
         {
             x.Assemblies = [typeof(PlayerState).Assembly];
 
-            // TimeWarp copies the state before each action with AnyClone, whose shared lookup table breaks when
-            // tests running in parallel fill it at the same time.
+            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
             x.UseStateTransactionBehavior = false;
         });
         _ = services.AddSingleton(_playerLogic);

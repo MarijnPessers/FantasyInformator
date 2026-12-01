@@ -6,6 +6,9 @@ using static FantasyInformator.State.Store.SpinnerState;
 
 namespace FantasyInformator.State.Tests.Store.Spinners;
 
+/// <summary>
+/// Tests <see cref="SpinnerStartHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class SpinnerStartHandlerTests
 {
@@ -18,6 +21,9 @@ public class SpinnerStartHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the services.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -26,10 +32,16 @@ public class SpinnerStartHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that the spinner is shown when the first spinner starts.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldShowTheSpinner_WhenNoSpinnerWasActiveAsync()
     {
@@ -38,6 +50,9 @@ public class SpinnerStartHandlerTests
         Assert.IsTrue(_store.GetState<SpinnerState>().IsSpinnerShown);
     }
 
+    /// <summary>
+    /// Checks that the message of the first spinner, "Connecting to database", stays shown when a second one starts.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldShowTheOldestMessage_WhenTwoSpinnersAreActiveAsync()
     {

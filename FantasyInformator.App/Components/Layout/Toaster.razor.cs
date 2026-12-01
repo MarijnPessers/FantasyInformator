@@ -7,6 +7,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.App.Components.Layout;
 
+/// <summary>
+/// Shows each new notice for the user as a toast, until the toast duration of the settings has passed.
+/// </summary>
 public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpStateComponent
 {
     private readonly List<Toast> _toasts = [];
@@ -20,10 +23,7 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
     protected override void OnInitialized() =>
         ShowNewNotices();
 
-    /// <summary>
-    /// Called when a state this component reads has changed. Picks up the new notices before the component renders
-    /// again.
-    /// </summary>
+    /// <inheritdoc/>
     public override bool ShouldReRender(Type stateType)
     {
         _ = InvokeAsync(ShowNewNotices);

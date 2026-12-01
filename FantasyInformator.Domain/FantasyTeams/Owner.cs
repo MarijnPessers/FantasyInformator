@@ -1,5 +1,8 @@
 namespace FantasyInformator.Domain.FantasyTeams;
 
+/// <summary>
+/// The owner of fantasy teams.
+/// </summary>
 public class Owner : BaseEntity
 {
     public required string ExternalId { get; set; }

@@ -11,6 +11,9 @@ using AppPlayer = FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.State.Tests.Store.Players;
 
+/// <summary>
+/// Tests <see cref="FetchAllPlayersHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class FetchAllPlayersHandlerTests
 {
@@ -22,6 +25,9 @@ public class FetchAllPlayersHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the Fixture and the services, with a stand-in player logic.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -32,10 +38,16 @@ public class FetchAllPlayersHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that a second fetch replaces the players of the first fetch.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldReplaceThePlayers_WhenLogicReturnsPlayersAsync()
     {
@@ -51,6 +63,9 @@ public class FetchAllPlayersHandlerTests
             [.. _store.GetState<PlayerState>().Players.Select(player => player.ExternalId)]);
     }
 
+    /// <summary>
+    /// Checks that every fetched player gets the tracking state <see cref="TrackingState.Unchanged"/>.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldSetEveryPlayerToUnchanged_WhenLogicReturnsPlayersAsync()
     {
@@ -61,6 +76,9 @@ public class FetchAllPlayersHandlerTests
         Assert.IsTrue(_store.GetState<PlayerState>().Players.TrueForAll(player => player.State == TrackingState.Unchanged));
     }
 
+    /// <summary>
+    /// Checks that the players already held stay when the player logic returns null.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsNullAsync()
     {
@@ -84,8 +102,7 @@ public class FetchAllPlayersHandlerTests
         {
             x.Assemblies = [typeof(PlayerState).Assembly];
 
-            // TimeWarp copies the state before each action with AnyClone, whose shared lookup table breaks when
-            // tests running in parallel fill it at the same time.
+            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
             x.UseStateTransactionBehavior = false;
         });
         _ = services.AddSingleton(_playerLogic);

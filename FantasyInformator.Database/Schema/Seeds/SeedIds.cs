@@ -1,11 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace FantasyInformator.Database.Context.Seeds;
+namespace FantasyInformator.Database.Schema.Seeds;
 
 /// <summary>
-/// The ids and dates of the seed rows. Both are fixed, because a new random id or the current time on every
-/// model build would make every new migration show a change in the seed data.
+/// The fixed ids and date of the seed data, so a new migration doesn't show a change in it.
 /// </summary>
 public static class SeedIds
 {
@@ -15,9 +14,10 @@ public static class SeedIds
     public static readonly DateTime SeedDateUtc = new(2026, 11, 8, 0, 0, 0, DateTimeKind.Utc);
 
     /// <summary>
-    /// The same table and key always give the same id. The table is the name of the database model,
-    /// such as <c>nameof(SlotDb)</c>; its <c>Db</c> ending is left out, so the ids stay as they were.
+    /// Returns the same id for the same <paramref name="table"/> and <paramref name="key"/>, leaving out the
+    /// <c>Db</c> ending of the table so the ids stay as they were.
     /// </summary>
+    /// <param name="table">The name of the database model, such as <c>nameof(SlotDb)</c>.</param>
     public static Guid For(string table, string key) =>
         new(SHA256.HashData(Encoding.UTF8.GetBytes($"{WithoutSuffix(table)}:{key}")).AsSpan(0, GuidByteCount));
 

@@ -1,14 +1,18 @@
 using FantasyInformator.Database.Models.FantasyTeams;
+using FantasyInformator.Database.Schema.Definitions;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
 /// <summary>
-/// The tables of the FantasyTeam group. The owner of a team and the player on a roster are plain ids without a
-/// foreign key, because they can point to an owner or player that is not known, so those navigations are not mapped.
+/// The tables of the FantasyTeam group, where the owner of a team and the player of a rostered player are plain ids
+/// without a foreign key, so they can point to an owner or player that isn't known.
 /// </summary>
 public static class FantasyTeamSchema
 {
+    /// <summary>
+    /// Sets up the FantasyTeam tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<OwnerDb>(owner =>

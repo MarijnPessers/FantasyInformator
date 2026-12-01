@@ -7,12 +7,18 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Notices;
 
+/// <summary>
+/// Tests <see cref="NoticeBoard"/>.
+/// </summary>
 [TestClass]
 public class NoticeBoardTests
 {
     private ISender<ClientPipeline> _sender = null!;
     private NoticeBoard _noticeBoard = null!;
 
+    /// <summary>
+    /// Makes the notice board with a stand-in sender.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -20,6 +26,9 @@ public class NoticeBoardTests
         _noticeBoard = new NoticeBoard(_sender);
     }
 
+    /// <summary>
+    /// Checks that pinning a notice sends one <see cref="NoticeState.PinNoticeAction"/> with that notice.
+    /// </summary>
     [TestMethod]
     public async Task Pin_ShouldSendThePinActionWithTheNotice_WhenCalledAsync()
     {

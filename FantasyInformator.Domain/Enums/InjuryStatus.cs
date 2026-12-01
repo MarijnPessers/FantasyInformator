@@ -3,8 +3,7 @@ using System.ComponentModel;
 namespace FantasyInformator.Domain.Enums;
 
 /// <summary>
-/// The injury status of a player. The values are the abbreviations, and each has its full name as a description.
-/// IR, PUP and OUT let a player move to an IR slot. Q and D are shown only and never keep a player out of the lineup.
+/// The injury status of a player, by its abbreviation, with its full name as the description.
 /// </summary>
 public enum InjuryStatus
 {

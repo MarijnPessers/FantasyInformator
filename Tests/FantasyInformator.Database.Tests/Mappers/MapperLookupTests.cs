@@ -10,10 +10,8 @@ using FantasyInformator.Shared.Mappers;
 namespace FantasyInformator.Database.Tests.Mappers;
 
 /// <summary>
-/// Reading and saving find their mapper by the two models it copies between while the program runs. A missing one
-/// would only fail the first time that model is read or saved, so these tests check every model at once.
-/// Example: reading Players needs a mapper that copies a PlayerDb into a Player, and saving Players needs a mapper that
-/// copies a Player into a PlayerDb.
+/// Tests <see cref="MapperLookup"/> on the Database mappers, so a missing mapper fails a test instead of the first read
+/// or save of its model.
 /// </summary>
 [TestClass]
 public class MapperLookupTests
@@ -27,6 +25,10 @@ public class MapperLookupTests
     private static readonly MethodInfo FindMethodInfo =
         typeof(MapperLookup).GetMethod(nameof(MapperLookup.Find), 2, [typeof(Assembly)])!;
 
+    /// <summary>
+    /// Checks that each model has exactly one mapper that copies its database model into it, such as PlayerDb into
+    /// Player.
+    /// </summary>
     [TestMethod]
     public void Find_ShouldFindOneMapper_WhenReadingAnyModel()
     {
@@ -38,6 +40,10 @@ public class MapperLookupTests
         Assert.IsEmpty(modelsWithoutMapper, string.Join(", ", modelsWithoutMapper));
     }
 
+    /// <summary>
+    /// Checks that each model has exactly one mapper that copies it into its database model, such as Player into
+    /// PlayerDb.
+    /// </summary>
     [TestMethod]
     public void Find_ShouldFindOneMapper_WhenSavingAnyModel()
     {
@@ -49,6 +55,10 @@ public class MapperLookupTests
         Assert.IsEmpty(modelsWithoutMapper, string.Join(", ", modelsWithoutMapper));
     }
 
+    /// <summary>
+    /// Checks that the mapper found for SeasonDb to Season copies every field, though SeasonMapper is a
+    /// <c>Mapper&lt;Season, SeasonDb&gt;</c>.
+    /// </summary>
     [TestMethod]
     public void Find_ShouldGiveMapperThatCopies_WhenModelsAreNamedInTurnedAroundOrder()
     {
@@ -59,6 +69,10 @@ public class MapperLookupTests
         MappedAssert.Equal(season, result);
     }
 
+    /// <summary>
+    /// Checks that Find throws a <see cref="MappingException"/> with both classes when no mapper copies a Season into a
+    /// Player.
+    /// </summary>
     [TestMethod]
     public void Find_ShouldThrowMappingException_WhenNoMapperCopiesBetweenModels()
     {
@@ -69,7 +83,7 @@ public class MapperLookupTests
         Assert.AreEqual(typeof(Player), exception.TargetType);
     }
 
-    // A model without exactly one database model already fails DatabaseModelTypesTests, so it is skipped here.
+    // Returns null when a model has no single database model, so the tests skip it.
     private static Type? TryFindDatabaseModel(Type model)
     {
         try
@@ -82,9 +96,7 @@ public class MapperLookupTests
         }
     }
 
-    // Find throws when it finds none or more than one. That is caught here, so the test can list every model that
-    // fails instead of stopping at the first one. The models are only known while the test runs, so Find is set to
-    // them through FindMethodInfo.
+    // Returns false instead of throwing, so a test lists every model without one mapper instead of stopping.
     private static bool HasOneMapper(Type sourceType, Type targetType)
     {
         try

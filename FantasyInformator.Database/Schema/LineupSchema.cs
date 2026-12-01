@@ -1,12 +1,18 @@
-using FantasyInformator.Database.Context.Seeds;
 using FantasyInformator.Database.Models.Lineups;
+using FantasyInformator.Database.Schema.Definitions;
+using FantasyInformator.Database.Schema.Seeds;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
-/// <summary>The tables of the Lineup group.</summary>
+/// <summary>
+/// The tables of the Lineup group.
+/// </summary>
 public static class LineupSchema
 {
+    /// <summary>
+    /// Sets up the Lineup tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<SlotDb>(slot =>

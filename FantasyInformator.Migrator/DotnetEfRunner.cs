@@ -7,13 +7,14 @@ using FantasyInformator.Migrator.Settings;
 
 namespace FantasyInformator.Migrator;
 
-/// <summary>The exit code and the combined text output of one <c>dotnet ef</c> run.</summary>
+/// <summary>
+/// The exit code and the output and error text of one <c>dotnet ef</c> run.
+/// </summary>
 public record DotnetEfResult(int ExitCode, string Output);
 
 /// <summary>
-/// Runs the <c>dotnet ef</c> command line tool against the Database project, with the startup project that registers
-/// the context. Migrations are created through the tool, because it builds the project first, so the new migration
-/// files match the current models.
+/// Runs <c>dotnet ef</c> commands against the Database project, with the startup project that registers the database
+/// context.
 /// </summary>
 public class DotnetEfRunner(
     string databaseProjectPath,
@@ -36,8 +37,7 @@ public class DotnetEfRunner(
     private const string ProjectOption = "--project";
     private const string StartupProjectOption = "--startup-project";
 
-    // The Migrator already holds the connection string in its own user secrets, so the tool gets it here instead of
-    // needing the same secret in the Database project.
+    // Gives the tool the Migrator's connection string, so the Database project needs no user secret.
     private const string ConnectionOption = "--connection";
 
     private const string DatabaseProjectSetting =
@@ -49,10 +49,15 @@ public class DotnetEfRunner(
     private static readonly CompositeFormat FolderNotFoundFormat =
         CompositeFormat.Parse(Texts.ProjectFolderNotFound);
 
+    /// <summary>
+    /// Runs <c>dotnet ef migrations</c> with <paramref name="command"/> and <paramref name="commandArguments"/>.
+    /// </summary>
     public Task<DotnetEfResult> RunMigrationsCommandAsync(string command, params string[] commandArguments) =>
         RunAsync([MigrationsGroup, command, .. commandArguments]);
 
-    /// <summary>Applies migrations up to the target, or all of them when no target is given.</summary>
+    /// <summary>
+    /// Moves the database to <paramref name="targetMigrationId"/>, or applies all migrations when it is null.
+    /// </summary>
     public Task<DotnetEfResult> RunDatabaseUpdateAsync(string? targetMigrationId) =>
         targetMigrationId is null
             ? RunAsync([DatabaseGroup, UpdateCommand, ConnectionOption, connectionString])
@@ -82,7 +87,7 @@ public class DotnetEfRunner(
         using var process = Process.Start(startInfo)
             ?? throw new InvalidOperationException(Texts.DotnetNotStarted);
 
-        // Both streams are read at the same time, because the tool blocks when one of them is full and nobody reads it.
+        // Reads both streams at the same time, so the tool never blocks on a full one.
         var outputTask = process.StandardOutput.ReadToEndAsync();
         var errorTask = process.StandardError.ReadToEndAsync();
 
@@ -93,6 +98,9 @@ public class DotnetEfRunner(
         return new DotnetEfResult(process.ExitCode, output.Trim());
     }
 
+    /// <summary>
+    /// Returns the folder of the Database project, and throws when it is not found.
+    /// </summary>
     public string ResolveDatabaseProjectPath() =>
         ResolveProjectPath(databaseProjectPath, DatabaseProjectSetting);
 
@@ -103,8 +111,7 @@ public class DotnetEfRunner(
             return projectPath;
         }
 
-        // The working folder depends on how the program is started (the solution folder, the project folder or a bin
-        // folder), so a relative path is looked up from the folder of the program upwards.
+        // Searches from the program folder upwards, so the working folder does not matter.
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
         {
             var candidate = Path.Combine(folder.FullName, projectPath);

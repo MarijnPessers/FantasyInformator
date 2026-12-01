@@ -2,9 +2,15 @@ using FantasyInformator.App.Components.Styling;
 
 namespace FantasyInformator.App.Tests.Components.Styling;
 
+/// <summary>
+/// Tests <see cref="ColorVariantExtensions"/>.
+/// </summary>
 [TestClass]
 public class ColorVariantExtensionsTests
 {
+    /// <summary>
+    /// Checks that a color variant gives its background class and a text class that reads well on it.
+    /// </summary>
     [TestMethod]
     [DataRow(ColorVariant.Primary, "bg-primary text-white")]
     [DataRow(ColorVariant.Warning, "bg-warning text-dark")]
@@ -14,6 +20,9 @@ public class ColorVariantExtensionsTests
         string expectedColorClasses) =>
         Assert.AreEqual(expectedColorClasses, colorVariant.ToColorClasses());
 
+    /// <summary>
+    /// Checks that every color variant gives color classes.
+    /// </summary>
     [TestMethod]
     public void ToColorClasses_ShouldGiveClasses_WhenCalledForAnyColorVariant()
     {

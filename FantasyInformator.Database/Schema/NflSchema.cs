@@ -1,12 +1,18 @@
-using FantasyInformator.Database.Context.Seeds;
 using FantasyInformator.Database.Models.Nfl;
+using FantasyInformator.Database.Schema.Definitions;
+using FantasyInformator.Database.Schema.Seeds;
 using Microsoft.EntityFrameworkCore;
 
-namespace FantasyInformator.Database.Context;
+namespace FantasyInformator.Database.Schema;
 
-/// <summary>The tables of the Nfl group.</summary>
+/// <summary>
+/// The tables of the Nfl group.
+/// </summary>
 public static class NflSchema
 {
+    /// <summary>
+    /// Sets up the Nfl tables in <paramref name="modelBuilder"/>.
+    /// </summary>
     public static void Configure(ModelBuilder modelBuilder)
     {
         _ = modelBuilder.Entity<SeasonDb>(season =>

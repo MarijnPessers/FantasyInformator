@@ -1,7 +1,7 @@
 namespace FantasyInformator.Migrator;
 
 /// <summary>
-/// The options of the main menu. The number is what the developer types.
+/// The options of the main menu, by the number the developer types.
 /// </summary>
 public enum MenuChoice
 {

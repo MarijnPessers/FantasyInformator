@@ -4,9 +4,7 @@ using FantasyInformator.Domain.Players;
 namespace FantasyInformator.Domain.Scoring;
 
 /// <summary>
-/// The accumulated scores of a player in a league instance, up to the latest game played.
-/// Calculated by the application from <see cref="FantasyScore"/>, never retrieved from Sleeper.
-/// The season comes through the league instance.
+/// The fantasy scores of a player in a league instance, added up to the latest game played.
 /// </summary>
 public class PlayerSeasonStats : BaseEntity
 {
@@ -18,17 +16,22 @@ public class PlayerSeasonStats : BaseEntity
 
     public LeagueInstance? LeagueInstance { get; set; }
 
-    /// <summary>Null when the player has not played a game yet in this season.</summary>
     public decimal? TotalScore { get; set; }
 
     public int GamesActive { get; set; }
 
-    /// <summary>The average over all active games.</summary>
+    /// <summary>
+    /// The average over all active games.
+    /// </summary>
     public decimal? AverageScore { get; set; }
 
-    /// <summary>The average over the last 3 active games.</summary>
+    /// <summary>
+    /// The average over the last 3 active games.
+    /// </summary>
     public decimal? AverageScoreLast3 { get; set; }
 
-    /// <summary>The median over all active games.</summary>
+    /// <summary>
+    /// The median over all active games.
+    /// </summary>
     public decimal? MedianScore { get; set; }
 }

@@ -1,5 +1,8 @@
 namespace FantasyInformator.Tool.MapGenerator;
 
+/// <summary>
+/// The command line arguments of the Map generator.
+/// </summary>
 public sealed record MapGeneratorArguments
 {
     public const string ModelsName = "--models";
@@ -24,23 +27,41 @@ public sealed record MapGeneratorArguments
 
     public required string ModelsAssemblyPath { get; init; }
 
+    /// <summary>
+    /// The full name of the class the models derive from.
+    /// </summary>
     public required string ModelBaseClass { get; init; }
 
+    /// <summary>
+    /// The text put before the name of a model to name its other model.
+    /// </summary>
     public required string Prefix { get; init; }
 
+    /// <summary>
+    /// The text put after the name of a model to name its other model, such as Db.
+    /// </summary>
     public required string Suffix { get; init; }
 
+    /// <summary>
+    /// The namespace of the other models, such as FantasyInformator.Database.Models.
+    /// </summary>
     public required string OtherModelsNamespace { get; init; }
 
+    /// <summary>
+    /// The namespace of the generated Map methods.
+    /// </summary>
     public required string ExtensionsNamespace { get; init; }
 
     public required string OutputFolder { get; init; }
 
+    /// <summary>
+    /// The full name of each other model, by the full name of its model.
+    /// </summary>
     public required IReadOnlyDictionary<string, string> ExplicitPairs { get; init; }
 
     /// <summary>
-    /// Reads the arguments as pairs of a name and its value. Only --pair may be given more than once.
-    /// Throws a <see cref="MapGeneratorException"/> when an argument is unknown, missing or written wrong.
+    /// Reads <paramref name="args"/> as pairs of a name and a value, where only <see cref="PairName"/> may repeat, and
+    /// throws a <see cref="MapGeneratorException"/> when an argument is unknown, missing or written wrong.
     /// </summary>
     public static MapGeneratorArguments Parse(IEnumerable<string> args)
     {

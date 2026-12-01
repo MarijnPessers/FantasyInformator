@@ -6,6 +6,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.App.Components.Layout;
 
+/// <summary>
+/// The layout of every page, which wakes the database and shows the page once the database is awake.
+/// </summary>
 public partial class MainLayout(ISender<ClientPipeline> sender, IStore store)
 {
     private bool AppReady => DatabaseState.DatabaseWakeUpStatus == DatabaseWakeUpStatus.Awake;

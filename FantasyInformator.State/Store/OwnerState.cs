@@ -3,13 +3,19 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Store;
 
+/// <summary>
+/// The state that holds the owners and the focus owner.
+/// </summary>
 public sealed partial class OwnerState : State<OwnerState>
 {
     public List<Owner> Owners { get; private set; } = [];
 
-    /// <summary>The owner whose name is the focus owner name in the settings. Null when no owner has that name.</summary>
+    /// <summary>
+    /// The owner with the focus owner name of the settings, or null when no owner has that name.
+    /// </summary>
     public Owner? FocusOwner { get; private set; }
 
+    /// <inheritdoc/>
     public override void Initialize()
     {
         Owners = [];

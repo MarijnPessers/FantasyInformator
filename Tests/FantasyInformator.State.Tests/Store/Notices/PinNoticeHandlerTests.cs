@@ -7,6 +7,9 @@ using static FantasyInformator.State.Store.NoticeState;
 
 namespace FantasyInformator.State.Tests.Store.Notices;
 
+/// <summary>
+/// Tests <see cref="PinNoticeHandler"/> by sending its action through the mediator.
+/// </summary>
 [TestClass]
 public class PinNoticeHandlerTests
 {
@@ -16,6 +19,9 @@ public class PinNoticeHandlerTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the services.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -24,10 +30,16 @@ public class PinNoticeHandlerTests
         _store = _serviceProvider.GetRequiredService<IStore>();
     }
 
+    /// <summary>
+    /// Disposes the services.
+    /// </summary>
     [TestCleanup]
     public async Task Cleanup() =>
         await _serviceProvider.DisposeAsync();
 
+    /// <summary>
+    /// Checks that a second pinned notice comes after the first one.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldAddTheNoticeAfterTheEarlierOnes_WhenNoticesWerePinnedBeforeAsync()
     {

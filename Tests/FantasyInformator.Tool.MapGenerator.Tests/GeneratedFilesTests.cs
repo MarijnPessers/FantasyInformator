@@ -1,5 +1,8 @@
 namespace FantasyInformator.Tool.MapGenerator.Tests;
 
+/// <summary>
+/// Tests <see cref="GeneratedFiles"/>.
+/// </summary>
 [TestClass]
 public class GeneratedFilesTests
 {
@@ -8,10 +11,16 @@ public class GeneratedFilesTests
     private MapMethod _mapMethod = null!;
     private static readonly string[] Expected = ["PlayerMapExtensions.g.cs", "MapExtensions.g.cs"];
 
+    /// <summary>
+    /// Makes the Map method from Player to PlayerDb.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _mapMethod = new("Shop.Domain.Players.Player", "Shop.Database.Models.Players.PlayerDb");
 
+    /// <summary>
+    /// Checks that the Map method from Player to PlayerDb gives PlayerMapExtensions.g.cs and MapExtensions.g.cs.
+    /// </summary>
     [TestMethod]
     public void Create_ShouldGiveOneFilePerMapMethodAndOneGenericFile_WhenMapMethodIsGiven()
     {
@@ -21,6 +30,9 @@ public class GeneratedFilesTests
             Expected, [.. result.Keys], SequenceOrder.InAnyOrder);
     }
 
+    /// <summary>
+    /// Checks that PlayerMapExtensions.g.cs has a Map method for one Player and one for a list of them.
+    /// </summary>
     [TestMethod]
     public void Create_ShouldWriteMapMethodsForOneSourceAndList_WhenMapMethodIsGiven()
     {
@@ -36,6 +48,9 @@ public class GeneratedFilesTests
             result);
     }
 
+    /// <summary>
+    /// Checks that MapExtensions.g.cs has the generic Map method that gives its copy through an out parameter.
+    /// </summary>
     [TestMethod]
     public void Create_ShouldWriteGenericMapMethodWithOut_WhenMapMethodIsGiven()
     {

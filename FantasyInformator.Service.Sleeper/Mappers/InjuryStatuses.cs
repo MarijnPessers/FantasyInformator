@@ -2,7 +2,9 @@ using FantasyInformator.Domain.Enums;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
-/// <summary>The Sleeper injury statuses the application keeps, and how they map to <see cref="InjuryStatus"/>.</summary>
+/// <summary>
+/// The Sleeper injury statuses the application keeps, and how they map to <see cref="InjuryStatus"/>.
+/// </summary>
 public static class InjuryStatuses
 {
     public const string InjuredReserve = "IR";
@@ -24,7 +26,10 @@ public static class InjuryStatuses
         [Doubtful] = InjuryStatus.D,
     };
 
-    /// <summary>A missing or unknown Sleeper text gives <see cref="InjuryStatus.None"/>.</summary>
+    /// <summary>
+    /// Returns the <see cref="InjuryStatus"/> of <paramref name="sleeperText"/>, and <see cref="InjuryStatus.None"/>
+    /// when it's missing or unknown.
+    /// </summary>
     public static InjuryStatus ToInjuryStatus(string? sleeperText) =>
         sleeperText is null
             ? InjuryStatus.None

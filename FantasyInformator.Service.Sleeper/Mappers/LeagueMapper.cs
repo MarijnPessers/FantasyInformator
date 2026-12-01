@@ -7,12 +7,14 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// Maps the Sleeper league to the League group and the Lineup counts of that league.
-/// Links to other records are stubs that hold only the key (<c>ExternalId</c>, or <c>Year</c> for a season).
+/// Maps a Sleeper league to a league, a league instance and league slots, with links as stubs that hold only the key:
+/// <c>ExternalId</c>, or <c>Year</c> for a season.
 /// </summary>
 internal static class LeagueMapper
 {
-    /// <summary>Throws when the name of the league is empty.</summary>
+    /// <summary>
+    /// Copies <paramref name="league"/> into a <see cref="League"/>, and throws when its name is empty.
+    /// </summary>
     public static League ToLeague(SleeperModels.League league)
     {
         ArgumentException.ThrowIfNullOrEmpty(league.Name);
@@ -23,7 +25,10 @@ internal static class LeagueMapper
         };
     }
 
-    /// <summary>Throws when the league id is empty or the season of the league is not a number.</summary>
+    /// <summary>
+    /// Copies <paramref name="league"/> into a <see cref="LeagueInstance"/>, and throws when its league id is empty or
+    /// its season isn't a number.
+    /// </summary>
     public static LeagueInstance ToLeagueInstance(SleeperModels.League league)
     {
         ArgumentException.ThrowIfNullOrEmpty(league.LeagueId);
@@ -36,8 +41,8 @@ internal static class LeagueMapper
     }
 
     /// <summary>
-    /// Counts how often each slot occurs in <c>roster_positions</c>, and adds IR and taxi from the settings.
-    /// A slot the league does not have is not returned. Throws when a slot code is empty.
+    /// Returns how often each slot occurs in <c>roster_positions</c> of <paramref name="league"/>, plus IR and taxi
+    /// from its settings, and throws when a slot code is empty.
     /// </summary>
     public static List<LeagueSlot> ToLeagueSlots(SleeperModels.League league)
     {

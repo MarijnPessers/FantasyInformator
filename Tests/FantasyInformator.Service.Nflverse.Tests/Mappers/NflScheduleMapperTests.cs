@@ -4,6 +4,9 @@ using NflverseModels = FantasyInformator.Service.Nflverse.Services.Models;
 
 namespace FantasyInformator.Service.Nflverse.Tests.Mappers;
 
+/// <summary>
+/// Tests <see cref="NflScheduleMapper"/>.
+/// </summary>
 [TestClass]
 public class NflScheduleMapperTests
 {
@@ -12,10 +15,16 @@ public class NflScheduleMapperTests
 
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that a kickoff at 20:20 Eastern time on 4 September becomes 00:20 UTC the next day.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldConvertEasternDaylightTimeToUtc_WhenGameIsInSummer()
     {
@@ -26,6 +35,9 @@ public class NflScheduleMapperTests
         Assert.AreEqual(new DateTime(2025, 9, 5, 0, 20, 0, DateTimeKind.Utc), result.KickoffUtc);
     }
 
+    /// <summary>
+    /// Checks that a kickoff at 13:00 Eastern time on 7 December becomes 18:00 UTC.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldConvertEasternStandardTimeToUtc_WhenGameIsInWinter()
     {
@@ -36,6 +48,10 @@ public class NflScheduleMapperTests
         Assert.AreEqual(new DateTime(2025, 12, 7, 18, 0, 0, DateTimeKind.Utc), result.KickoffUtc);
     }
 
+    /// <summary>
+    /// Checks that a kickoff at 2:30 on 9 March 2025, a time that daylight saving time skips, throws an
+    /// <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldThrow_WhenTimeIsSkippedByDaylightSavingTime()
     {
@@ -44,6 +60,9 @@ public class NflScheduleMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => NflScheduleMapper.ToGame(game));
     }
 
+    /// <summary>
+    /// Checks that the week and the codes of the home and away teams are copied.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldMapWeekAndTeams_WhenScheduleGameIsGiven()
     {
@@ -57,6 +76,9 @@ public class NflScheduleMapperTests
         Assert.AreEqual(game.AwayTeam, result.AwayNflTeam!.ExternalId);
     }
 
+    /// <summary>
+    /// Checks that the nflverse team code LA becomes the Sleeper code LAR.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldUseSleeperCode_WhenTeamCodeDiffersFromSleeper()
     {
@@ -70,6 +92,9 @@ public class NflScheduleMapperTests
         Assert.AreEqual(SleeperRamsCode, result.AwayNflTeam!.ExternalId);
     }
 
+    /// <summary>
+    /// Checks that an empty home team throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldThrow_WhenHomeTeamIsEmpty()
     {
@@ -79,6 +104,9 @@ public class NflScheduleMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => NflScheduleMapper.ToGame(game));
     }
 
+    /// <summary>
+    /// Checks that an empty away team throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldThrow_WhenAwayTeamIsEmpty()
     {

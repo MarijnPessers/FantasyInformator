@@ -5,14 +5,16 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Extensions;
 
+/// <summary>
+/// Starts spinners through the sender.
+/// </summary>
 public static class SenderSpinnerExtensions
 {
     extension(ISender<ClientPipeline> sender)
     {
         /// <summary>
-        /// Starts a spinner with <paramref name="message"/> and returns it as a <see cref="SpinnerScope"/>.
-        /// Disposing the scope ends the spinner. The oldest active spinner's message is shown, so spinners started
-        /// by actions inside the scope stay behind this message. Null shows the default text.
+        /// Starts a spinner with <paramref name="message"/>, or the default text when it's null, and returns the
+        /// <see cref="SpinnerScope"/> that ends it.
         /// </summary>
         public async Task<SpinnerScope> StartSpinnerAsync(string? message, CancellationToken cancellationToken)
         {

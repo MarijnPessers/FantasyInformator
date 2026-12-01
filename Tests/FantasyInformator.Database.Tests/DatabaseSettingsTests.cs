@@ -4,15 +4,24 @@ using FantasyInformator.Database.Settings;
 
 namespace FantasyInformator.Database.Tests;
 
+/// <summary>
+/// Tests the validation of <see cref="DatabaseSettings"/>.
+/// </summary>
 [TestClass]
 public class DatabaseSettingsTests
 {
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that the settings are valid when <see cref="DatabaseSettings.ConnectionStringApp"/> is filled.
+    /// </summary>
     [TestMethod]
     public void Validate_ShouldBeValid_WhenConnectionStringAppIsFilled()
     {
@@ -23,6 +32,9 @@ public class DatabaseSettingsTests
         Assert.IsEmpty(results);
     }
 
+    /// <summary>
+    /// Checks that an empty or white-space <see cref="DatabaseSettings.ConnectionStringApp"/> gives one error on it.
+    /// </summary>
     [TestMethod]
     [DataRow("")]
     [DataRow(" ")]
@@ -36,6 +48,9 @@ public class DatabaseSettingsTests
         Assert.Contains(nameof(DatabaseSettings.ConnectionStringApp), results[0].MemberNames.ToList());
     }
 
+    /// <summary>
+    /// Checks that the settings are valid when <see cref="DatabaseSettings.ConnectionStringEF"/> is empty.
+    /// </summary>
     [TestMethod]
     public void Validate_ShouldBeValid_WhenConnectionStringEFIsBlank()
     {

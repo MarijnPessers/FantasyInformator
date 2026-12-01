@@ -1,11 +1,15 @@
 namespace FantasyInformator.Tool.MapGenerator;
 
+/// <summary>
+/// Writes the generated files to a folder.
+/// </summary>
 public static class GeneratedFolder
 {
     /// <summary>
-    /// Makes the folder hold exactly <paramref name="files"/>: deletes every other file in it, and writes a file only
-    /// when its source changed, so an unchanged file keeps its date and the compiler can skip it.
+    /// Makes <paramref name="folder"/> hold exactly <paramref name="files"/>, and writes only the files whose source
+    /// changed, so the build can skip the others.
     /// </summary>
+    /// <param name="files">The source of each file, by file name.</param>
     public static void Update(string folder, IReadOnlyDictionary<string, string> files)
     {
         _ = Directory.CreateDirectory(folder);

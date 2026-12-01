@@ -3,18 +3,17 @@ using FantasyInformator.Domain.Nfl;
 namespace FantasyInformator.Service.Nflverse.Services.Interfaces;
 
 /// <summary>
-/// Retrieves the kickoff times that Sleeper does not give, for <c>Game.KickoffUtc</c> of the Nfl group.
-/// The nflverse models stay inside this project.
+/// Gets the kickoff times that Sleeper doesn't give, for <see cref="Game.KickoffUtc"/>.
 /// </summary>
 public interface INflScheduleService
 {
     /// <summary>
-    /// Gets the schedule of one season, played games and games still to play.
+    /// Gets the games of <paramref name="season"/>, played and still to play.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv</c>.
-    /// One public CSV file holds every game since 1999, so the rows of the other seasons are dropped after reading.
-    /// It is not an official NFL source, so it can change or disappear.</para>
+    /// One public CSV file holds every game since 1999, so the lines of other seasons are left out after reading.
+    /// It isn't an official NFL source, so it can change or disappear.</para>
     /// <para>Used for:</para>
     /// <list type="bullet">
     /// <item><c>season</c>: the filter for the requested season</item>

@@ -10,17 +10,23 @@ public class DatabaseSettings
     public const string SectionName = "Database";
 
     /// <summary>
-    /// The connection string of the user that reads and writes data while the application runs. Required.
+    /// The connection string of the user that reads and writes data while the application runs.
     /// </summary>
     [Required]
     public string ConnectionStringApp { get; set; } = string.Empty;
 
-    /// <summary>The connection string of the user that creates and changes tables. Used for migrations.</summary>
+    /// <summary>
+    /// The connection string of the user that creates and changes tables, for migrations.
+    /// </summary>
     public string ConnectionStringEF { get; set; } = string.Empty;
 
-    /// <summary>The folder where saves that failed are queued as files.</summary>
-    public string FailedSaveQueueFolder { get; set; } = string.Empty;
+    /// <summary>
+    /// The folder where limited-call data is written as a JSON file before each save, and stays when the save fails.
+    /// </summary>
+    public string LimitedCallDataFolder { get; set; } = string.Empty;
 
-    /// <summary>How long the wake-up call at startup may take before it counts as failed. Two minutes by default.</summary>
+    /// <summary>
+    /// How long the database gets to answer before it counts as unavailable.
+    /// </summary>
     public TimeSpan WakeUpTimeout { get; set; } = TimeSpan.FromMinutes(2);
 }

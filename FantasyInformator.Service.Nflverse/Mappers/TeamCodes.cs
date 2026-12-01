@@ -1,7 +1,7 @@
 namespace FantasyInformator.Service.Nflverse.Mappers;
 
 /// <summary>
-/// The team codes where nflverse differs from Sleeper. Only the codes seen to differ are listed.
+/// The team codes where nflverse differs from Sleeper, as far as seen.
 /// </summary>
 public static class TeamCodes
 {
@@ -10,6 +10,9 @@ public static class TeamCodes
         ["LA"] = "LAR",
     };
 
+    /// <summary>
+    /// Returns the Sleeper code of <paramref name="nflverseCode"/>, which is the same code when it doesn't differ.
+    /// </summary>
     public static string ToSleeperCode(string nflverseCode) =>
         SleeperCodeByNflverseCode.GetValueOrDefault(nflverseCode, nflverseCode);
 }

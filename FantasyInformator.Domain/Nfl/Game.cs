@@ -2,6 +2,9 @@ using FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.Domain.Nfl;
 
+/// <summary>
+/// An NFL game in one week of a season, with its home and away team and the players who played in it.
+/// </summary>
 public class Game : BaseEntity
 {
     public string ExternalId { get; set; } = string.Empty;

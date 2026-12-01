@@ -1,8 +1,7 @@
 namespace FantasyInformator.Service.Sleeper.Services.Models;
 
 /// <summary>
-/// One game of the unofficial schedule call. Seen in a live response, not in the Sleeper docs.
-/// Holds only the fields the application uses.
+/// One game of the unofficial schedule call, as seen in a live answer, with only the fields the application uses.
 /// </summary>
 internal class Game
 {
@@ -10,12 +9,15 @@ internal class Game
 
     public int Week { get; set; }
 
-    /// <summary>The day of the game. The call gives no time of day.</summary>
     public DateOnly Date { get; set; }
 
-    /// <summary>The abbreviation of the home team, for example "KC".</summary>
+    /// <summary>
+    /// The abbreviation of the home team, such as "KC".
+    /// </summary>
     public string Home { get; set; } = string.Empty;
 
-    /// <summary>The abbreviation of the away team.</summary>
+    /// <summary>
+    /// The abbreviation of the away team.
+    /// </summary>
     public string Away { get; set; } = string.Empty;
 }

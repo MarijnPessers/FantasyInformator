@@ -7,7 +7,10 @@ internal static class LastSleeperCallMapper
 {
     extension(LastSleeperCallDb? lastSleeperCall)
     {
-        /// <summary>It has no tracking fields and no links, so it needs no context.</summary>
+        /// <summary>
+        /// Copies this database model into a model, or returns null when there is none, without a context because it
+        /// has no tracking fields and no links.
+        /// </summary>
         public AppAdministration.LastSleeperCall? Map() =>
             lastSleeperCall is null
                 ? null

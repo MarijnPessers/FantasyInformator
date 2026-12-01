@@ -9,12 +9,14 @@ using Microsoft.Extensions.Options;
 
 namespace FantasyInformator.Database.Services;
 
-/// <summary>Wakes the database, which pauses itself when it isn't used.</summary>
+/// <summary>
+/// Wakes the database, which pauses itself when it isn't used.
+/// </summary>
 public interface IDatabaseWakeUpService
 {
     /// <summary>
-    /// Runs <c>SELECT 1</c> once, without retry. False when the database gives an error or doesn't answer within
-    /// <see cref="DatabaseSettings.WakeUpTimeout"/>; it then pins a notice that the database isn't available.
+    /// Runs <c>SELECT 1</c> once, without retry, and returns false with a notice pinned when the database gives an
+    /// error or doesn't answer within <see cref="DatabaseSettings.WakeUpTimeout"/>.
     /// </summary>
     Task<bool> WakeUpAsync(CancellationToken cancellationToken);
 }
@@ -28,6 +30,7 @@ internal class DatabaseWakeUpService(
 
     private static readonly TimeSpan ConnectRetryInterval = TimeSpan.FromSeconds(10);
 
+    /// <inheritdoc/>
     public async Task<bool> WakeUpAsync(CancellationToken cancellationToken)
     {
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

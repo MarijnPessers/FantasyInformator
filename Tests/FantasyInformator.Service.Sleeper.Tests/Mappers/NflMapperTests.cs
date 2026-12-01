@@ -4,15 +4,24 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
+/// <summary>
+/// Tests <see cref="NflMapper"/>.
+/// </summary>
 [TestClass]
 public class NflMapperTests
 {
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that the season "2025" becomes the year 2025 and the week is copied as the current week.
+    /// </summary>
     [TestMethod]
     public void ToSeason_ShouldMapYearAndCurrentWeek_WhenStateIsGiven()
     {
@@ -24,6 +33,9 @@ public class NflMapperTests
         Assert.AreEqual(state.Week, result.CurrentWeek);
     }
 
+    /// <summary>
+    /// Checks that a season that is not a number throws a <see cref="FormatException"/>.
+    /// </summary>
     [TestMethod]
     public void ToSeason_ShouldThrow_WhenSeasonIsNotANumber()
     {
@@ -32,6 +44,10 @@ public class NflMapperTests
         _ = Assert.ThrowsExactly<FormatException>(() => NflMapper.ToSeason(state));
     }
 
+    /// <summary>
+    /// Checks that the game id, week and teams are copied, and the date 7 September 2025 becomes a kickoff at
+    /// midnight UTC.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldMapExternalIdWeekTeamsAndKickoffAtMidnightUtc_WhenGameIsGiven()
     {
@@ -53,6 +69,9 @@ public class NflMapperTests
         Assert.AreEqual(game.Away, result.AwayNflTeam!.ExternalId);
     }
 
+    /// <summary>
+    /// Checks that an empty home team throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldThrow_WhenHomeTeamIsEmpty()
     {
@@ -61,6 +80,9 @@ public class NflMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => NflMapper.ToGame(game));
     }
 
+    /// <summary>
+    /// Checks that an empty away team throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGame_ShouldThrow_WhenAwayTeamIsEmpty()
     {

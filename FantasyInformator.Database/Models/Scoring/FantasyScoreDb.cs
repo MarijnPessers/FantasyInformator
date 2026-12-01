@@ -3,7 +3,9 @@ using FantasyInformator.Database.Models.Players;
 
 namespace FantasyInformator.Database.Models.Scoring;
 
-/// <summary>The fantasy points a player scored in a game for a league instance.</summary>
+/// <summary>
+/// The fantasy points a player scored in a game for a league instance.
+/// </summary>
 internal class FantasyScoreDb : BaseEntityDb
 {
     public Guid GameAppearanceId { get; set; }
@@ -14,6 +16,5 @@ internal class FantasyScoreDb : BaseEntityDb
 
     public LeagueInstanceDb? LeagueInstance { get; set; }
 
-    /// <summary>Null when the player did not play. 0 when the player was active but scored nothing.</summary>
     public decimal? Points { get; set; }
 }

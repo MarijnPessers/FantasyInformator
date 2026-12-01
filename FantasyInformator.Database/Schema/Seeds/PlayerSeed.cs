@@ -1,8 +1,10 @@
 using FantasyInformator.Database.Models.Players;
 
-namespace FantasyInformator.Database.Context.Seeds;
+namespace FantasyInformator.Database.Schema.Seeds;
 
-/// <summary>The abbreviations of the seeded positions.</summary>
+/// <summary>
+/// The abbreviations of the seeded positions.
+/// </summary>
 public static class PositionCodes
 {
     public const string Quarterback = "QB";
@@ -29,9 +31,9 @@ public static class PositionCodes
 }
 
 /// <summary>
-/// The positions a player can play. A position that is not here is added when a player arrives with it.
+/// The seeded positions a player can play.
 /// </summary>
-public static class PlayerSeed
+internal static class PlayerSeed
 {
     public static readonly IReadOnlyList<PositionDb> Positions =
     [
@@ -48,6 +50,9 @@ public static class PlayerSeed
         CreatePosition("Safety", PositionCodes.Safety, false),
     ];
 
+    /// <summary>
+    /// Returns the seed id of the position with <paramref name="code"/>.
+    /// </summary>
     public static Guid PositionId(string code) =>
         SeedIds.For(nameof(PositionDb), code);
 

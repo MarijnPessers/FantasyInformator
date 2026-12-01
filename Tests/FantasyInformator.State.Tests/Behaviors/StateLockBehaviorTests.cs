@@ -6,6 +6,9 @@ using TimeWarp.State;
 
 namespace FantasyInformator.State.Tests.Behaviors;
 
+/// <summary>
+/// Tests <see cref="StateLockBehavior{TAction, TResponse}"/>.
+/// </summary>
 [TestClass]
 public class StateLockBehaviorTests
 {
@@ -14,6 +17,9 @@ public class StateLockBehaviorTests
 
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Makes the behavior with a stand-in store that gives one semaphore for the sample state.
+    /// </summary>
     [TestInitialize]
     public void Initialize()
     {
@@ -23,10 +29,16 @@ public class StateLockBehaviorTests
         _behavior = new StateLockBehavior<SampleState.SampleAction, Unit>(store);
     }
 
+    /// <summary>
+    /// Disposes the semaphore.
+    /// </summary>
     [TestCleanup]
     public void Cleanup() =>
         _semaphore.Dispose();
 
+    /// <summary>
+    /// Checks that the State project declares the state lock behavior for every action in the <see cref="ClientPipeline"/>.
+    /// </summary>
     [TestMethod]
     public void StateLockBehavior_ShouldWrapEveryAction_WhenTheStateProjectIsUsed()
     {
@@ -37,6 +49,9 @@ public class StateLockBehaviorTests
         Assert.IsTrue(declared);
     }
 
+    /// <summary>
+    /// Checks that a second action on the same state runs only after the first one finishes.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldLetTheSecondActionWait_WhenTheFirstActionIsStillRunningAsync()
     {
@@ -67,6 +82,9 @@ public class StateLockBehaviorTests
         Assert.IsTrue(secondHasRun);
     }
 
+    /// <summary>
+    /// Checks that the semaphore is free again when the handler throws.
+    /// </summary>
     [TestMethod]
     public async Task Handle_ShouldReleaseTheSemaphore_WhenTheHandlerThrowsAsync()
     {

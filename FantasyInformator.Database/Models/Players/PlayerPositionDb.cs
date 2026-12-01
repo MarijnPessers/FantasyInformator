@@ -1,6 +1,8 @@
 namespace FantasyInformator.Database.Models.Players;
 
-/// <summary>A position a player plays. A player has one or more.</summary>
+/// <summary>
+/// A position a player plays.
+/// </summary>
 internal class PlayerPositionDb : BaseEntityDb
 {
     public Guid PlayerId { get; set; }

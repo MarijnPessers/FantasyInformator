@@ -3,12 +3,12 @@ using FantasyInformator.Domain.Nfl;
 namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
 
 /// <summary>
-/// Retrieves the data of the Nfl group: <c>Season</c>, <c>NflTeam</c> and <c>Game</c>.
+/// Gets seasons, NFL teams and games from Sleeper.
 /// </summary>
 public interface INflService
 {
     /// <summary>
-    /// Gets the current season and week. Called before the first Sleeper call of a session.
+    /// Gets the current season and week.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.app/v1/state/nfl</c></para>
@@ -27,7 +27,8 @@ public interface INflService
         GetStateAsync(CancellationToken.None);
 
     /// <summary>
-    /// Gets the schedule of the regular season. Unofficial call, so it can change or be blocked.
+    /// Gets the regular season games of <paramref name="season"/> through an unofficial call, so it can change or be
+    /// blocked.
     /// </summary>
     /// <remarks>
     /// <para>Call: <c>GET https://api.sleeper.com/schedule/nfl/regular/&lt;season&gt;</c></para>
@@ -38,8 +39,7 @@ public interface INflService
     /// <item><c>home</c> and <c>away</c>: <c>Game.HomeNflTeamId</c> and <c>Game.AwayNflTeamId</c>,
     /// and the <c>NflTeam.ExternalId</c> of a team that is not known yet.
     /// Only the abbreviation is given, so <c>NflTeam.Name</c> is not filled by Sleeper.</item>
-    /// <item><c>date</c>: the day of <c>Game.KickoffUtc</c>. The call gives only the day, no time.
-    /// The time of day comes from the nflverse schedule (project <c>FantasyInformator.Service.Nflverse</c>).</item>
+    /// <item><c>date</c>: the day of <c>Game.KickoffUtc</c>. The call gives only the day, no time.</item>
     /// </list>
     /// <para>Not used: <c>status</c>.</para>
     /// </remarks>

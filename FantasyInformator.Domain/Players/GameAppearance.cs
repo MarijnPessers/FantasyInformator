@@ -3,7 +3,9 @@ using FantasyInformator.Domain.Scoring;
 
 namespace FantasyInformator.Domain.Players;
 
-/// <summary>A player taking part in a game.</summary>
+/// <summary>
+/// A player taking part in a game.
+/// </summary>
 public class GameAppearance : BaseEntity
 {
     public Guid PlayerId { get; set; }
@@ -14,7 +16,9 @@ public class GameAppearance : BaseEntity
 
     public Game? Game { get; set; }
 
-    /// <summary>True when the player played for the home team of the game.</summary>
+    /// <summary>
+    /// True when the player played for the home team of the game.
+    /// </summary>
     public bool IsHome { get; set; }
 
     public List<FantasyScore>? FantasyScores { get; init; }

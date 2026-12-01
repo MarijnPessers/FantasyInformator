@@ -9,6 +9,7 @@
     <File Path=".claude/settings.local.json" />
   </Folder>
   <Folder Name="/Solution Items/Docs/">
+    <File Path="docs/dotnet-code-quality-rules.md" />
     <File Path="docs/dotnet-code-style-rules.md" />
     <File Path="docs/sonarqube-csharp-rules.md" />
   </Folder>

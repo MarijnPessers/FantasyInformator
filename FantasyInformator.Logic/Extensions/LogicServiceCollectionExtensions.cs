@@ -2,24 +2,26 @@ using FantasyInformator.Database.Extensions;
 using FantasyInformator.Logic.Services.Databases;
 using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Players;
-using FantasyInformator.Service.Sleeper.Extensions;
+using FantasyInformator.Shared.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FantasyInformator.Logic.Extensions;
 
+/// <summary>
+/// Registers what the Logic project needs.
+/// </summary>
 public static class LogicServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers Logic's own services, and the settings and services of Sleeper, Nflverse and Database, which only
-        /// Logic uses.
+        /// Registers the Logic services, the Shared settings, and the Database settings and services.
         /// </summary>
         public IServiceCollection AddLogicServices(IConfiguration configuration)
         {
             _ = services.AddDatabaseOptions(configuration);
-            _ = services.AddSleeperOptions(configuration);
+            _ = services.AddSharedOptions(configuration);
             _ = services.AddDatabaseServices();
             _ = services.AddScoped<IDatabaseWakeUpLogic, DatabaseWakeUpLogic>();
             _ = services.AddScoped<IOwnerLogic, OwnerLogic>();

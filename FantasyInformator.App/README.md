@@ -13,7 +13,7 @@ The front end. It shows state and starts actions. It holds no retrieval, databas
 
 References `FantasyInformator.Domain` and `FantasyInformator.State` (the latter to register the services).
 
-Settings that belong to a person or PC come from .NET user secrets: the Sleeper username, the database connection string and the failed-save queue folder.
+Settings that belong to a person or PC come from .NET user secrets: the Sleeper username, the database connection string and the limited-call data folder (`LimitedCallDataFolder`).
 
 [[_TOC_]]
 

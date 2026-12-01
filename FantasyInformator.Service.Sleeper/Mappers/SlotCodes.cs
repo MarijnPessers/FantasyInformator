@@ -1,7 +1,7 @@
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// The Sleeper slot codes that are not in a league's <c>roster_positions</c> or that the mappers must recognise.
+/// The Sleeper slot codes of the bench, injured reserve and taxi.
 /// </summary>
 public static class SlotCodes
 {

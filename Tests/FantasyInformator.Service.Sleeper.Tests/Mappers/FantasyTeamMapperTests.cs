@@ -4,6 +4,9 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
+/// <summary>
+/// Tests <see cref="FantasyTeamMapper"/>.
+/// </summary>
 [TestClass]
 public class FantasyTeamMapperTests
 {
@@ -15,10 +18,16 @@ public class FantasyTeamMapperTests
 
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that the user id and display name of a user are copied into the owner.
+    /// </summary>
     [TestMethod]
     public void ToOwner_ShouldMapExternalIdAndName_WhenUserIsGiven()
     {
@@ -30,6 +39,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(user.DisplayName, result.Name);
     }
 
+    /// <summary>
+    /// Checks that the user id and display name of a league user are copied into the owner.
+    /// </summary>
     [TestMethod]
     public void ToOwner_ShouldMapExternalIdAndName_WhenLeagueUserIsGiven()
     {
@@ -41,6 +53,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(leagueUser.DisplayName, result.Name);
     }
 
+    /// <summary>
+    /// Checks that a user with an empty user id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToOwner_ShouldThrow_WhenUserIdIsEmpty()
     {
@@ -50,6 +65,9 @@ public class FantasyTeamMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => FantasyTeamMapper.ToOwner(user));
     }
 
+    /// <summary>
+    /// Checks that a league user with an empty user id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToOwner_ShouldThrow_WhenLeagueUserIdIsEmpty()
     {
@@ -59,6 +77,10 @@ public class FantasyTeamMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => FantasyTeamMapper.ToOwner(leagueUser));
     }
 
+    /// <summary>
+    /// Checks that roster id 7 becomes the external id "7", and that the owner id and the team name of the league
+    /// user are copied.
+    /// </summary>
     [TestMethod]
     public void ToFantasyTeam_ShouldMapExternalIdOwnerAndTeamName_WhenRosterAndLeagueUserAreGiven()
     {
@@ -73,6 +95,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(leagueUser.Metadata.TeamName, result.Name);
     }
 
+    /// <summary>
+    /// Checks that a roster without an owner or a league user gives no owner and an empty name.
+    /// </summary>
     [TestMethod]
     public void ToFantasyTeam_ShouldLeaveOwnerNullAndNameEmpty_WhenThereIsNoOwnerAndNoLeagueUser()
     {
@@ -85,6 +110,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(string.Empty, result.Name);
     }
 
+    /// <summary>
+    /// Checks that a league user without a team name gives an empty name.
+    /// </summary>
     [TestMethod]
     public void ToFantasyTeam_ShouldLeaveNameEmpty_WhenLeagueUserHasNoTeamName()
     {
@@ -97,6 +125,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(string.Empty, result.Name);
     }
 
+    /// <summary>
+    /// Checks that an empty owner id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToFantasyTeam_ShouldThrow_WhenOwnerIdIsEmpty()
     {
@@ -106,6 +137,9 @@ public class FantasyTeamMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => FantasyTeamMapper.ToFantasyTeam(roster, null));
     }
 
+    /// <summary>
+    /// Checks that the starters get QB and FLEX in order, the reserve gets IR, the taxi gets TAX, and the rest gets BN.
+    /// </summary>
     [TestMethod]
     public void ToRosteredPlayers_ShouldGiveEachPlayerTheirSlot_WhenRosterIsGiven()
     {
@@ -131,6 +165,9 @@ public class FantasyTeamMapperTests
         Assert.AreEqual(BenchCode, slotCodeByPlayer[playerIds[4]]);
     }
 
+    /// <summary>
+    /// Checks that two starters with one starting slot throw an <see cref="ArgumentOutOfRangeException"/>.
+    /// </summary>
     [TestMethod]
     public void ToRosteredPlayers_ShouldThrow_WhenThereAreMoreStartersThanStartingSlots()
     {
@@ -142,6 +179,9 @@ public class FantasyTeamMapperTests
             () => FantasyTeamMapper.ToRosteredPlayers(roster, rosterPositions));
     }
 
+    /// <summary>
+    /// Checks that an empty player id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToRosteredPlayers_ShouldThrow_WhenPlayerIdIsEmpty()
     {
@@ -152,6 +192,9 @@ public class FantasyTeamMapperTests
             () => FantasyTeamMapper.ToRosteredPlayers(roster, rosterPositions));
     }
 
+    /// <summary>
+    /// Checks that an empty slot code in the roster positions throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToRosteredPlayers_ShouldThrow_WhenSlotCodeIsEmpty()
     {

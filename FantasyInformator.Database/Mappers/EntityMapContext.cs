@@ -5,15 +5,12 @@ using FantasyInformator.Shared.Mappers;
 namespace FantasyInformator.Database.Mappers;
 
 /// <summary>
-/// <see cref="MapContext"/> does not know which properties are links, or what every copy gets besides its own fields.
-/// For copying between a model and its database model: a property is a link when it holds a model or a database model,
-/// every copy gets the Id of its original, and a model also gets the state Unchanged.
-/// Example: PlayerDb's CurrentNflTeam holds an NflTeamDb, so it is a link, and the Player copy gets the Id of the
-/// PlayerDb.
+/// The map context between a model and its database model, where a property that holds a model or database model is a
+/// link, and every copy gets the base fields of its original.
 /// </summary>
 internal sealed class EntityMapContext : MapContext
 {
-    /// <summary>True for a model or a database model.</summary>
+    /// <inheritdoc/>
     protected override bool IsLink(Type type) =>
         typeof(BaseEntity).IsAssignableFrom(type) || typeof(BaseEntityDb).IsAssignableFrom(type);
 

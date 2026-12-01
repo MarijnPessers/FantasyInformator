@@ -3,9 +3,15 @@ using FantasyInformator.Database.Models.Administration;
 
 namespace FantasyInformator.Database.Tests.Mappers.Administration;
 
+/// <summary>
+/// Tests <see cref="LastSleeperCallMapper"/>.
+/// </summary>
 [TestClass]
 public class LastSleeperCallMapperTests
 {
+    /// <summary>
+    /// Checks that every field of a <see cref="LastSleeperCallDb"/> is copied.
+    /// </summary>
     [TestMethod]
     public void Map_ShouldMapAllFieldsAndLinks_WhenDatabaseModelIsGiven()
     {
@@ -17,6 +23,9 @@ public class LastSleeperCallMapperTests
         MappedAssert.Equal(lastSleeperCall, result);
     }
 
+    /// <summary>
+    /// Checks that null gives null.
+    /// </summary>
     [TestMethod]
     public void Map_ShouldReturnNull_WhenModelIsNull()
     {

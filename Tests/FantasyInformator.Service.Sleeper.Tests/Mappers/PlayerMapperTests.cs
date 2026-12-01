@@ -5,6 +5,9 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
+/// <summary>
+/// Tests <see cref="PlayerMapper"/>.
+/// </summary>
 [TestClass]
 public class PlayerMapperTests
 {
@@ -14,10 +17,16 @@ public class PlayerMapperTests
 
     private Fixture _fixture = null!;
 
+    /// <summary>
+    /// Makes the Fixture.
+    /// </summary>
     [TestInitialize]
     public void Initialize() =>
         _fixture = new Fixture();
 
+    /// <summary>
+    /// Checks that the player id and team are copied, and the first and last name become one name.
+    /// </summary>
     [TestMethod]
     public void ToPlayer_ShouldMapExternalIdNameAndTeam_WhenPlayerIsGiven()
     {
@@ -30,6 +39,9 @@ public class PlayerMapperTests
         Assert.AreEqual(player.Team, result.CurrentNflTeam!.ExternalId);
     }
 
+    /// <summary>
+    /// Checks that a player without a team gives no current NFL team.
+    /// </summary>
     [TestMethod]
     public void ToPlayer_ShouldLeaveNflTeamNull_WhenPlayerHasNoTeam()
     {
@@ -41,6 +53,9 @@ public class PlayerMapperTests
         Assert.IsNull(result.CurrentNflTeam);
     }
 
+    /// <summary>
+    /// Checks that an empty player id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToPlayer_ShouldThrow_WhenPlayerIdIsEmpty()
     {
@@ -50,6 +65,9 @@ public class PlayerMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => PlayerMapper.ToPlayer(player));
     }
 
+    /// <summary>
+    /// Checks that an empty team throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToPlayer_ShouldThrow_WhenTeamIsEmpty()
     {
@@ -59,6 +77,10 @@ public class PlayerMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => PlayerMapper.ToPlayer(player));
     }
 
+    /// <summary>
+    /// Checks that each injury status gives its <see cref="InjuryStatus"/>, and that only IR, PUP and OUT make the
+    /// player IR eligible.
+    /// </summary>
     [TestMethod]
     [DataRow(InjuryStatuses.InjuredReserve, InjuryStatus.IR, true)]
     [DataRow(InjuryStatuses.PhysicallyUnableToPerform, InjuryStatus.PUP, true)]
@@ -81,6 +103,9 @@ public class PlayerMapperTests
         Assert.AreEqual(expectedIrEligible, result.IsIrEligible);
     }
 
+    /// <summary>
+    /// Checks that RB as the position and in the fantasy positions gives RB once, next to WR.
+    /// </summary>
     [TestMethod]
     public void ToPlayerPositions_ShouldReturnEachOnce_WhenPositionIsAlsoInFantasyPositions()
     {
@@ -96,6 +121,9 @@ public class PlayerMapperTests
             [RunningBackCode, WideReceiverCode], result.Select(x => x.Position!.Abbreviation).ToList(), SequenceOrder.InAnyOrder);
     }
 
+    /// <summary>
+    /// Checks that a player without a position gets the fantasy positions.
+    /// </summary>
     [TestMethod]
     public void ToPlayerPositions_ShouldUseFantasyPositions_WhenThereIsNoPosition()
     {
@@ -111,6 +139,9 @@ public class PlayerMapperTests
         Assert.AreEqual(WideReceiverCode, result[0].Position!.Abbreviation);
     }
 
+    /// <summary>
+    /// Checks that an empty position code throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToPlayerPositions_ShouldThrow_WhenPositionCodeIsEmpty()
     {
@@ -123,6 +154,9 @@ public class PlayerMapperTests
         _ = Assert.ThrowsExactly<ArgumentException>(() => PlayerMapper.ToPlayerPositions(player));
     }
 
+    /// <summary>
+    /// Checks that a stat line of the home team gives a home game, with the player id and game id copied.
+    /// </summary>
     [TestMethod]
     public void ToGameAppearance_ShouldSetIsHomeToTrue_WhenTeamIsHomeTeam()
     {
@@ -137,6 +171,9 @@ public class PlayerMapperTests
         Assert.AreEqual(statLine.GameId, result.Game!.ExternalId);
     }
 
+    /// <summary>
+    /// Checks that a stat line of the away team gives an away game.
+    /// </summary>
     [TestMethod]
     public void ToGameAppearance_ShouldSetIsHomeToFalse_WhenTeamIsAwayTeam()
     {
@@ -149,6 +186,9 @@ public class PlayerMapperTests
         Assert.IsFalse(result.IsHome);
     }
 
+    /// <summary>
+    /// Checks that a stat line with an empty player id throws an <see cref="ArgumentException"/>.
+    /// </summary>
     [TestMethod]
     public void ToGameAppearance_ShouldThrow_WhenPlayerIdIsEmpty()
     {

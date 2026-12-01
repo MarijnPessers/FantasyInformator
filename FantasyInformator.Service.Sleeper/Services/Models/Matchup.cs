@@ -1,15 +1,13 @@
 namespace FantasyInformator.Service.Sleeper.Services.Models;
 
 /// <summary>
-/// One team's side of a matchup in <c>GET /league/&lt;league_id&gt;/matchups/&lt;week&gt;</c>.
-/// <c>players_points</c> is not in the Sleeper docs; it is known from third-party code
-/// and not yet seen in a live response.
-/// Holds only the fields the application uses.
+/// One team's side of a matchup in <c>GET /league/&lt;league_id&gt;/matchups/&lt;week&gt;</c>, with only
+/// <c>players_points</c>, which is known from third-party code and not yet seen in a live answer.
 /// </summary>
 internal class Matchup
 {
     /// <summary>
-    /// Player id to the points scored with the scoring of the league. Null when the player did not play.
+    /// The points of each player id, scored with the league's scoring, or null when the player didn't play.
     /// </summary>
     public Dictionary<string, double?> PlayersPoints { get; init; } = [];
 }
