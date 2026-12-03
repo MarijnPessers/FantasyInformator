@@ -134,6 +134,15 @@ Source: `source/timewarp-mediator-analyzers/membership.cs`, `message-graph-build
 - Nothing in TimeWarp.State runs one action at a time. `Store` locks only while it creates or removes a state (`StateInitializationLocks`); `SetState` writes `PreviousStates` and `States` without a lock. So two actions on the same state that run at the same time on different threads can lose a change: each clones the same old state, and the last `SetState` wins. Source: `source/timewarp-state/store/store.cs` at the State tag, read 27 Nov 2026.
 - `IStore.GetSemaphore(Type stateType)` returns a `SemaphoreSlim(1, 1)` per state class (`null` when the state doesn't exist yet); `RemoveState` disposes it. No caller that waits on it was found in `store.cs`, `i-store.cs`, `state-transaction-behavior.cs` or `base/state-action-handler.cs`. Not checked: the rest of the repository (GitHub code search needs a sign-in).
 - Our `StateLockBehavior` (order 250, so before `StateTransactionBehavior`) holds the semaphore of the state the action is nested in while the action runs, and releases it in a `finally`. A second action on the same state waits. So a handler never sends an action to its own state: it would wait forever.
+- What TimeWarp says itself, from GitHub (read 2 Dec 2026; the pages aren't in the State tag, they are on `master` and newer):
+  - PR #631 (StevenTCramer, merged 10 Oct 2026): "Actions are not serialized, and the behavior does not take a blocking wait." "Per-state serialization is deferred because a lock around `Handle` deadlocks a re-entrant wait on the same state." "`GetSemaphore` is unchanged." "Not in scope: deleting `IStore.GetSemaphore` and per-state serialization." So TimeWarp knows about the lost change, left it open on purpose, and the deadlock is the same one our `StateLockBehavior` has. https://github.com/TimeWarpEngineering/timewarp-state/pull/631
+  - The same PR changes `StateTransactionBehavior`: it puts the original back after a failure only when the store still holds the clone that action made, so a failing action no longer throws away a concurrent action's committed clone. Not in beta.8; which release has it is ❌ not known.
+  - PR #603 (merged 21 Sep 2026): a per-type lock makes the first `GetState` and `GetSemaphore` for a state class safe; `RemoveState` takes the same lock; a losing `SemaphoreSlim` is disposed. https://github.com/TimeWarpEngineering/timewarp-state/pull/603
+  - PR #617 and #626 (merged Oct 2026) replace AnyClone with a non-blocking clone and then with generated clones. So the AnyClone cache problem above is gone on `master`. Not in beta.8. https://github.com/TimeWarpEngineering/timewarp-state/pull/626
+  - Issue #616 (open): blocking `SemaphoreSlim.Wait` in AnyClone's type cache throws on single-threaded Blazor WASM (.NET 11). Our `StateLockBehavior` waits on a semaphore too; whether it uses the blocking `Wait` is ❌ not checked. https://github.com/TimeWarpEngineering/timewarp-state/issues/616
+  - Issue #412 (open, unanswered): "Failed to set field value" and "non-concurrent access to dictionary" on v10.0.0, with a request for thread-safety guidance. https://github.com/TimeWarpEngineering/timewarp-state/issues/412
+  - Discussion #327 (2023, no replies): "We should implement this test confirm it causes a failure and if so fix it by adding locking to make it thread safe." PR #331 (2023) added a thread-safety test that failed, then skipped it. https://github.com/TimeWarpEngineering/timewarp-state/discussions/327
+  - ❌ Not found: a web search for the topic gave nothing outside the GitHub repository (no blog, forum or Stack Overflow post). The diffs of #631 and #603 and the closed discussions weren't read.
 
 ## Analyzers
 
@@ -143,7 +152,13 @@ Source: `source/timewarp-state-analyzer/` at the State tag, read 22 Nov 2026.
 - `StateInheritanceAnalyzer`: an error when a class derives from `State<T>` with a `T` other than itself; a warning when such a class isn't `sealed` or `abstract`.
 - `StateReadOnlyPublicPropertiesAnalyzer`: an error on a public property of a state whose setter isn't private.
 - `StateImplementationAnalyzer` (TWS001): a class that derives directly from `State<T>` needs a parameterless constructor or `ICloneable`.
-- TWS0002–TWS0008 (`HandlerMustNotSendActionAnalyzer`, `CatalogActionAnalyzer`): not read.
+- TWS0002 (Warning, `handler-must-not-send-action-analyzer.cs`): "Action handler '{0}' sends action '{1}'. Handlers must not dispatch actions; publish a notification or sequence the action from the caller." Read 2 Dec 2026, at the State tag; `master` has the same logic. Source: https://raw.githubusercontent.com/TimeWarpEngineering/timewarp-state/v12.0.0-beta.8/source/timewarp-state-analyzer/handler-must-not-send-action-analyzer.cs
+  - A handler is a class that derives from `StateActionHandler<>` or `ActionHandler<>` (also through our own base classes) or implements `IActionHandler<>`.
+  - It flags a `Send` on `ISender`, `ISender<T>` or `IMediator` with an `IAction` argument, and a call to a state's entry method that has a nested `{MethodName}ActionSet`. It doesn't look at `await`, so awaited and not awaited calls both count. `Publish` isn't flagged.
+  - `[AllowActionSend]` on the handler or method skips it; TWS0003 (Info) then reports the exemption. Generated code isn't analyzed.
+  - The reason, in the analyzer's description: "A State is an isolated feature boundary. Its action handlers do their own work and may publish a notification; they never send an action. Orchestration lives outside the state." So TimeWarp's own answer to "a handler that triggers several loads" is that the caller (a page or component) sends them. Source: `source/timewarp-state-analyzer/readme.md` and `documentation/topics/analyzers.md` at the State tag.
+  - It checks handler classes only, so our `SpinnerBehavior` and `NoticeBoard` (not handlers) aren't flagged.
+- TWS0004–TWS0008 (`CatalogActionAnalyzer` and others): not read.
 
 ## Tracing
 

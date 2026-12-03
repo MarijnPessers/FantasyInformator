@@ -4,15 +4,15 @@ Everything in this file is a rule.
 
 ## Persistent specs
 
-Read a spec file only when its "Read when" fits the current task, or when Marijn names it. When a listed file is missing, say so before going on.
+Read a spec file only when its "Read when" fits the current task, or when Marijn names it. When unsure whether it fits, read it. When a listed file is missing, say so before going on.
 
 | File | Content | Read when |
 |------|---------|-----------|
 | `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer stable version. | At the start of each session. |
-| `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Writing or reviewing code. |
+| `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
-| `persistent/timewarp-state.spec.md` | TimeWarp.State and TimeWarp.Mediator, how they work and how we use them: version, where to look, registering, pipelines, states, actions and handlers, behaviors, copying and locking states, analyzers, tracing, Blazor, other packages, Redux DevTools. | Needing to know anything about TimeWarp.State. |
+| `persistent/timewarp-state.spec.md` | TimeWarp.State and TimeWarp.Mediator, how they work and how we use them: version, where to look, registering, pipelines, states, actions and handlers, behaviors, copying and locking states, analyzers, tracing, Blazor, other packages, Redux DevTools. | Before any answer about TimeWarp.State; read all of it. |
 
 ## Keeping the specs up to date
 

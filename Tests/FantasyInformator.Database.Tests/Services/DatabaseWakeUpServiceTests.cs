@@ -184,7 +184,7 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
             DbConnection connection,
             ConnectionEventData eventData,
             InterceptionResult result,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken = default) =>
             ValueTask.FromResult(InterceptionResult.Suppress());
     }
 
@@ -194,7 +194,7 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
             DbCommand command,
             CommandEventData eventData,
             InterceptionResult<int> result,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken = default) =>
             ValueTask.FromResult(InterceptionResult<int>.SuppressWithResult(0));
     }
 

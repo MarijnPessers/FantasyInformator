@@ -2,6 +2,18 @@
 
 Holds the state of the application. Its handlers call Logic for the work.
 
+## The state lock
+
+Every action passes through TimeWarp's pipeline steps. We add one, `StateLockBehavior`, at order 250. It asks the store for the semaphore of the action's state, which lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.
+
+## No cycles between states
+
+`StateLockBehavior` locks a state while one of its actions runs. A handler that sends an action and waits for it keeps its own state locked meanwhile. So states must never wait for each other in a cycle of any length: if a handler of state A waits for an action on state B, while a handler of state B waits for an action on state A, both hang. The same goes for A, B and C in a row, and for a handler that waits for an action on its own state.
+
+The build checks this: `StateCycleAnalyzer` fails the build with error `FIS0001` on each `Send` that is part of such a cycle. A `Send` that is not waited for (`_ = sender.Send(...)`) doesn't count. What it checks, and its limits, are in the [README of the analyzer project](../FantasyInformator.State.Analyzers/README.md).
+
+To see the build fail, see the [README of the test project](../Tests/FantasyInformator.State.Tests/README.md).
+
 ## Spinners
 
 A spinner tells the App that something is running. How the App shows it is in the App README, under "Spinners".

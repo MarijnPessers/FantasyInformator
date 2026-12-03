@@ -38,6 +38,7 @@
     <Project Path="Tests/FantasyInformator.Service.Sleeper.Tests/FantasyInformator.Service.Sleeper.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.Tool.MapGenerator.Tests/FantasyInformator.Tool.MapGenerator.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.Shared.Tests/FantasyInformator.Shared.Tests.csproj" />
+    <Project Path="Tests/FantasyInformator.State.Analyzers.Tests/FantasyInformator.State.Analyzers.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.State.Tests/FantasyInformator.State.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.Tests/FantasyInformator.Tests.csproj" />
   </Folder>
@@ -52,5 +53,6 @@
   <Project Path="FantasyInformator.Service.Nflverse/FantasyInformator.Service.Nflverse.csproj" />
   <Project Path="FantasyInformator.Service.Sleeper/FantasyInformator.Service.Sleeper.csproj" />
   <Project Path="FantasyInformator.Shared/FantasyInformator.Shared.csproj" />
+  <Project Path="FantasyInformator.State.Analyzers/FantasyInformator.State.Analyzers.csproj" />
   <Project Path="FantasyInformator.State/FantasyInformator.State.csproj" />
 </Solution>
