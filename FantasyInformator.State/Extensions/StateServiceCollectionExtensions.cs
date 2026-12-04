@@ -2,6 +2,7 @@ using System.Reflection;
 using FantasyInformator.Logic.Extensions;
 using FantasyInformator.Shared.Notices;
 using FantasyInformator.State.Notices;
+using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TimeWarp.State;
@@ -29,6 +30,10 @@ public static class StateServiceCollectionExtensions
                 _ = x.UseReduxDevTools();
             });
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();
+            _ = services.AddOptions<StateSettings>()
+                .Bind(configuration.GetSection(StateSettings.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
 
             return services.AddLogicServices(configuration);
         }

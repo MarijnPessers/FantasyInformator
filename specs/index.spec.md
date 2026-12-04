@@ -12,6 +12,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
+| `persistent/serilog.spec.md` | Serilog, how it works and how we use it: version, where to look, registering, settings, console sink. | Before any answer about Serilog; read all of it. |
 | `persistent/timewarp-state.spec.md` | TimeWarp.State and TimeWarp.Mediator, how they work and how we use them: version, where to look, registering, pipelines, states, actions and handlers, behaviors, copying and locking states, analyzers, tracing, Blazor, other packages, Redux DevTools. | Before any answer about TimeWarp.State; read all of it. |
 
 ## Keeping the specs up to date
@@ -37,4 +38,9 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 ## TimeWarp.State
 
 - Look on the web only when `persistent/timewarp-state.spec.md` doesn't hold the answer.
+- Add every new fact to that spec, with its source. Writing to it needs no "implement".
+
+## Serilog
+
+- Look on the web only when `persistent/serilog.spec.md` doesn't hold the answer.
 - Add every new fact to that spec, with its source. Writing to it needs no "implement".

@@ -1,5 +1,6 @@
 using FantasyInformator.App.Settings;
 using FantasyInformator.State.Extensions;
+using Serilog;
 
 namespace FantasyInformator.App.Extensions;
 
@@ -10,6 +11,13 @@ public static class WebApplicationBuilderExtensions
 {
     extension(WebApplicationBuilder builder)
     {
+        /// <summary>
+        /// Registers Serilog as the logger, with its levels and outputs from the <c>Serilog</c> section.
+        /// </summary>
+        public void AddSerilog() =>
+            _ = builder.Services.AddSerilog((_, loggerConfiguration) => loggerConfiguration
+                .ReadFrom.Configuration(builder.Configuration));
+
         /// <summary>
         /// Registers the Razor components with interactive server rendering.
         /// </summary>

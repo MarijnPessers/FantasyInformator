@@ -47,3 +47,7 @@ flowchart LR
 An arrow points from a project to a project it uses.
 
 Domain and Shared stand apart: most projects use them, so their arrows are left out.
+
+## Logging
+
+The App logs with Serilog to the console window, set in the `Serilog` section of `appsettings.json`. What is logged is in the [State README](FantasyInformator.State/README.md#logging).

@@ -23,6 +23,10 @@ The build checks this: `StateCycleAnalyzer` fails the build with error `FIS0001`
 
 To see the build fail, see the [README of the test project](../Tests/FantasyInformator.State.Tests/README.md).
 
+## Logging
+
+Every pinned notice is logged at its own level, with its header, message, trace ID, activity name and exception. From `IncludeStackTracingLevel` (Warning) up, its stack trace is added.
+
 ## Spinners
 
 A spinner tells the App that something is running. How the App shows it is in the App README, under "Spinners".
