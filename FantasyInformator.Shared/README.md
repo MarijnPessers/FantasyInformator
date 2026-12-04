@@ -19,11 +19,12 @@ The application's own library of shared functionality. Each functionality that i
   - Data that was asked for: a list, which is empty when there was nothing, or no list at all (`null`) when it failed.
   - A save: `true` when it worked, `false` when it didn't.
 - A notice holds:
-  - how serious it is: Debug, Information, Success, Warning or Error (`NoticeLevel`)
+  - how serious it is: Debug, Information, Success, Warning, Error or Critical (`NoticeLevel`)
   - a header and a message
   - whether the user must see it
   - when it was made
   - the trace ID and name of the action it belongs to
+  - the stack trace of where it was made
   - the error itself, if there was one
 - A part gets `INoticeBoard` through DI and calls `Pin(notice)`. There's one board per user session. It doesn't know who reads the board.
 - State implements the board: each notice goes into `NoticeState`, the only place notices are kept. The App's `Toaster` reads that state and shows the notices that matter.

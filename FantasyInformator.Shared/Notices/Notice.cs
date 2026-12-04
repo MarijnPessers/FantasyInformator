@@ -20,4 +20,9 @@ public record Notice(
     public string? ActivityName { get; } = Activity.Current?.OperationName;
 
     public ActivityTraceId? TraceId { get; } = Activity.Current?.TraceId;
+
+    /// <summary>
+    /// The stack trace of the code that made the notice, without the constructor of <see cref="Notice"/>.
+    /// </summary>
+    public string StackTrace { get; } = new StackTrace(1, true).ToString();
 }

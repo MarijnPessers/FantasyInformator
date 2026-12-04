@@ -38,7 +38,7 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 - State pins a notice by sending `PinNoticeAction` itself.
 - Whoever shows notices, such as the App's `Toaster`, reads `NoticeState`.
 - When State gets `null` or `false` back, a notice about it has arrived or will arrive. State decides per case whether to stop.
-- A notice holds a severity (`NoticeLevel`: Debug, Information, Success, Warning, Error, Critical), a header, a message, whether to show it to the user, and the exception, if there is one. When it's made, it sets its own `CreatedUtc` from `DateTime.UtcNow` and takes the current trace ID and activity name. A test can set `CreatedUtc` itself.
+- A notice holds a severity (`NoticeLevel`: Debug, Information, Success, Warning, Error, Critical), a header, a message, whether to show it to the user, and the exception, if there is one. When it's made, it sets its own `CreatedUtc` from `DateTime.UtcNow` and takes the current trace ID, activity name and stack trace. A test can set `CreatedUtc` itself.
 - The App shows a notice when its severity is at or above the display level, or when it's marked to show to the user. The display level is an App setting and defaults to `Success`.
 - The App can group notices by trace ID. How it shows a group is decided later.
 
