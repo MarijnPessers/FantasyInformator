@@ -28,6 +28,7 @@
     <File Path="Specs/persistent/readme-images.spec.md" />
     <File Path="Specs/persistent/roadmap.spec.md" />
     <File Path="Specs/persistent/serilog.spec.md" />
+    <File Path="Specs/persistent/style.spec.md" />
     <File Path="Specs/persistent/timewarp-state.spec.md" />
   </Folder>
   <Folder Name="/Tests/">

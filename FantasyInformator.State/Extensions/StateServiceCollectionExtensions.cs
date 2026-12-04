@@ -30,8 +30,8 @@ public static class StateServiceCollectionExtensions
                 _ = x.UseReduxDevTools();
             });
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();
-            _ = services.AddOptions<StateSettings>()
-                .Bind(configuration.GetSection(StateSettings.SectionName))
+            _ = services.AddOptions<StateLoggingSettings>()
+                .Bind(configuration.GetSection(StateLoggingSettings.SectionName))
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 

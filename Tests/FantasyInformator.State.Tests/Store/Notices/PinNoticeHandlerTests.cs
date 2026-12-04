@@ -139,7 +139,7 @@ public class PinNoticeHandlerTests
             x.UseStateTransactionBehavior = false;
         });
         _ = services.AddSingleton<ILogger<PinNoticeHandler>>(logger);
-        _ = services.AddSingleton(Options.Create(new StateSettings
+        _ = services.AddSingleton(Options.Create(new StateLoggingSettings
         {
             IncludeStackTracingLevel = NoticeLevel.Warning,
         }));

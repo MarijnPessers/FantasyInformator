@@ -72,7 +72,7 @@ Source: the README of https://github.com/serilog/serilog-settings-configuration,
   ```
 
 - The App has no `appsettings.Development.json`: it held the same values as `appsettings.json`.
-- Our own logging setting is in the `State` section, not in `Serilog`: `"State": { "IncludeStackTracingLevel": "Warning" }`. State binds it to `StateSettings` and checks it at startup. `IncludeStackTracingLevel` (a `NoticeLevel`, default Warning): from this level up, a notice is logged with its stack trace.
+- Our own logging setting is in the `StateLogging` section, right after `Serilog`, not in it: `"StateLogging": { "IncludeStackTracingLevel": "Warning" }`. The name says it's about logging; it was `Custom` in `Serilog`, then `State`. State binds it to `StateLoggingSettings` and checks it at startup. `IncludeStackTracingLevel` (a `NoticeLevel`, default Warning): from this level up, a notice is logged with its stack trace.
 - A key of our own in the `Serilog` section (such as `Custom`) gave the Visual Studio warning "Property name is not allowed by the schema" in `appsettings.json`. Source: Visual Studio, 4 Dec 2026. ⚠️ Probably the JSON schema for appsettings files allows only Serilog's own keys there; the schema wasn't read.
 
 ## How we log

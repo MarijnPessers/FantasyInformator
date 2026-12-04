@@ -3,11 +3,11 @@ using FantasyInformator.Shared.Notices;
 namespace FantasyInformator.State.Settings;
 
 /// <summary>
-/// The settings the State project needs, read from the <see cref="SectionName"/> section.
+/// The logging settings of the State project, read from the <see cref="SectionName"/> section.
 /// </summary>
-public class StateSettings
+public class StateLoggingSettings
 {
-    public const string SectionName = "State";
+    public const string SectionName = "StateLogging";
 
     /// <summary>
     /// The lowest severity a notice needs for its stack trace to be logged with it.

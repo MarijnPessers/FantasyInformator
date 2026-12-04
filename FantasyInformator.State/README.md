@@ -25,7 +25,7 @@ To see the build fail, see the [README of the test project](../Tests/FantasyInfo
 
 ## Logging
 
-Every pinned notice is logged at its own level, with its header, message, trace ID, activity name and exception. From `IncludeStackTracingLevel` (Warning) up, its stack trace is added.
+Every pinned notice is logged at its own level, with its header, message, trace ID, activity name and exception. From `IncludeStackTracingLevel` (Warning) up, its stack trace is added. That level is set in the `StateLogging` section of `appsettings.json`.
 
 ## Spinners
 

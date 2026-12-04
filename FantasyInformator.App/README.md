@@ -19,6 +19,7 @@ Settings that belong to a person or PC come from .NET user secrets: the Sleeper 
 
 ## Styling
 
+- The site is styled after the beta site of [Sleeper](https://sleeper.com): its colors (light and dark), fonts, type scale and buttons.
 - The site uses Tailwind. Write it in `.tailwind/tailwind.css`. Each build turns that file into `wwwroot/css/tailwind.css`, which is never edited by hand.
 - The first build downloads the Tailwind program (about 110 MB) into `.tailwind/v4.3.5/`.
 - With hot reload, a new Tailwind class only shows after the next build. To see it right away, run this in the App folder: `.tailwind\v4.3.5\tailwindcss-windows-x64.exe -i .tailwind\tailwind.css -o wwwroot\css\tailwind.css --watch`.

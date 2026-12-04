@@ -24,7 +24,7 @@ public partial class NoticeState
         IStore store,
         ISender<ClientPipeline> sender,
         ILogger<PinNoticeHandler> logger,
-        IOptions<StateSettings> stateSettings)
+        IOptions<StateLoggingSettings> stateLoggingSettings)
         : ActionHandler<PinNoticeAction>
     {
         private NoticeState NoticeState => store.GetState<NoticeState>();
@@ -43,14 +43,14 @@ public partial class NoticeState
         }
 
         /// <summary>
-        /// Logs the notice at its own level, with its stack trace from <see cref="StateSettings.IncludeStackTracingLevel"/>
-        /// up.
+        /// Logs the notice at its own level, with its stack trace from
+        /// <see cref="StateLoggingSettings.IncludeStackTracingLevel"/> up.
         /// </summary>
         private void WriteToLog(Notice notice)
         {
             var logLevel = notice.Severity.ToLogLevel();
 
-            if (notice.Severity >= stateSettings.Value.IncludeStackTracingLevel)
+            if (notice.Severity >= stateLoggingSettings.Value.IncludeStackTracingLevel)
             {
                 LogNoticeWithStackTrace(
                     logLevel,
