@@ -52,6 +52,34 @@ public class PinNoticeHandlerTests
         Assert.AreSequenceEqual([firstNotice, secondNotice], _store.GetState<NoticeState>().Notices);
     }
 
+    /// <summary>
+    /// Checks that a critical notice marks the application as broken by that notice.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldMarkTheApplicationAsBroken_WhenNoticeIsCriticalAsync()
+    {
+        var notice = new Notice(NoticeLevel.Critical, "Database", "A waiting file can't be saved.", true, null);
+
+        await _sender.Send(new PinNoticeAction(notice), TestContext.CancellationToken);
+
+        var applicationState = _store.GetState<ApplicationState>();
+        Assert.IsTrue(applicationState.IsBroken);
+        Assert.AreEqual(notice, applicationState.BreakingNotice);
+    }
+
+    /// <summary>
+    /// Checks that an error notice doesn't mark the application as broken.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldNotMarkTheApplicationAsBroken_WhenNoticeIsAnErrorAsync()
+    {
+        var notice = new Notice(NoticeLevel.Error, "Database", "Saving failed.", true, null);
+
+        await _sender.Send(new PinNoticeAction(notice), TestContext.CancellationToken);
+
+        Assert.IsFalse(_store.GetState<ApplicationState>().IsBroken);
+    }
+
     private static ServiceProvider CreateServices()
     {
         var services = new ServiceCollection();
