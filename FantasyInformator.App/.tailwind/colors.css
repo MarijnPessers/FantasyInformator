@@ -7,4 +7,11 @@
     --color-info: #0dcaf0;
     --color-light: #f8f9fa;
     --color-dark: #212529;
+
+    --color-dls-gray-900: #05091d;
+    --color-dls-gray-800: #0b1028;
+    --color-dls-gray-700: #131b38;
+    --color-dls-gray-300: #8996aa;
+    --color-dls-gray-200: #b7c5d4;
+    --color-dls-surface-base: var(--color-dls-gray-900);
 }

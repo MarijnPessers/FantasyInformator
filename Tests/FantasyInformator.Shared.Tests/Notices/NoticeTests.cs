@@ -64,26 +64,26 @@ public class NoticeTests
     /// Checks that a notice made while an activity runs gets the name of that activity.
     /// </summary>
     [TestMethod]
-    public void ActivityName_ShouldBeTheNameOfTheRunningActivity_WhenAnActivityRuns()
+    public void ActionName_ShouldBeTheNameOfTheRunningActivity_WhenAnActivityRuns()
     {
         using var activity = new Activity(_fixture.Create<string>()).Start();
 
         var notice = CreateNotice();
 
-        Assert.AreEqual(activity.OperationName, notice.ActivityName);
+        Assert.AreEqual(activity.OperationName, notice.ActionName);
     }
 
     /// <summary>
-    /// Checks that a notice made while no activity runs gets no activity name.
+    /// Checks that a notice made while no activity runs gets no action name.
     /// </summary>
     [TestMethod]
-    public void ActivityName_ShouldBeNull_WhenNoActivityRuns()
+    public void ActionName_ShouldBeNull_WhenNoActivityRuns()
     {
         Activity.Current = null;
 
         var notice = CreateNotice();
 
-        Assert.IsNull(notice.ActivityName);
+        Assert.IsNull(notice.ActionName);
     }
 
     private Notice CreateNotice() =>

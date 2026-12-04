@@ -20,6 +20,38 @@
     <value>Loading</value>
     <comment>Spinner text when the action that started the spinner gives no text. The spinner adds the moving dots. --- Spinner.razor.cs</comment>
   </data>
+  <data name="ErrorActionLabel" xml:space="preserve">
+    <value>Action</value>
+    <comment>Label of the name of the action that was running, on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorCreatedLabel" xml:space="preserve">
+    <value>Time</value>
+    <comment>Label of the time (UTC) a notice was made, on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorExceptionLabel" xml:space="preserve">
+    <value>Exception</value>
+    <comment>Label of the exception of a notice, on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorHeader" xml:space="preserve">
+    <value>Error.</value>
+    <comment>Header of the error page when no notice broke the application. --- Error.razor.cs</comment>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+    <comment>Message of the error page when no notice broke the application. --- Error.razor.cs</comment>
+  </data>
+  <data name="ErrorPageTitle" xml:space="preserve">
+    <value>Error</value>
+    <comment>Title of the browser tab on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorRequestIdLabel" xml:space="preserve">
+    <value>Request ID</value>
+    <comment>Label of the trace ID of the request or of the notice, on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorStackTraceLabel" xml:space="preserve">
+    <value>Stack trace</value>
+    <comment>Label of the stack trace of a notice, on the error page. --- Error.razor</comment>
+  </data>
   <data name="SpinnerImageDescription" xml:space="preserve">
     <value>Loading</value>
     <comment>Alt text of the spinning image shown over the whole app while something loads. --- Spinner.razor</comment>

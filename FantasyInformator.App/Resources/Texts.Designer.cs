@@ -79,6 +79,78 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Action.
+        /// </summary>
+        public static string ErrorActionLabel {
+            get {
+                return ResourceManager.GetString("ErrorActionLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Time.
+        /// </summary>
+        public static string ErrorCreatedLabel {
+            get {
+                return ResourceManager.GetString("ErrorCreatedLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Exception.
+        /// </summary>
+        public static string ErrorExceptionLabel {
+            get {
+                return ResourceManager.GetString("ErrorExceptionLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Error..
+        /// </summary>
+        public static string ErrorHeader {
+            get {
+                return ResourceManager.GetString("ErrorHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An error occurred while processing your request..
+        /// </summary>
+        public static string ErrorMessage {
+            get {
+                return ResourceManager.GetString("ErrorMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        public static string ErrorPageTitle {
+            get {
+                return ResourceManager.GetString("ErrorPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Request ID.
+        /// </summary>
+        public static string ErrorRequestIdLabel {
+            get {
+                return ResourceManager.GetString("ErrorRequestIdLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stack trace.
+        /// </summary>
+        public static string ErrorStackTraceLabel {
+            get {
+                return ResourceManager.GetString("ErrorStackTraceLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
         public static string SpinnerImageDescription {

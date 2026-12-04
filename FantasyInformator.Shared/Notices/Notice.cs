@@ -17,7 +17,7 @@ public record Notice(
     /// <summary>
     /// The name of the action that was running when the notice was made, or <see langword="null"/> when none was.
     /// </summary>
-    public string? ActivityName { get; } = Activity.Current?.OperationName;
+    public string? ActionName { get; } = Activity.Current?.OperationName;
 
     public ActivityTraceId? TraceId { get; } = Activity.Current?.TraceId;
 

@@ -1,6 +1,11 @@
-﻿@inherits LayoutComponentBase
+﻿@using FantasyInformator.App.Components.Pages
+@inherits LayoutComponentBase
 
-@if (AppReady)
+@if (IsBroken)
+{
+    <Error Notice="BreakingNotice" />
+}
+else if (AppReady)
 {
     @Body
 }

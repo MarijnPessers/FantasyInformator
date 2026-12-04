@@ -11,7 +11,7 @@ This is way too complex. First find a design that is a lot simpler and still goo
 
 ### Still to implement
 
-- A "Application is broken" page. `MainLayout` shows it, in place of the pages, when `ApplicationState.IsBroken` is true. It shows the message of `BreakingNotice` and its tracking information, such as the trace ID.
+- ✅ A "Application is broken" page. `MainLayout` shows it, in place of the pages, when `ApplicationState.IsBroken` is true. It shows the message of `BreakingNotice` and its tracking information, such as the trace ID. It is the `Error` page, which takes the notice as a parameter.
 - At startup, the wake-up call saves the waiting files into the database. When that fails, a Critical notice is pinned, so the application is marked broken, instead of the application going on.
 - The Database only pins the Critical notice. State decides what happens with it: `PinNoticeHandler` marks the application broken (done). Nothing pins a Critical notice yet.
 - `ApplicationState.LastApiCalls` holds the last-call times from the `LastApiCalls` table, so they aren't read from the database again while they are in the state. Nothing fills it yet. A limited call isn't made when its last-call time isn't in the state. Logic knows which calls have a record, and asks for those when needed.
