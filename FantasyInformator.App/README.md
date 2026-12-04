@@ -36,15 +36,14 @@ While something runs, the app shows a dark layer over the whole page with a spin
 
 The App starts spinners in two ways. How both work, and how to add one, is in the State README, under "Spinners".
 
-- An action that implements `ISpinnerAction` starts its own spinner, for example `LoadAllOwnersAction`.
-- `sender.StartSpinnerAsync(text, cancellationToken)` starts one spinner around several calls. `MainLayout` wraps the wake-up call this way:
+- An action that implements `ISpinnerAction` starts its own spinner. `MainLayout` gives the wake-up action its text:
 
-```csharp
-await using var spinner = await sender.StartSpinnerAsync(Texts.ConnectingToDatabase, CancellationToken.None);
-await sender.Send(new DatabaseState.DatabaseWakeUpAction(), CancellationToken.None);
-```
+  ```csharp
+  await sender.Send(new DatabaseState.DatabaseWakeUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
+  ```
 
-"Connecting to database" shows until the wake-up call is done. The wake-up action also starts a "Loading" spinner of its own, but that one is newer, so it stays hidden.
+  "Connecting to database" shows until the wake-up call is done.
+- `sender.StartSpinnerAsync(text, cancellationToken)` starts one spinner around several calls.
 
 ## Toasts
 

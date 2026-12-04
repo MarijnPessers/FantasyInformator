@@ -24,6 +24,8 @@ public static class StateServiceCollectionExtensions
             _ = services.AddTimeWarpState(x =>
             {
                 x.Assemblies = [Assembly.GetExecutingAssembly()];
+                // Turns off the copy of the state before each action, so a big state isn't copied each time.
+                x.UseStateTransactionBehavior = false;
                 _ = x.UseReduxDevTools();
             });
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();

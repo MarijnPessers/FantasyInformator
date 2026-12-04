@@ -6,6 +6,15 @@ Holds the state of the application. Its handlers call Logic for the work.
 
 Every action passes through TimeWarp's pipeline steps. We add one, `StateLockBehavior`, at order 250. It asks the store for the semaphore of the action's state, which lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.
 
+## No copy before each action
+
+By default, TimeWarp copies the action's state before each action, lets the handler change the copy, and puts the original back when the handler throws. `AddStateServices` turns that off with `UseStateTransactionBehavior = false`, because:
+
+- Copying `PlayerState` copies every player, on every action.
+- The copy is made with AnyClone, which can throw when two copies run at once.
+
+So a handler that throws halfway leaves its changes in the state.
+
 ## No cycles between states
 
 `StateLockBehavior` locks a state while one of its actions runs. A handler that sends an action and waits for it keeps its own state locked meanwhile. So states must never wait for each other in a cycle of any length: if a handler of state A waits for an action on state B, while a handler of state B waits for an action on state A, both hang. The same goes for A, B and C in a row, and for a handler that waits for an action on its own state.
@@ -48,9 +57,9 @@ await sender.Send(new DatabaseState.DatabaseWakeUpAction(Texts.ConnectingToDatab
 Several calls under one text:
 
 ```csharp
-await using var spinner = await sender.StartSpinnerAsync(Texts.LoadingLeague, CancellationToken.None);
+await using var spinner = await sender.StartSpinnerAsync(Texts.DefaultSpinnerMessage, CancellationToken.None);
 await sender.Send(new OwnerState.LoadAllOwnersAction(), CancellationToken.None);
 await sender.Send(new PlayerState.LoadAllPlayersAction(), CancellationToken.None);
 ```
 
-Here "Loading league" shows the whole time, even though both actions start a "Loading" spinner of their own.
+Here the scope's "Loading" spinner shows the whole time, while both actions start and end spinners of their own.

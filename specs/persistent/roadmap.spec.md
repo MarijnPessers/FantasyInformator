@@ -13,3 +13,5 @@ The features still to come. Each item gets its own short design session before i
 - Finding players to pick up, and comparing team rosters.
 - Online access, if the application is ever put online.
 - Other data sources when Sleeper lacks something.
+- Logging with Serilog.
+- A trace viewer to read the logs and traces and count how often each action, handler and call calls another.

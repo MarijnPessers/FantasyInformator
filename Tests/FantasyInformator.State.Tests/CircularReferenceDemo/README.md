@@ -10,7 +10,7 @@ Two states whose handlers send an action to each other in one chain: `AState`, t
 2. `BState.CallAAction` locks `BState`. `CallAHandler` sends `AState.StubAction` and waits for it.
 3. `AState.StubAction` needs the lock of `AState`, which step 1 still holds while it waits for step 2. Nothing moves. `StubHandler` does nothing.
 
-With the demo switched on, the build fails: `StateCycleAnalyzer` reports error `FIS0001` on the `Send` in `CallBHandler` and on the `Send` in `CallAHandler`. TWS0002 (TimeWarp's warning for a `Send` inside a handler) shows on both too.
+With the demo switched on, the build fails: `StateCycleAnalyzer` reports error `FIS0001` on the `Send` in `CallBHandler` and on the `Send` in `CallAHandler`.
 
 ## How to switch it on
 

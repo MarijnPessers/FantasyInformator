@@ -67,6 +67,10 @@ dotnet_diagnostic.CA1716.severity = none
 # A model has the same name as its group namespace (League in FantasyInformator.Domain.League). The mappers use aliases.
 dotnet_diagnostic.CA1724.severity = none
 
+# --- TimeWarp.State rules ---
+# A handler may send an action; our own FIS0001 stops circular sends.
+dotnet_diagnostic.TWS0002.severity = none
+
 # --- this. and predefined types ---
 dotnet_style_qualification_for_field = false
 dotnet_style_qualification_for_property = false
