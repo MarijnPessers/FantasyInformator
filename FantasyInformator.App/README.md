@@ -20,6 +20,7 @@ Settings that belong to a person or PC come from .NET user secrets: the Sleeper 
 ## Styling
 
 - The site is styled after the beta site of [Sleeper](https://sleeper.com): its colors (light and dark), fonts, type scale and buttons.
+- The pages of that site are behind a login, so Claude Code can't open them itself. It starts a second Claude Code session from the command line (`claude --chrome`), which drives your own Chrome through the Claude in Chrome extension, with your Sleeper login. That session takes screenshots, saved in `Specs/screenshots/`, and saves the HTML and CSS of a page, in `Specs/SiteSaves/`. To use it, have Chrome open with the extension and be signed in to Sleeper. The steps are in `Specs/persistent/style.spec.md`.
 - The site uses Tailwind. Write it in `.tailwind/tailwind.css`. Each build turns that file into `wwwroot/css/tailwind.css`, which is never edited by hand.
 - The first build downloads the Tailwind program (about 110 MB) into `.tailwind/v4.3.5/`.
 - With hot reload, a new Tailwind class only shows after the next build. To see it right away, run this in the App folder: `.tailwind\v4.3.5\tailwindcss-windows-x64.exe -i .tailwind\tailwind.css -o wwwroot\css\tailwind.css --watch`.

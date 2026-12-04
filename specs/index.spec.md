@@ -49,5 +49,6 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 ## Style
 
 - Our site copies the style of the Sleeper beta site. Read `persistent/style.spec.md` before any styling work.
-- When the spec doesn't say how to style or lay out something, ask Marijn for an example of a subpage of the Sleeper site; never guess.
+- When the spec doesn't say how to style or lay out something visual, search the screenshots in `Specs/screenshots/` for a way to implement it; never guess.
+- When the screenshots give no clear answer, tell Marijn what you want to see on the Sleeper site; he directs you to the page.
 - Add every new fact about the Sleeper site's style to that spec, with its source. Writing to it needs no "implement".
