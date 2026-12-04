@@ -10,4 +10,5 @@ public enum NoticeLevel
     Success,
     Warning,
     Error,
+    Critical,
 }

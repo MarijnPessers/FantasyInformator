@@ -13,9 +13,9 @@ public static class AdministrationSchema
     /// Sets the key and column sizes of the Administration tables in <paramref name="modelBuilder"/>.
     /// </summary>
     public static void Configure(ModelBuilder modelBuilder) =>
-        modelBuilder.Entity<LastSleeperCallDb>(lastSleeperCall =>
+        modelBuilder.Entity<LastApiCallDb>(lastApiCall =>
         {
-            _ = lastSleeperCall.HasKey(x => x.CallName);
-            _ = lastSleeperCall.Property(x => x.CallName).HasMaxLength(ColumnSizes.CallName);
+            _ = lastApiCall.HasKey(x => x.CallName);
+            _ = lastApiCall.Property(x => x.CallName).HasMaxLength(ColumnSizes.CallName);
         });
 }

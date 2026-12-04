@@ -15,7 +15,7 @@ public interface IPlayerService : IEntityService<Player>
     /// </summary>
     Task<bool> SaveAllAsync(
         List<Player> players,
-        LastSleeperCall lastSleeperCall,
+        LastApiCall lastApiCall,
         CancellationToken cancellationToken);
 }
 
@@ -25,7 +25,7 @@ internal class PlayerService(IDatabaseReadService databaseReadService)
     /// <inheritdoc/>
     public Task<bool> SaveAllAsync(
         List<Player> players,
-        LastSleeperCall lastSleeperCall,
+        LastApiCall lastApiCall,
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

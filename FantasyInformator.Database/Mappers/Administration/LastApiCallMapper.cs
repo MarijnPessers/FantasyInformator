@@ -3,21 +3,21 @@ using AppAdministration = FantasyInformator.Domain.Administration;
 
 namespace FantasyInformator.Database.Mappers.Administration;
 
-internal static class LastSleeperCallMapper
+internal static class LastApiCallMapper
 {
-    extension(LastSleeperCallDb? lastSleeperCall)
+    extension(LastApiCallDb? lastApiCall)
     {
         /// <summary>
         /// Copies this database model into a model, or returns null when there is none, without a context because it
         /// has no tracking fields and no links.
         /// </summary>
-        public AppAdministration.LastSleeperCall? Map() =>
-            lastSleeperCall is null
+        public AppAdministration.LastApiCall? Map() =>
+            lastApiCall is null
                 ? null
-                : new AppAdministration.LastSleeperCall
+                : new AppAdministration.LastApiCall
                 {
-                    CallName = lastSleeperCall.CallName,
-                    CalledAtUtc = lastSleeperCall.CalledAtUtc,
+                    CallName = lastApiCall.CallName,
+                    CalledAtUtc = lastApiCall.CalledAtUtc,
                 };
     }
 }

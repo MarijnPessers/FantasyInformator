@@ -4,23 +4,23 @@ using FantasyInformator.Database.Models.Administration;
 namespace FantasyInformator.Database.Tests.Mappers.Administration;
 
 /// <summary>
-/// Tests <see cref="LastSleeperCallMapper"/>.
+/// Tests <see cref="LastApiCallMapper"/>.
 /// </summary>
 [TestClass]
-public class LastSleeperCallMapperTests
+public class LastApiCallMapperTests
 {
     /// <summary>
-    /// Checks that every field of a <see cref="LastSleeperCallDb"/> is copied.
+    /// Checks that every field of a <see cref="LastApiCallDb"/> is copied.
     /// </summary>
     [TestMethod]
     public void Map_ShouldMapAllFieldsAndLinks_WhenDatabaseModelIsGiven()
     {
-        var lastSleeperCall = SourceFactory.Create<LastSleeperCallDb>();
+        var lastApiCall = SourceFactory.Create<LastApiCallDb>();
 
-        var result = LastSleeperCallMapper.Map(lastSleeperCall);
+        var result = LastApiCallMapper.Map(lastApiCall);
 
         Assert.IsNotNull(result);
-        MappedAssert.Equal(lastSleeperCall, result);
+        MappedAssert.Equal(lastApiCall, result);
     }
 
     /// <summary>
@@ -29,7 +29,7 @@ public class LastSleeperCallMapperTests
     [TestMethod]
     public void Map_ShouldReturnNull_WhenModelIsNull()
     {
-        var result = LastSleeperCallMapper.Map(null);
+        var result = LastApiCallMapper.Map(null);
 
         Assert.IsNull(result);
     }

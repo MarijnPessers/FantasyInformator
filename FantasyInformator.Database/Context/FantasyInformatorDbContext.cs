@@ -66,8 +66,8 @@ public class FantasyInformatorDbContext(DbContextOptions<FantasyInformatorDbCont
     internal DbSet<PlayerSeasonStatsDb> PlayerSeasonStats =>
         Set<PlayerSeasonStatsDb>();
 
-    internal DbSet<LastSleeperCallDb> LastSleeperCalls =>
-        Set<LastSleeperCallDb>();
+    internal DbSet<LastApiCallDb> LastApiCalls =>
+        Set<LastApiCallDb>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

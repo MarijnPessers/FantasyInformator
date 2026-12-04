@@ -6,7 +6,7 @@ The application's own models.
 
 ## Change tracking
 
-Every model except `LastSleeperCall` has two base fields:
+Every model except `LastApiCall` has two base fields:
 
 - `Id`: a Guid.
 - `State`: `New`, `Pending`, `Unchanged` or `Deleted`.
@@ -19,7 +19,7 @@ The diagram is `models.drawio.svg`. The base fields are not drawn.
 
 Each box has three columns: the field name, its type (with the length for text and the digits for decimals), and its key. `PK` is the primary key, `FK` a link to another table and `UK` a value that must be unique. `get` marks a value that is not stored: a read-only value that is worked out, or a value the application sets, such as `CurrentWeek`.
 
-![Models](models.drawio.svg?t=20261108223457)
+![Models](models.drawio.svg?t=20261204144504)
 
 ## What the diagram shows
 
@@ -62,4 +62,4 @@ Each coloured block is a group of models that belong together.
 
 ### Administration (grey)
 
-- **Last Sleeper call:** the last time a call was made, kept per call name, which is its key. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.
+- **Last API call:** the last time an API call was made, kept per call name, such as `Sleeper_Players`, which is its key. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.

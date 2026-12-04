@@ -7,23 +7,23 @@ This is way too complex. First find a design that is a lot simpler and still goo
 ### Done, to be reconsidered in the refactor
 
 - Each of these methods throws `NotImplementedException`:
-  - `SaveAllAsync(players, lastSleeperCall, cancellationToken)` on the Database `IPlayerService`.
+  - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`.
   - `IPlayerWriteService.SaveAllAsync` in `Services/Players/PlayerWriteService.cs`: players and time in one transaction.
   - `IWaitingFileService` in `Services/LimitedCallData/WaitingFileService.cs`: `WriteOrNullAsync`, `Delete` and `SaveWaitingFilesOrNullAsync`.
 
 ### Proposed, not built
 
-- A generic skeleton in `Services/LimitedCallData/` that replaces `PlayerWriteService` and `WaitingFileService`: `LimitedCallFile<TModel>` (a `LastSleeperCall` and the models), `ILimitedCallFileService` (write, find, read and delete files) and `ILimitedCallDataService` (`SaveAllAsync<TModel>` and `SaveWaitingFilesOrNullAsync<TModel>(callName)`).
+- A generic skeleton in `Services/LimitedCallData/` that replaces `PlayerWriteService` and `WaitingFileService`: `LimitedCallFile<TModel>` (a `LastApiCall` and the models), `ILimitedCallFileService` (write, find, read and delete files) and `ILimitedCallDataService` (`SaveAllAsync<TModel>` and `SaveWaitingFilesOrNullAsync<TModel>(callName)`).
 - `SharedSettings.LimitedCallDataNames`, `["Players"]` in `appsettings.json`. Logic checks it before a fetch. ❓ Whether "general" means the `Shared` section.
 - New Database README sections under "Handling limited-call data":
   - Which data is limited-call data: the setting above.
   - Are there waiting files: the cache holds `HasWaitingFiles` (missing: read the folder; `false` after the last file is saved and deleted; `true` when a file stays) and `FileAddingInProgress` (while `true`, every other call waits).
-  - Getting the last fetch time: the time in the newest waiting file's name, else `LastSleeperCall`. That works even when the database is down.
+  - Getting the last fetch time: the time in the newest waiting file's name, else `LastApiCall`. That works even when the database is down.
 
 ### Found
 
-- `IDatabaseWriteService.SaveAll` saves one model class per transaction, so players and `LastSleeperCall` can't be saved together with it.
-- `CallName` is the key of `LastSleeperCall`, but no call name is used yet. The players call needs one, and its `CalledAtUtc` must be updated on each save.
+- `IDatabaseWriteService.SaveAll` saves one model class per transaction, so players and `LastApiCall` can't be saved together with it.
+- `CallName` is the key of `LastApiCall`, but no call name is used yet. The players call needs one, and its `CalledAtUtc` must be updated on each save.
 - ❓ Open: how a waiting file of another call finds its model class.
 - `IPlayerLogic.FetchAllPlayersAsync` throws `NotImplementedException`. In the tests, NSubstitute fakes Sleeper's `IPlayerService`; the Database save runs for real with `MockFileSystem` and EF's InMemory database.
 - "Saving waiting files" already starts with `SELECT 1` and reads no file when that fails.

@@ -20,6 +20,7 @@ public static class NoticeLevelExtensions
                 NoticeLevel.Success => ColorVariant.Success,
                 NoticeLevel.Warning => ColorVariant.Warning,
                 NoticeLevel.Error => ColorVariant.Danger,
+                NoticeLevel.Critical => ColorVariant.Dark,
                 _ => throw new ArgumentOutOfRangeException(nameof(noticeLevel), noticeLevel, null),
             };
     }

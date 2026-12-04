@@ -18,6 +18,7 @@ public class NoticeLevelExtensionsTests
     [DataRow(NoticeLevel.Success, ColorVariant.Success)]
     [DataRow(NoticeLevel.Warning, ColorVariant.Warning)]
     [DataRow(NoticeLevel.Error, ColorVariant.Danger)]
+    [DataRow(NoticeLevel.Critical, ColorVariant.Dark)]
     public void ToColorVariant_ShouldGiveTheColorOfTheLevel_WhenCalled(
         NoticeLevel noticeLevel,
         ColorVariant expectedColorVariant) =>

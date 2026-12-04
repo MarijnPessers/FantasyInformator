@@ -12,7 +12,7 @@ internal interface IPlayerWriteService
     /// Saves the players and the time of their Sleeper call in one transaction, so either both are saved or neither
     /// is.
     /// </summary>
-    Task SaveAllAsync(List<Player> players, LastSleeperCall lastSleeperCall, CancellationToken cancellationToken);
+    Task SaveAllAsync(List<Player> players, LastApiCall lastApiCall, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -23,7 +23,7 @@ internal class PlayerWriteService : IPlayerWriteService
     /// <inheritdoc/>
     public Task SaveAllAsync(
         List<Player> players,
-        LastSleeperCall lastSleeperCall,
+        LastApiCall lastApiCall,
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

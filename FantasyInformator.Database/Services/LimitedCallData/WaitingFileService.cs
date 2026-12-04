@@ -14,7 +14,7 @@ internal interface IWaitingFileService
     /// </summary>
     Task<string?> WriteOrNullAsync(
         List<Player> players,
-        LastSleeperCall lastSleeperCall,
+        LastApiCall lastApiCall,
         CancellationToken cancellationToken);
 
     /// <summary>
@@ -37,7 +37,7 @@ internal class WaitingFileService : IWaitingFileService
     /// <inheritdoc/>
     public Task<string?> WriteOrNullAsync(
         List<Player> players,
-        LastSleeperCall lastSleeperCall,
+        LastApiCall lastApiCall,
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
