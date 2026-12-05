@@ -19,11 +19,20 @@ public interface IPlayerLogic
 /// <summary>
 /// Fetches, saves and loads players.
 /// </summary>
-public class PlayerLogic : IPlayerLogic
+public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
-    public Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken) =>
+    public async Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken)
+    {
+        var players = await sleeperPlayerService.GetPlayersAsync(cancellationToken);
+
+        if (players is null)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
+    }
 
     // Unused: kept as an example.
     /// <inheritdoc/>

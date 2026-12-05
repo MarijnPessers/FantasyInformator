@@ -13,6 +13,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
 | `persistent/serilog.spec.md` | Serilog, how it works and how we use it: version, where to look, registering, settings, console sink. | Before any answer about Serilog; read all of it. |
+| `persistent/sleeper.spec.md` | The Sleeper API (not the site's style): per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Sleeper's API, its calls or its fields; read all of it. |
 | `persistent/style.spec.md` | The style of the Sleeper beta site, which our site copies: colors (light and dark), fonts, type scale, buttons, shape, and what isn't known yet. | Before any styling work: colors, fonts, spacing, layout or components. |
 | `persistent/timewarp-state.spec.md` | TimeWarp.State and TimeWarp.Mediator, how they work and how we use them: version, where to look, registering, pipelines, states, actions and handlers, behaviors, copying and locking states, analyzers, tracing, Blazor, other packages, Redux DevTools. | Before any answer about TimeWarp.State; read all of it. |
 
@@ -45,6 +46,11 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 - Look on the web only when `persistent/serilog.spec.md` doesn't hold the answer.
 - Add every new fact to that spec, with its source. Writing to it needs no "implement".
+
+## Sleeper API
+
+- Look on the web only when `persistent/sleeper.spec.md` doesn't hold the answer.
+- Add every new fact about the Sleeper API to that spec, with its source. Writing to it needs no "implement".
 
 ## Style
 
