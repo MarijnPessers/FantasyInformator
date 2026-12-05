@@ -13,6 +13,7 @@ public partial class PlayerState
     /// <param name="Force">When true, the players are loaded even when the state already holds players.</param>
     public record LoadAllPlayersAction(bool Force = false) : ISpinnerAction;
 
+    // Unused: kept as an example.
     /// <summary>
     /// Loads all players into the state in place of the players it held, unless it holds players and the action
     /// isn't forced.

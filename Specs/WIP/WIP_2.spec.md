@@ -23,3 +23,4 @@ Integration tests, no unit tests, in `Tests/FantasyInformator.Tests`, that play 
 5. Saving waiting files: scenarios 1 to 3.
 6. Edge cases: cancelled call and timeout.
 7. After the tests: check that everything the scenarios need is in place, for example a save of player data to the database.
+8. Check that the code marked `// Unused: kept as an example.` is really unused (`LoadAllPlayersAsync`, `LoadAllOwnersAsync`, `LoadAllPlayersHandler`, `LoadAllOwnersHandler`). When it is, delete it together with its tests (`OwnerLogicTests`, `LoadAllOwnersHandlerTests`, `LoadAllPlayersHandlerTests`; `FetchAllPlayersHandlerTests` uses `LoadAllPlayersAction` to put players in the state, so give it another way).

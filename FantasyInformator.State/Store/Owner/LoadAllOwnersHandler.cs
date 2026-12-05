@@ -14,6 +14,7 @@ public partial class OwnerState
     /// </summary>
     public record LoadAllOwnersAction : ISpinnerAction;
 
+    // Unused: kept as an example.
     /// <summary>
     /// Loads all owners into <see cref="Owners"/>, and sets <see cref="FocusOwner"/> to the owner whose name is
     /// <see cref="SharedSettings.SleeperUsername"/>.

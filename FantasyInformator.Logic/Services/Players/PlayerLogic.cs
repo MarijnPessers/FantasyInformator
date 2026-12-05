@@ -9,6 +9,7 @@ public interface IPlayerLogic
     /// </summary>
     Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken);
 
+    // Unused: kept as an example.
     /// <summary>
     /// Returns all players from the database without fetching, or null when that fails.
     /// </summary>
@@ -24,6 +25,7 @@ public class PlayerLogic : IPlayerLogic
     public Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    // Unused: kept as an example.
     /// <inheritdoc/>
     public Task<List<AppPlayer.Player>?> LoadAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
