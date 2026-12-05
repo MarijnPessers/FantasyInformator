@@ -2,6 +2,16 @@
 
 A console program with a menu to manage the database migrations of `FantasyInformator.Database`.
 
+## Settings
+
+The settings are in `appsettings.json`; `appsettings.example.json` shows every key.
+
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `Database:ConnectionStringEF` | The connection string of the `ef` user. See "What it needs". | Empty |
+| `Migrator:DatabaseProjectPath` | The folder of the Database project, absolute or relative. See "What it needs". | Empty; the `appsettings.json` default works |
+| `Migrator:StartupProjectPath` | The folder of the startup project for `dotnet ef`. See "What it needs". | Empty; the `appsettings.json` default works |
+
 [[_TOC_]]
 
 ## What it does

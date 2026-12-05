@@ -15,6 +15,28 @@ References `FantasyInformator.Domain` and `FantasyInformator.State` (the latter 
 
 Settings that belong to a person or PC come from .NET user secrets: the Sleeper username, the database connection string and the limited-call data folder (`LimitedCallDataFolder`).
 
+## Settings
+
+The settings are in `appsettings.json`; `appsettings.example.json` shows what each value looks like. The settings that belong to a person or PC come from .NET user secrets instead.
+
+The `App` section is the App's own:
+
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `DisplayLevel` | The lowest level a notice needs to show as a toast. See "Toasts". | `Success` |
+| `ToastDuration` | How long a toast shows before it disappears. See "Toasts". | 5 seconds |
+
+The file has more sections, each described in the README of the project that reads it:
+
+| Section | Read by |
+|---|---|
+| `Database` | Database, under "Settings" |
+| `Shared` | Shared, under "Settings" |
+| `StateLogging` | State, under "Settings" |
+| `Serilog` | The log's levels and sinks; the App registers it in `Program.cs` |
+
+`AllowedHosts` is ASP.NET Core's own setting for which host names may reach the app; `*` allows all.
+
 [[_TOC_]]
 
 ## Styling

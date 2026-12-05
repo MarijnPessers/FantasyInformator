@@ -6,6 +6,17 @@ The code-first database. It has its own database models and hand-written mappers
 - Target: Azure SQL Database.
 - The connection strings and the limited-call data folder (`LimitedCallDataFolder`) are in .NET user secrets. One connection string is for the user that reads and writes while the application runs (required), the other for the user that changes tables (migrations only). This one can be copied and used by migration software.
 
+## Settings
+
+The settings are in the `Database` section. The connection strings and the limited-call data folder belong to a person or PC, so they are in .NET user secrets.
+
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `ConnectionStringApp` | The connection string of the user that reads and writes while the application runs. | Required |
+| `ConnectionStringEF` | The connection string of the user that changes tables, for migrations only. See "EF commands". | Empty |
+| `LimitedCallDataFolder` | The folder where limited-call data is written as a JSON file. See "Saving" and "Handling limited-call data". | Empty |
+| `WakeUpTimeout` | How long the database gets to answer the wake-up call. See "Wake-up call". | 2 minutes |
+
 [[_TOC_]]
 
 ## Firewall

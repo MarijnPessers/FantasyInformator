@@ -2,6 +2,14 @@
 
 Holds the state of the application. Its handlers call Logic for the work.
 
+## Settings
+
+The settings are in the `StateLogging` section of `appsettings.json`.
+
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `IncludeStackTracingLevel` | The lowest level a notice needs for its stack trace to be logged with it. See "Logging". | `Warning` |
+
 ## The state lock
 
 Every action passes through TimeWarp's pipeline steps. We add one, `StateLockBehavior`, at order 250. It asks the store for the semaphore of the action's state, which lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.

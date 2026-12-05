@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Options;
 
 namespace FantasyInformator.Shared.Settings;
 
@@ -14,4 +15,10 @@ public class SharedSettings
     /// </summary>
     [Required]
     public string SleeperUsername { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The calls that may only be made once per timespan, such as the players call.
+    /// </summary>
+    [ValidateEnumeratedItems]
+    public List<LimitedCallSettings> LimitedCalls { get; set; } = [];
 }
