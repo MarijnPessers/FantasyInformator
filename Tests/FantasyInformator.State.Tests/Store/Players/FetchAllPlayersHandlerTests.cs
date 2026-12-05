@@ -1,5 +1,4 @@
 using AutoFixture;
-using FantasyInformator.Domain.Enums;
 using FantasyInformator.Logic.Services.Players;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
@@ -46,47 +45,29 @@ public class FetchAllPlayersHandlerTests
         await _serviceProvider.DisposeAsync();
 
     /// <summary>
-    /// Checks that a second fetch replaces the players of the first fetch.
+    /// Checks that the player logic is called once.
     /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldReplaceThePlayers_WhenLogicReturnsPlayersAsync()
+    public async Task Handle_ShouldCallFetchAllPlayersOnce_WhenActionIsSentAsync()
     {
-        var oldPlayers = CreatePlayers();
-        var newPlayers = CreatePlayers();
-        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers, newPlayers);
+        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(true);
 
         await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
-        await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
 
-        Assert.AreSequenceEqual(
-            newPlayers.Select(player => player.ExternalId).ToList(),
-            [.. _store.GetState<PlayerState>().Players.Select(player => player.ExternalId)]);
+        _ = await _playerLogic.Received(1).FetchAllPlayersAsync(Arg.Any<CancellationToken>());
     }
 
     /// <summary>
-    /// Checks that every fetched player gets the tracking state <see cref="TrackingState.Unchanged"/>.
+    /// Checks that the players already held stay when the player logic returns false.
     /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldSetEveryPlayerToUnchanged_WhenLogicReturnsPlayersAsync()
-    {
-        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(CreatePlayers());
-
-        await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
-
-        Assert.IsTrue(_store.GetState<PlayerState>().Players.TrueForAll(player => player.State == TrackingState.Unchanged));
-    }
-
-    /// <summary>
-    /// Checks that the players already held stay when the player logic returns null.
-    /// </summary>
-    [TestMethod]
-    public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsNullAsync()
+    public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsFalseAsync()
     {
         var oldPlayers = CreatePlayers();
-        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>())
-            .Returns(oldPlayers, (List<AppPlayer.Player>?)null);
+        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers);
+        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(false);
+        await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
 
-        await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
         await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
 
         Assert.AreSequenceEqual(

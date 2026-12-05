@@ -5,10 +5,9 @@ namespace FantasyInformator.Logic.Services.Players;
 public interface IPlayerLogic
 {
     /// <summary>
-    /// Fetches the players from Sleeper, saves them and returns all players, or the players from the database when no
-    /// new list can be fetched, or null when that fails too.
+    /// Fetches the players from Sleeper and saves them, and returns false when that fails.
     /// </summary>
-    Task<List<AppPlayer.Player>?> FetchAllPlayersAsync(CancellationToken cancellationToken);
+    Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns all players from the database without fetching, or null when that fails.
@@ -22,7 +21,7 @@ public interface IPlayerLogic
 public class PlayerLogic : IPlayerLogic
 {
     /// <inheritdoc/>
-    public Task<List<AppPlayer.Player>?> FetchAllPlayersAsync(CancellationToken cancellationToken) =>
+    public Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
     /// <inheritdoc/>

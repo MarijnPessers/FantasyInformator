@@ -13,22 +13,12 @@ public partial class PlayerState
     public record FetchAllPlayersAction : ISpinnerAction;
 
     /// <summary>
-    /// Fetches all players and puts them in the state in place of the players it held.
+    /// Fetches all players and saves them, and leaves the state as it is.
     /// </summary>
-    public class FetchAllPlayersHandler(IStore store, IPlayerLogic playerLogic) : ActionHandler<FetchAllPlayersAction>
+    public class FetchAllPlayersHandler(IPlayerLogic playerLogic) : ActionHandler<FetchAllPlayersAction>
     {
-        private PlayerState PlayerState => store.GetState<PlayerState>();
-
         /// <inheritdoc/>
-        public override async ValueTask Handle(FetchAllPlayersAction request, CancellationToken cancellationToken)
-        {
-            var players = await playerLogic.FetchAllPlayersAsync(cancellationToken);
-
-            // On null, the players already held stay.
-            if (players is not null)
-            {
-                PlayerState.ReplacePlayers(players);
-            }
-        }
+        public override async ValueTask Handle(FetchAllPlayersAction request, CancellationToken cancellationToken) =>
+            _ = await playerLogic.FetchAllPlayersAsync(cancellationToken);
     }
 }
