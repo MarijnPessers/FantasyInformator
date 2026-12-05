@@ -1,7 +1,7 @@
 namespace FantasyInformator.Shared.SessionRecords.LimitedCalls;
 
 /// <summary>
-/// Holds the last-call time of each limited call, per call name. The Database sets it, the services read it.
+/// Holds the last-call time of each limited call, per call name.
 /// </summary>
 public interface ILimitedCallRegister
 {

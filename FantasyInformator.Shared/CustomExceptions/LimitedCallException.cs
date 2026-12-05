@@ -1,7 +1,7 @@
 namespace FantasyInformator.Shared.CustomExceptions;
 
 /// <summary>
-/// Thrown by a service when the last-call time of its limited call isn't known yet, with the call name of that call.
+/// Thrown when the last-call time of a limited call isn't known yet, with the call name of that call.
 /// </summary>
 public sealed class LimitedCallException : Exception
 {
