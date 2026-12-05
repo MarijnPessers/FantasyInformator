@@ -37,7 +37,8 @@ public sealed class LimitedCallException : Exception
 
     /// <summary>
     /// The full name of the service method that made the limited call, such as
-    /// <c>Sleeper.PlayerService.FetchPlayers</c>, or null when the exception was made without it.
+    /// <c>FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync</c>, or null when the exception was
+    /// made without it.
     /// </summary>
     public string? CallName { get; }
 }

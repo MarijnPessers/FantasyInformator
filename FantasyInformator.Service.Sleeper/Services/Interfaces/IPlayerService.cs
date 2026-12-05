@@ -8,8 +8,8 @@ namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
 public interface IPlayerService
 {
     /// <summary>
-    /// Gets every NFL player with the time of the data, or null when that fails. Sleeper allows this once a day at
-    /// most.
+    /// Gets every NFL player, which Sleeper allows once a day at most, with the time of the data, or null when that
+    /// fails.
     /// </summary>
     Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(CancellationToken cancellationToken);
 

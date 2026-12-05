@@ -24,9 +24,7 @@ public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLo
     /// <inheritdoc/>
     public async Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken)
     {
-        var players = await sleeperPlayerService.GetPlayersAsync(cancellationToken);
-
-        if (players is null)
+        if (await sleeperPlayerService.GetPlayersAsync(cancellationToken) is not (var players, var timestamp))
         {
             return false;
         }
