@@ -33,12 +33,12 @@ public sealed class OwnerLogicTests(TestContext testContext)
     /// Checks that the logic returns the owners the owner service gives, in the same order.
     /// </summary>
     [TestMethod]
-    public async Task LoadAllOwnersAsync_ShouldReturnAllOwners_WhenDatabaseHasOwners()
+    public async Task GetAllOwnersAsync_ShouldReturnAllOwners_WhenDatabaseHasOwners()
     {
         var owners = _fixture.Build<Owner>().Without(x => x.FantasyTeams).CreateMany(OwnerCount).ToList();
         _ = _ownerService.GetAll(testContext.CancellationToken).Returns(owners);
 
-        var result = await _logic.LoadAllOwnersAsync(testContext.CancellationToken);
+        var result = await _logic.GetAllOwnersAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.AreSequenceEqual(owners, result);

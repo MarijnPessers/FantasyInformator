@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 namespace FantasyInformator.Shared.ExternalData;
 
 /// <summary>
-/// The base of a service that gets data from an external service, so every fetch returns its data with a timestamp.
+/// The base of a service that gets data from an external service, so every get returns its data with a timestamp.
 /// </summary>
 public abstract class ExternalDataService
 {

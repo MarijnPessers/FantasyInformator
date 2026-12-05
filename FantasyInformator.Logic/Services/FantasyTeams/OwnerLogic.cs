@@ -8,16 +8,16 @@ public interface IOwnerLogic
     /// <summary>
     /// Returns all owners from the database without their teams, or null when that fails.
     /// </summary>
-    Task<List<Owner>?> LoadAllOwnersAsync(CancellationToken cancellationToken);
+    Task<List<Owner>?> GetAllOwnersAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Loads owners from the database.
+/// Gets owners from the database.
 /// </summary>
 public class OwnerLogic(IDatabaseOwnerService databaseOwnerService) : IOwnerLogic
 {
     // Unused: kept as an example.
     /// <inheritdoc/>
-    public async Task<List<Owner>?> LoadAllOwnersAsync(CancellationToken cancellationToken) =>
+    public async Task<List<Owner>?> GetAllOwnersAsync(CancellationToken cancellationToken) =>
         [.. await databaseOwnerService.GetAll(cancellationToken)];
 }

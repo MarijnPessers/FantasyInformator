@@ -54,7 +54,7 @@ public class LoadAllPlayersHandlerTests
     {
         var oldPlayers = CreatePlayers();
         var newPlayers = CreatePlayers();
-        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers, newPlayers);
+        _ = _playerLogic.GetAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers, newPlayers);
 
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
         await _sender.Send(new LoadAllPlayersAction(Force: true), TestContext.CancellationToken);
@@ -71,12 +71,12 @@ public class LoadAllPlayersHandlerTests
     [TestMethod]
     public async Task Handle_ShouldNotAskLogic_WhenTheStateAlreadyHoldsPlayersAsync()
     {
-        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(CreatePlayers());
+        _ = _playerLogic.GetAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(CreatePlayers());
 
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
 
-        _ = _playerLogic.Received(1).LoadAllPlayersAsync(Arg.Any<CancellationToken>());
+        _ = _playerLogic.Received(1).GetAllPlayersAsync(Arg.Any<CancellationToken>());
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ public class LoadAllPlayersHandlerTests
     [TestMethod]
     public async Task Handle_ShouldSetEveryPlayerToUnchanged_WhenLogicReturnsPlayersAsync()
     {
-        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(CreatePlayers());
+        _ = _playerLogic.GetAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(CreatePlayers());
 
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
 
@@ -99,7 +99,7 @@ public class LoadAllPlayersHandlerTests
     public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsNullAsync()
     {
         var oldPlayers = CreatePlayers();
-        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>())
+        _ = _playerLogic.GetAllPlayersAsync(Arg.Any<CancellationToken>())
             .Returns(oldPlayers, (List<AppPlayer.Player>?)null);
 
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);

@@ -30,7 +30,7 @@ public partial class PlayerState
                 return;
             }
 
-            var players = await playerLogic.LoadAllPlayersAsync(cancellationToken);
+            var players = await playerLogic.GetAllPlayersAsync(cancellationToken);
 
             // On null, the players already held stay.
             if (players is not null)

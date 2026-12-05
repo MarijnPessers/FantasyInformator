@@ -11,10 +11,10 @@ using AppPlayer = FantasyInformator.Domain.Players;
 namespace FantasyInformator.State.Tests.Store.Players;
 
 /// <summary>
-/// Tests <see cref="FetchAllPlayersHandler"/> by sending its action through the mediator.
+/// Tests <see cref="ImportAllPlayersHandler"/> by sending its action through the mediator.
 /// </summary>
 [TestClass]
-public class FetchAllPlayersHandlerTests
+public class ImportAllPlayersHandlerTests
 {
     private Fixture _fixture = null!;
     private IPlayerLogic _playerLogic = null!;
@@ -48,13 +48,13 @@ public class FetchAllPlayersHandlerTests
     /// Checks that the player logic is called once.
     /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldCallFetchAllPlayersOnce_WhenActionIsSentAsync()
+    public async Task Handle_ShouldCallImportAllPlayersOnce_WhenActionIsSentAsync()
     {
-        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(true);
+        _ = _playerLogic.ImportAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(true);
 
-        await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
+        await _sender.Send(new ImportAllPlayersAction(), TestContext.CancellationToken);
 
-        _ = await _playerLogic.Received(1).FetchAllPlayersAsync(Arg.Any<CancellationToken>());
+        _ = await _playerLogic.Received(1).ImportAllPlayersAsync(Arg.Any<CancellationToken>());
     }
 
     /// <summary>
@@ -64,11 +64,11 @@ public class FetchAllPlayersHandlerTests
     public async Task Handle_ShouldKeepThePlayers_WhenLogicReturnsFalseAsync()
     {
         var oldPlayers = CreatePlayers();
-        _ = _playerLogic.LoadAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers);
-        _ = _playerLogic.FetchAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(false);
+        _ = _playerLogic.GetAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(oldPlayers);
+        _ = _playerLogic.ImportAllPlayersAsync(Arg.Any<CancellationToken>()).Returns(false);
         await _sender.Send(new LoadAllPlayersAction(), TestContext.CancellationToken);
 
-        await _sender.Send(new FetchAllPlayersAction(), TestContext.CancellationToken);
+        await _sender.Send(new ImportAllPlayersAction(), TestContext.CancellationToken);
 
         Assert.AreSequenceEqual(
             oldPlayers.Select(player => player.ExternalId).ToList(),

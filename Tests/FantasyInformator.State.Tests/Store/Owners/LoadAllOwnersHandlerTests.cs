@@ -56,7 +56,7 @@ public class LoadAllOwnersHandlerTests
     {
         var oldOwners = CreateOwners();
         var newOwners = CreateOwners();
-        _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(oldOwners, newOwners);
+        _ = _ownerLogic.GetAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(oldOwners, newOwners);
 
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
@@ -73,7 +73,7 @@ public class LoadAllOwnersHandlerTests
     public async Task Handle_ShouldKeepTheOwners_WhenLogicReturnsNullAsync()
     {
         var oldOwners = CreateOwners();
-        _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(oldOwners, (List<Owner>?)null);
+        _ = _ownerLogic.GetAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(oldOwners, (List<Owner>?)null);
 
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
@@ -91,7 +91,7 @@ public class LoadAllOwnersHandlerTests
     {
         var owners = CreateOwners();
         owners[1].Name = SleeperUsername;
-        _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(owners);
+        _ = _ownerLogic.GetAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(owners);
 
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
 
@@ -104,7 +104,7 @@ public class LoadAllOwnersHandlerTests
     [TestMethod]
     public async Task Handle_ShouldLeaveTheFocusOwnerEmpty_WhenNoOwnerHasTheSleeperUsernameAsync()
     {
-        _ = _ownerLogic.LoadAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(CreateOwners());
+        _ = _ownerLogic.GetAllOwnersAsync(Arg.Any<CancellationToken>()).Returns(CreateOwners());
 
         await _sender.Send(new LoadAllOwnersAction(), TestContext.CancellationToken);
 

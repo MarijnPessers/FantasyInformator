@@ -5,24 +5,24 @@ namespace FantasyInformator.Logic.Services.Players;
 public interface IPlayerLogic
 {
     /// <summary>
-    /// Fetches the players from Sleeper and saves them, and returns false when that fails.
+    /// Imports the players from Sleeper and saves them, and returns false when that fails.
     /// </summary>
-    Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken);
+    Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken);
 
     // Unused: kept as an example.
     /// <summary>
-    /// Returns all players from the database without fetching, or null when that fails.
+    /// Returns all players from the database without importing, or null when that fails.
     /// </summary>
-    Task<List<AppPlayer.Player>?> LoadAllPlayersAsync(CancellationToken cancellationToken);
+    Task<List<AppPlayer.Player>?> GetAllPlayersAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Fetches, saves and loads players.
+/// Imports, saves and gets players.
 /// </summary>
 public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
-    public async Task<bool> FetchAllPlayersAsync(CancellationToken cancellationToken)
+    public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken)
     {
         if (await sleeperPlayerService.GetPlayersAsync(cancellationToken) is not (var players, var timestamp))
         {
@@ -34,6 +34,6 @@ public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLo
 
     // Unused: kept as an example.
     /// <inheritdoc/>
-    public Task<List<AppPlayer.Player>?> LoadAllPlayersAsync(CancellationToken cancellationToken) =>
+    public Task<List<AppPlayer.Player>?> GetAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

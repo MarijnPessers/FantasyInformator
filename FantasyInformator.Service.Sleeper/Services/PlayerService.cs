@@ -19,7 +19,7 @@ internal class PlayerService(IOptions<SharedSettings> sharedSettings, ILimitedCa
     public Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
         CancellationToken cancellationToken) =>
         GetDataAsync<IReadOnlyList<SleeperModels.Player>, Player>(
-            FetchPlayersAsync,
+            GetSleeperPlayersAsync,
             MapPlayers,
             cancellationToken);
 
@@ -31,7 +31,8 @@ internal class PlayerService(IOptions<SharedSettings> sharedSettings, ILimitedCa
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
-    private static Task<IReadOnlyList<SleeperModels.Player>> FetchPlayersAsync(CancellationToken cancellationToken) =>
+    private static Task<IReadOnlyList<SleeperModels.Player>> GetSleeperPlayersAsync(
+        CancellationToken cancellationToken) =>
         throw new NotImplementedException("Step 12: the external call.");
 
     private static IReadOnlyList<Player> MapPlayers(IReadOnlyList<SleeperModels.Player> players) =>

@@ -28,12 +28,12 @@ public sealed class PlayerLogicTests(TestContext testContext)
     /// Checks that the logic returns false when the Sleeper player service returns null.
     /// </summary>
     [TestMethod]
-    public async Task FetchAllPlayersAsync_ShouldReturnFalse_WhenSleeperReturnsNull()
+    public async Task ImportAllPlayersAsync_ShouldReturnFalse_WhenSleeperReturnsNull()
     {
         _ = _sleeperPlayerService.GetPlayersAsync(testContext.CancellationToken)
             .Returns(((IReadOnlyList<Player> Players, DateTime Timestamp)?)null);
 
-        var result = await _logic.FetchAllPlayersAsync(testContext.CancellationToken);
+        var result = await _logic.ImportAllPlayersAsync(testContext.CancellationToken);
 
         Assert.IsFalse(result);
     }

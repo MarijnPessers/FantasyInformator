@@ -27,7 +27,7 @@ public partial class OwnerState
         /// <inheritdoc/>
         public override async ValueTask Handle(LoadAllOwnersAction request, CancellationToken cancellationToken)
         {
-            var owners = await ownerLogic.LoadAllOwnersAsync(cancellationToken);
+            var owners = await ownerLogic.GetAllOwnersAsync(cancellationToken);
 
             // On null, the owners already held stay.
             if (owners is not null)

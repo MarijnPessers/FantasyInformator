@@ -9,7 +9,7 @@ The features still to come. Each item gets its own short design session before i
 - Wins, losses and matchups.
 - Players list and games as global lists you update now and then.
 - Claude in the application, to read the stored data and make recommendations.
-- Failed saves of time-sensitive data, which cannot be fetched again until a timeout has passed, written to a queue folder and retried in order.
+- Failed saves of time-sensitive data, which cannot be imported again until a timeout has passed, written to a queue folder and retried in order.
 - Finding players to pick up, and comparing team rosters.
 - Online access, if the application is ever put online.
 - Other data sources when Sleeper lacks something.

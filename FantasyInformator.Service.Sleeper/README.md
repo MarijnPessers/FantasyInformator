@@ -6,14 +6,14 @@ Retrieval from Sleeper. It has its own models for what Sleeper returns and hand-
 - The username comes from the user secrets (required).
 - Nothing is called unless a button is pressed. Before the first call of a session, the NFL state call gives the season and week. They are kept in state and never saved.
 - The leagues update calls only the user-leagues endpoint. The players update calls the rosters endpoint once, which gives player ids only. Owners come from the league-users endpoint.
-- The players list is fetched only when needed and locked for a while after a fetch.
+- The players list is imported only when needed and locked for a while after an import.
 - If a call fails, the rest of the application keeps working.
 
 [[_TOC_]]
 
 ## Sleeper endpoints
 
-Official, public, no token. Stay under the call limit per minute. The players call returns a large answer, so it is fetched rarely. The per-player points in the matchups call are not in the docs and not yet seen live.
+Official, public, no token. Stay under the call limit per minute. The players call returns a large answer, so it is imported rarely. The per-player points in the matchups call are not in the docs and not yet seen live.
 
 The schedule and weekly stats calls are unofficial, so they can change or be blocked.
 
@@ -37,7 +37,7 @@ Not yet changed to return application models: the league users and the rosters.
 
 - A link to another record is a stub that holds only its key. A later step swaps it for the real record.
 - A mapper does not set the id, the state or the update time.
-- A model fetched from a service has the state New, because it is not in the database yet.
+- A model imported from a service has the state New, because it is not in the database yet.
 - A mapper that cannot read its input throws.
 - A mapper throws when a value that an application model always needs is empty, such as the id of a player or the code of a slot. A value the application can do without, such as a team name, may stay empty.
 - A starter's slot follows from its place in the roster positions list. Not verified.

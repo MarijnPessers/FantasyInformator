@@ -8,7 +8,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Call name: the full name of a service method, such as `Sleeper.PlayerService.FetchPlayers`. The prefix (`Sleeper`) is fixed text in the settings; the service builds the same name from its namespace, class and method with reflection and matches them. The call name is the key in the settings, the cache, `LastApiCall`, and the file name (`<call name>.json`).
 - Timestamp: always a UTC time.
 - Limited-call: a call that may only be made once per timespan (such as the players call, once a day).
-- The Shared object: an in-memory object in Shared, injected, one per application session. It holds the last-call time per call name and the call names that have a waiting file. It raises an event on every change; State listens and copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting call names). ❓ Its name is open: "cache" is too narrow now. Decide when implementing.
+- The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per call name and the call names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting call names).
 
 ## Rules that apply everywhere
 
@@ -106,13 +106,19 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
 - Settings: the limited-call section (in `Shared`) and `LockingMethods` (in Logic).
-- The Shared object with its event; State copies into `ApplicationState` (`LastApiCalls` and the waiting call names). Choose its name.
-- `LimitedCallException` in Shared.
+- The limited-call register; State copies into `ApplicationState`:
+  - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
+  - The waiting call names
+- ✅ `LimitedCallException` in Shared.
 - The generic try wrapper for external calls (timeouts and cancels give a Warning notice, `null` or `false`).
 - The generic database failure handling (Critical notice), the read-1 rule, the transaction wrapper and the context overload of the normal saves.
 - `Notice.Data`, the Data block on the Error page, and the copy icons.
-- Services: the generic tuple method, steps 3, 3alt, 4, 5, 10 to 15 and 23, the startup file check, the settings check at startup.
-- Logic: the base class with `LockAsync`, `FetchAllPlayersAsync` (steps 1, 2, 6, 8, 9, 16, 23, 24) and `WakeUpAsync` extended.
+- Services:
+  - ✅ The generic tuple method, steps 3, 4 and 5
+  - Step 3alt (after step 13 writes the file), steps 10 to 15 and 23, the startup file check, the settings check at startup
+- Logic:
+  - ✅ `FetchAllPlayersAsync` steps 1 and 2
+  - The base class with `LockAsync`, `FetchAllPlayersAsync` steps 6, 8, 9, 16, 23 and 24, and `WakeUpAsync` extended
 - Database: the `LastApiCall` read and caching command (steps 6 to 8), the custom save (steps 16 to 22).
 - Tests: the lock test and a whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.

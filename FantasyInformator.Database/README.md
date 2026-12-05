@@ -74,8 +74,8 @@ Instead of `database update` you can use `FantasyInformator.Migrator` (see its R
 - `CreatedUtc` is set when a record is inserted, `UpdatedUtc` on insert and on every update, with one time for the whole save. An update never overwrites `CreatedUtc`.
 - Not being in a save deletes nothing. Only a Deleted object is deleted.
 - The change tracker of Entity Framework is not used. The state in the application models decides.
-- The global players list is saved right after it is fetched because this is informationt hat cannot be retried for a while. Saving it should not be forgotten.
-- Planned: a failed save of limited-call data (data that may only be fetched once per time period, such as the players list) is written as a JSON file to the limited-call data folder, and a retry saves the files in the order they were written.
+- The global players list is saved right after it is imported because this is informationt hat cannot be retried for a while. Saving it should not be forgotten.
+- Planned: a failed save of limited-call data (data that may only be imported once per time period, such as the players list) is written as a JSON file to the limited-call data folder, and a retry saves the files in the order they were written.
 
 Before every call, the waiting JSON files are saved first. This subflow is described in [Saving waiting files](#saving-waiting-files) at the end of this README. Every scenario below includes it.
 
@@ -83,8 +83,8 @@ Before every call, the waiting JSON files are saved first. This subflow is descr
 
 ### Saving limited-call data
 
-Data from a limited call is data that is only allowed to be fetched once per time period.
-Example: the players list. It can't be fetched again for a while, so to prevent data loss when we cannot save it to the database, it is first written to a file. When the save fails, the file stays and waits.
+Data from a limited call is data that is only allowed to be imported once per time period.
+Example: the players list. It can't be imported again for a while, so to prevent data loss when we cannot save it to the database, it is first written to a file. When the save fails, the file stays and waits.
 
 Each scenario below is numbered, described in steps and drawn in a diagram. Time runs from top to bottom. A scenario starts by saying which earlier scenario it looks like, and what is different. Every scenario includes the subflow [Saving waiting files](#saving-waiting-files), because it runs before every call.
 

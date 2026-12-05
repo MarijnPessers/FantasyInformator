@@ -7,9 +7,9 @@ A personal application to manage multiple fantasy football teams on [Sleeper](ht
 ## What it can do
 
 - Keep several fantasy teams (Sleeper leagues) side by side, per season.
-- Fetch league and roster information from Sleeper only when you ask for it.
+- Import league and roster information from Sleeper only when you ask for it.
 - Show each league's roster: which player sits in which slot, and which slots each player could fill.
-- Keep what it fetched separate from what is stored. You see what changed and decide what to save.
+- Keep what it imported separate from what is stored. You see what changed and decide what to save.
 - Warn you when you leave with unsaved changes.
 
 ## Projects
@@ -20,7 +20,7 @@ Every functionality is a separate project. A project's README holds its details.
 |---------|---------|
 | [FantasyInformator.App](FantasyInformator.App/README.md) | Blazor front end. It tells State what to change. |
 | [FantasyInformator.State](FantasyInformator.State/README.md) | Holds the data the app shows, changes it and marks what changed. |
-| [FantasyInformator.Logic](FantasyInformator.Logic/README.md) | Fetches data from Sleeper and nflverse, reads and writes the database, and decides when to save. |
+| [FantasyInformator.Logic](FantasyInformator.Logic/README.md) | Imports data from Sleeper and nflverse, reads and writes the database, and decides when to save. |
 | [FantasyInformator.Domain](FantasyInformator.Domain/README.md) | The application models, known to every project |
 | [FantasyInformator.Shared](FantasyInformator.Shared/README.md) | The application's own library of shared functionality, such as the notice board every project uses to tell about errors and progress, and the mappers |
 | [FantasyInformator.Tool.MapGenerator](Tools/FantasyInformator.Tool.MapGenerator/README.md) | Console app that writes the `.Map()` extension methods for every model into a project, just before it compiles |

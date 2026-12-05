@@ -23,5 +23,5 @@ internal abstract class EntityService<TModel>(IDatabaseReadService databaseReadS
 {
     /// <inheritdoc/>
     public virtual Task<IEnumerable<TModel>> GetAll(CancellationToken cancellationToken) =>
-        databaseReadService.ReadAll<TModel>(cancellationToken);
+        databaseReadService.GetAll<TModel>(cancellationToken);
 }
