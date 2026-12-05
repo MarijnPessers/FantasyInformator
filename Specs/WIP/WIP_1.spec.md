@@ -101,7 +101,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ## Open work
 
-- Remove the old stubs that this design replaces (each only throws `NotImplementedException`):
+- ✅ Remove the old stubs that this design replaces (each only throws `NotImplementedException`):
   - `PlayerWriteService.cs` in `Services/Players/` (the `IPlayerWriteService.SaveAllAsync`, players and time in one transaction)
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
