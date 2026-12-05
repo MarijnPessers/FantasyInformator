@@ -18,7 +18,7 @@ internal class PlayerService(IOptions<SharedSettings> sharedSettings, ILimitedCa
     /// <inheritdoc/>
     public Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
         CancellationToken cancellationToken) =>
-        GetDataAsync<IReadOnlyList<SleeperModels.Player>, Player>(
+        GetDataAsync(
             GetSleeperPlayersAsync,
             MapPlayers,
             cancellationToken);

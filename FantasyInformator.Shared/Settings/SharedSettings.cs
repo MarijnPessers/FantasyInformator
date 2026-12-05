@@ -20,5 +20,5 @@ public class SharedSettings
     /// The calls that may only be made once per timespan, such as the players call.
     /// </summary>
     [ValidateEnumeratedItems]
-    public List<LimitedCallSettings> LimitedCalls { get; set; } = [];
+    public List<LimitedCallSettings> LimitedCalls { get; } = [];
 }

@@ -31,7 +31,7 @@ public class LimitedCallProxy : DispatchProxy
     /// </summary>
     public static object Create(Type serviceType, object service, IDatabaseLastApiCallService lastApiCallService)
     {
-        var proxy = (LimitedCallProxy)DispatchProxy.Create(serviceType, typeof(LimitedCallProxy));
+        var proxy = (LimitedCallProxy)Create(serviceType, typeof(LimitedCallProxy));
         proxy._service = service;
         proxy._lastApiCallService = lastApiCallService;
 

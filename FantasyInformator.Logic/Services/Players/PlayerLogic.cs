@@ -22,15 +22,10 @@ public interface IPlayerLogic
 public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
-    public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken)
-    {
-        if (await sleeperPlayerService.GetPlayersAsync(cancellationToken) is not (var players, var timestamp))
-        {
-            return false;
-        }
-
-        throw new NotImplementedException();
-    }
+    public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken) =>
+        await sleeperPlayerService.GetPlayersAsync(cancellationToken) is (var players, var timestamp)
+            ? throw new NotImplementedException($"Step 16: save {players.Count} players from {timestamp:O}.")
+            : false;
 
     // Unused: kept as an example.
     /// <inheritdoc/>
