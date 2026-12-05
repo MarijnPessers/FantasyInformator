@@ -1,5 +1,6 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Services;
+using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Database.Services.FantasyTeams;
 using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Database.Settings;
@@ -44,6 +45,7 @@ public static class DatabaseServiceCollectionExtensions
             _ = services.AddScoped<IDatabaseWriteService, DatabaseWriteService>();
             _ = services.AddScoped<IDatabaseReadService, DatabaseReadService>();
             _ = services.AddScoped<IDatabaseWakeUpService, DatabaseWakeUpService>();
+            _ = services.AddScoped<ILastApiCallService, LastApiCallService>();
             _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();
             _ = services.AddScoped<IOwnerService, OwnerService>();
             _ = services.AddScoped<IPlayerService, PlayerService>();

@@ -1,4 +1,6 @@
+using System.Reflection;
 using FantasyInformator.Database.Extensions;
+using FantasyInformator.Logic.LimitedCalls;
 using FantasyInformator.Logic.Services.Databases;
 using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Players;
@@ -25,6 +27,9 @@ public static class LogicServiceCollectionExtensions
             _ = services.AddSharedOptions(configuration);
             _ = services.AddDatabaseServices();
             _ = services.AddSleeperServices();
+            // Wraps each Sleeper service in a LimitedCallProxy, so it only works after AddSleeperServices has
+            // registered them.
+            WrapInLimitedCallProxies(services, typeof(SleeperServiceCollectionExtensions).Assembly);
             _ = services.AddScoped<IDatabaseWakeUpLogic, DatabaseWakeUpLogic>();
             _ = services.AddScoped<IOwnerLogic, OwnerLogic>();
             _ = services.AddScoped<IPlayerLogic, PlayerLogic>();
@@ -32,4 +37,39 @@ public static class LogicServiceCollectionExtensions
             return services;
         }
     }
+
+    /// <summary>
+    /// Replaces each registered service whose interface is in <paramref name="assembly"/> with a
+    /// <see cref="LimitedCallProxy"/> around it, so every call to it handles limited calls.
+    /// </summary>
+    private static void WrapInLimitedCallProxies(IServiceCollection services, Assembly assembly)
+    {
+        for (var index = 0; index < services.Count; index++)
+        {
+            var descriptor = services[index];
+
+            if (descriptor.IsKeyedService
+                || !descriptor.ServiceType.IsInterface
+                || descriptor.ServiceType.Assembly != assembly)
+            {
+                continue;
+            }
+
+            services[index] = ServiceDescriptor.Describe(
+                descriptor.ServiceType,
+                serviceProvider => LimitedCallProxy.Create(
+                    descriptor.ServiceType,
+                    CreateService(serviceProvider, descriptor),
+                    serviceProvider.GetRequiredService<IDatabaseLastApiCallService>()),
+                descriptor.Lifetime);
+        }
+    }
+
+    /// <summary>
+    /// Makes the service that <paramref name="descriptor"/> registers, the way the container would.
+    /// </summary>
+    private static object CreateService(IServiceProvider serviceProvider, ServiceDescriptor descriptor) =>
+        descriptor.ImplementationInstance
+        ?? descriptor.ImplementationFactory?.Invoke(serviceProvider)
+        ?? ActivatorUtilities.CreateInstance(serviceProvider, descriptor.ImplementationType!);
 }
