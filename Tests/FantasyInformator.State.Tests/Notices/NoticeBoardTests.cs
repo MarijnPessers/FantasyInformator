@@ -1,4 +1,4 @@
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Notices;
 using FantasyInformator.State.Store;
 using NSubstitute;

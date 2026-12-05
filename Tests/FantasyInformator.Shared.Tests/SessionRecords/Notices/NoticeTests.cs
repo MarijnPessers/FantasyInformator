@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using AutoFixture;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
-namespace FantasyInformator.Shared.Tests.Notices;
+namespace FantasyInformator.Shared.Tests.SessionRecords.Notices;
 
 /// <summary>
 /// Tests <see cref="Notice"/>.

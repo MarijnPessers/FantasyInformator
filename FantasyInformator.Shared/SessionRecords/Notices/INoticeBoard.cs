@@ -1,4 +1,4 @@
-namespace FantasyInformator.Shared.Notices;
+namespace FantasyInformator.Shared.SessionRecords.Notices;
 
 /// <summary>
 /// A board to pin notices on.

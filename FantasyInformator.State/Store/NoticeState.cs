@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using TimeWarp.State;
 
 namespace FantasyInformator.State.Store;

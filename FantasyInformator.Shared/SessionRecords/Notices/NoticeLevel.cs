@@ -1,4 +1,4 @@
-namespace FantasyInformator.Shared.Notices;
+namespace FantasyInformator.Shared.SessionRecords.Notices;
 
 /// <summary>
 /// How important a notice is, lowest first.

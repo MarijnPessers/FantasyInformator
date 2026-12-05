@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using FantasyInformator.App.Resources;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Diagnostics;
 

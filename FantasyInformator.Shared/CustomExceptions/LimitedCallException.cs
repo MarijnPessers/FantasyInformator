@@ -1,4 +1,4 @@
-namespace FantasyInformator.Shared.LimitedCalls;
+namespace FantasyInformator.Shared.CustomExceptions;
 
 /// <summary>
 /// Thrown by a service when the last-call time of its limited call isn't known yet, with the call name of that call.

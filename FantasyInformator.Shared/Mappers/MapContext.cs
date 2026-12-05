@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Reflection;
+using FantasyInformator.Shared.CustomExceptions;
 
 namespace FantasyInformator.Shared.Mappers;
 

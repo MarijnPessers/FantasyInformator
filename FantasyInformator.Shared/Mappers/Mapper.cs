@@ -1,3 +1,5 @@
+using FantasyInformator.Shared.CustomExceptions;
+
 namespace FantasyInformator.Shared.Mappers;
 
 /// <summary>

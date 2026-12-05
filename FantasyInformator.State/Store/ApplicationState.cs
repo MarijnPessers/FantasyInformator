@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using FantasyInformator.Domain.Administration;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using TimeWarp.State;
 
 namespace FantasyInformator.State.Store;

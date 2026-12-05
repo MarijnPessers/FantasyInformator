@@ -1,6 +1,8 @@
 using System.Reflection;
 using FantasyInformator.Logic.Extensions;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.LimitedCalls;
 using FantasyInformator.State.Notices;
 using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Configuration;
@@ -30,6 +32,7 @@ public static class StateServiceCollectionExtensions
                 _ = x.UseReduxDevTools();
             });
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();
+            _ = services.AddScoped<ILimitedCallRegister, LimitedCallRegister>();
             _ = services.AddOptions<StateLoggingSettings>()
                 .Bind(configuration.GetSection(StateLoggingSettings.SectionName))
                 .ValidateDataAnnotations()

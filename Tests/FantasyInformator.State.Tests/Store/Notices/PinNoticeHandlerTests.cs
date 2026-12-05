@@ -1,4 +1,4 @@
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Settings;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;

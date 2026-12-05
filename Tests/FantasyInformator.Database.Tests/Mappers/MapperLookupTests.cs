@@ -5,6 +5,7 @@ using FantasyInformator.Database.Models.Nfl;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Domain.Players;
+using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.Mappers;
 
 namespace FantasyInformator.Database.Tests.Mappers;

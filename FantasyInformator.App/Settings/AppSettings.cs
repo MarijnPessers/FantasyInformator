@@ -1,4 +1,4 @@
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.App.Settings;
 

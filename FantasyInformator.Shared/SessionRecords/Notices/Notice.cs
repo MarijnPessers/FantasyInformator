@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace FantasyInformator.Shared.Notices;
+namespace FantasyInformator.Shared.SessionRecords.Notices;
 
 /// <summary>
 /// What happened during an action, for the user and for the log.

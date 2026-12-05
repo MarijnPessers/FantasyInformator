@@ -1,4 +1,4 @@
-namespace FantasyInformator.Shared.Mappers;
+namespace FantasyInformator.Shared.CustomExceptions;
 
 /// <summary>
 /// A mapping error, with the class of the original, the class of the copy and the property that caused it.

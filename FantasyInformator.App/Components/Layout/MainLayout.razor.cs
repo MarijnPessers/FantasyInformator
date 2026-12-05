@@ -1,5 +1,5 @@
 using FantasyInformator.App.Resources;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Enums;
 using FantasyInformator.State.Store;
 using TimeWarp.Mediator;

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Notices;
 using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Logging;

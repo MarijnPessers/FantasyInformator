@@ -1,5 +1,5 @@
 using FantasyInformator.App.Components.Styling;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.App.Tests.Components.Styling;
 

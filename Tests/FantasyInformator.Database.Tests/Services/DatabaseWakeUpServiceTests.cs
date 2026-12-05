@@ -2,7 +2,7 @@ using System.Data.Common;
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Services;
 using FantasyInformator.Database.Settings;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Options;

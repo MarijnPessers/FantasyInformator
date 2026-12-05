@@ -1,4 +1,4 @@
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.Extensions.Logging;
 
 namespace FantasyInformator.State.Notices;

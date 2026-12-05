@@ -1,6 +1,6 @@
 using FantasyInformator.App.Components.Styling;
 using FantasyInformator.App.Settings;
-using FantasyInformator.Shared.Notices;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.Options;
 using TimeWarp.State;
