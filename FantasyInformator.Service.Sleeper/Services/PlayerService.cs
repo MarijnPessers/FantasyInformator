@@ -1,30 +1,26 @@
- using System.Runtime.CompilerServices;
 using FantasyInformator.Domain.Players;
+using FantasyInformator.Service.Sleeper.Mappers;
 using FantasyInformator.Service.Sleeper.Services.Interfaces;
+using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.Settings;
 using Microsoft.Extensions.Options;
+using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Services;
 
 /// <summary>
 /// Gets players from Sleeper.
 /// </summary>
-internal class PlayerService(IOptions<SharedSettings> sharedSettings) : IPlayerService
+internal class PlayerService(IOptions<SharedSettings> sharedSettings)
+    : LimitedCallService(sharedSettings), IPlayerService
 {
     /// <inheritdoc/>
     public Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
-        CancellationToken cancellationToken)
-    {
-        var callName = CreateCallName();
-        var isLimitedCall = sharedSettings.Value.LimitedCalls.Exists(limitedCall => limitedCall.CallName == callName);
-
-        if (!isLimitedCall)
-        {
-            throw new NotImplementedException("Step 12: the external call.");
-        }
-
-        throw new NotImplementedException("Step 3alt: look for a waiting file.");
-    }
+        CancellationToken cancellationToken) =>
+        GetDataAsync<IReadOnlyList<SleeperModels.Player>, Player>(
+            FetchPlayersAsync,
+            MapPlayers,
+            cancellationToken);
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<GameAppearance>> GetWeekStatsAsync(
@@ -34,9 +30,9 @@ internal class PlayerService(IOptions<SharedSettings> sharedSettings) : IPlayerS
         CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
-    /// <summary>
-    /// Returns the call name of the calling method: the full name of this class, a dot and the method name.
-    /// </summary>
-    private string CreateCallName([CallerMemberName] string methodName = "") =>
-        $"{GetType().FullName}.{methodName}";
+    private static Task<IReadOnlyList<SleeperModels.Player>> FetchPlayersAsync(CancellationToken cancellationToken) =>
+        throw new NotImplementedException("Step 12: the external call.");
+
+    private static IReadOnlyList<Player> MapPlayers(IReadOnlyList<SleeperModels.Player> players) =>
+        [.. players.Select(PlayerMapper.ToPlayer)];
 }
