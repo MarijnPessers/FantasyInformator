@@ -24,6 +24,7 @@
     <File Path="Specs/persistent/comments.spec.md" />
     <File Path="Specs/persistent/conventions.spec.md" />
     <File Path="Specs/persistent/naming-conventions.spec.md" />
+    <File Path="Specs/persistent/nflverse.spec.md" />
     <File Path="Specs/persistent/nugetcheck.spec.md" />
     <File Path="Specs/persistent/readme-images.spec.md" />
     <File Path="Specs/persistent/roadmap.spec.md" />

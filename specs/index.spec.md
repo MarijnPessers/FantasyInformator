@@ -8,6 +8,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 | File | Content | Read when |
 |------|---------|-----------|
+| `persistent/nflverse.spec.md` | The Nflverse data: per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Nflverse's data, its calls or its fields; read all of it. |
 | `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer stable version. | At the start of each session. |
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
@@ -51,6 +52,11 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 - Look on the web only when `persistent/sleeper.spec.md` doesn't hold the answer.
 - Add every new fact about the Sleeper API to that spec, with its source. Writing to it needs no "implement".
+
+## Nflverse
+
+- Look on the web only when `persistent/nflverse.spec.md` doesn't hold the answer.
+- Add every new fact about the Nflverse data to that spec, with its source. Writing to it needs no "implement".
 
 ## Style
 
