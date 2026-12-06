@@ -6,6 +6,7 @@ using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Players;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Shared.Extensions;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -60,7 +61,8 @@ public static class LogicServiceCollectionExtensions
                 serviceProvider => LimitedCallProxy.Create(
                     descriptor.ServiceType,
                     CreateService(serviceProvider, descriptor),
-                    serviceProvider.GetRequiredService<IDatabaseLastApiCallService>()),
+                    serviceProvider.GetRequiredService<IDatabaseLastApiCallService>(),
+                    serviceProvider.GetRequiredService<INoticeBoard>()),
                 descriptor.Lifetime);
         }
     }

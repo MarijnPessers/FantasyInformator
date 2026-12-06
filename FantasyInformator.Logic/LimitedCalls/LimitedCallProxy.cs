@@ -1,6 +1,10 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
+using System.Text;
+using FantasyInformator.Logic.Resources;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Logic.LimitedCalls;
 
@@ -22,18 +26,28 @@ public class LimitedCallProxy : DispatchProxy
     private static readonly MethodInfo InvokeAsyncMethodInfo = typeof(LimitedCallProxy)
         .GetMethod(nameof(InvokeAsync), BindingFlags.Instance | BindingFlags.Public)!;
 
+    private static readonly CompositeFormat LastApiCallNotLoadedFormat =
+        CompositeFormat.Parse(Texts.LastApiCallNotLoadedMessage);
+
     private object _service = null!;
     private IDatabaseLastApiCallService _lastApiCallService = null!;
+    private INoticeBoard _noticeBoard = null!;
 
     /// <summary>
     /// Makes a proxy that implements <paramref name="serviceType"/>, passes each call on to <paramref name="service"/>,
-    /// and loads a missing last-call time through <paramref name="lastApiCallService"/>.
+    /// loads a missing last-call time through <paramref name="lastApiCallService"/>, and pins a notice on
+    /// <paramref name="noticeBoard"/> when that fails.
     /// </summary>
-    public static object Create(Type serviceType, object service, IDatabaseLastApiCallService lastApiCallService)
+    public static object Create(
+        Type serviceType,
+        object service,
+        IDatabaseLastApiCallService lastApiCallService,
+        INoticeBoard noticeBoard)
     {
         var proxy = (LimitedCallProxy)Create(serviceType, typeof(LimitedCallProxy));
         proxy._service = service;
         proxy._lastApiCallService = lastApiCallService;
+        proxy._noticeBoard = noticeBoard;
 
         return proxy;
     }
@@ -50,9 +64,23 @@ public class LimitedCallProxy : DispatchProxy
         }
         catch (LimitedCallException exception) when (exception.CallName is not null)
         {
-            _ = await _lastApiCallService.LoadLastCallTimeAsync(exception.CallName, FindCancellationToken(args));
+            var isLoaded = await _lastApiCallService.LoadLastCallTimeAsync(
+                exception.CallName,
+                FindCancellationToken(args));
 
-            throw new NotImplementedException("Steps 8 and 9: handle false, then call the service again.");
+            if (!isLoaded)
+            {
+                _noticeBoard.Pin(new Notice(
+                    NoticeLevel.Error,
+                    Texts.LastApiCallNotLoadedHeader,
+                    string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, exception.CallName),
+                    ShowToUser: true,
+                    exception));
+
+                return default!;
+            }
+
+            throw new NotImplementedException("Step 9: call the service again.");
         }
     }
 

@@ -1,4 +1,5 @@
 using FantasyInformator.Database.Context;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using Microsoft.EntityFrameworkCore;
 
 namespace FantasyInformator.Database.Services.Administration;
@@ -18,14 +19,18 @@ public interface ILastApiCallService
 /// <summary>
 /// Loads last-call times from the database into the limited-call register.
 /// </summary>
-internal class LastApiCallService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) : ILastApiCallService
+internal class LastApiCallService(
+    IDbContextFactory<FantasyInformatorDbContext> contextFactory,
+    ILimitedCallRegister limitedCallRegister) : ILastApiCallService
 {
     /// <inheritdoc/>
     public async Task<bool> LoadLastCallTimeAsync(string callName, CancellationToken cancellationToken)
     {
-        _ = await GetLastCallTimeAsync(callName, cancellationToken);
+        var lastCallUtc = await GetLastCallTimeAsync(callName, cancellationToken);
 
-        throw new NotImplementedException("Step 8: put the time in the register.");
+        limitedCallRegister.SetLastCallTime(callName, lastCallUtc);
+
+        return true;
     }
 
     /// <summary>
