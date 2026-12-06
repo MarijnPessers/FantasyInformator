@@ -1,3 +1,6 @@
+using FantasyInformator.Database.Context;
+using Microsoft.EntityFrameworkCore;
+
 namespace FantasyInformator.Database.Services.Administration;
 
 /// <summary>
@@ -15,9 +18,29 @@ public interface ILastApiCallService
 /// <summary>
 /// Loads last-call times from the database into the limited-call register.
 /// </summary>
-internal class LastApiCallService : ILastApiCallService
+internal class LastApiCallService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) : ILastApiCallService
 {
     /// <inheritdoc/>
-    public Task<bool> LoadLastCallTimeAsync(string callName, CancellationToken cancellationToken) =>
-        throw new NotImplementedException("Steps 7 and 8: read the record and put its time in the register.");
+    public async Task<bool> LoadLastCallTimeAsync(string callName, CancellationToken cancellationToken)
+    {
+        _ = await GetLastCallTimeAsync(callName, cancellationToken);
+
+        throw new NotImplementedException("Step 8: put the time in the register.");
+    }
+
+    /// <summary>
+    /// Gets the last-call time of <paramref name="callName"/>, or the time one year ago when it has no record.
+    /// </summary>
+    private async Task<DateTime> GetLastCallTimeAsync(string callName, CancellationToken cancellationToken)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        var calledAtUtc = await context.LastApiCalls
+            .AsNoTracking()
+            .Where(lastApiCall => lastApiCall.CallName == callName)
+            .Select(lastApiCall => (DateTime?)lastApiCall.CalledAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return calledAtUtc ?? DateTime.UtcNow.AddYears(-1);
+    }
 }
