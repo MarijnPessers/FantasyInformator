@@ -5,24 +5,29 @@ namespace FantasyInformator.Shared.CustomExceptions;
 /// </summary>
 public sealed class LimitedCallException : Exception
 {
+    private const string UseCallNameConstructorMessage = "Use the constructor with the call name.";
+
     /// <summary>
-    /// Makes the exception without a message or call name.
+    /// Exists only for CA1032; using it gives a build error, so every exception has a call name.
     /// </summary>
+    [Obsolete(UseCallNameConstructorMessage, error: true)]
     public LimitedCallException()
     {
     }
 
     /// <summary>
-    /// Makes the exception with only a message.
+    /// Exists only for CA1032; using it gives a build error, so every exception has a call name.
     /// </summary>
+    [Obsolete(UseCallNameConstructorMessage, error: true)]
     public LimitedCallException(string message)
         : base(message)
     {
     }
 
     /// <summary>
-    /// Makes the exception with only a message and its cause.
+    /// Exists only for CA1032; using it gives a build error, so every exception has a call name.
     /// </summary>
+    [Obsolete(UseCallNameConstructorMessage, error: true)]
     public LimitedCallException(string message, Exception innerException)
         : base(message, innerException)
     {
@@ -37,8 +42,7 @@ public sealed class LimitedCallException : Exception
 
     /// <summary>
     /// The full name of the service method that made the limited call, such as
-    /// <c>FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync</c>, or null when the exception was
-    /// made without it.
+    /// <c>FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync</c>.
     /// </summary>
-    public string? CallName { get; }
+    public string CallName { get; } = string.Empty;
 }

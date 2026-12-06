@@ -5,7 +5,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ## Words
 
 - Phases: "start" (steps 1 to 3), "getting limited-call data" (4 to 9), "fetching data" (10 to 12), "securing data" (13), "creating usable data" (14 and 15), "saving the data" (16 to 22), "cleanup" (23 and 24).
-- Call name: the full name of a service method, such as `Sleeper.PlayerService.FetchPlayers`. The prefix (`Sleeper`) is fixed text in the settings; the service builds the same name from its namespace, class and method with reflection and matches them. The call name is the key in the settings, the cache, `LastApiCall`, and the file name (`<call name>.json`).
+- Call name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name, and looks it up in the settings. The call name is the key in the settings, the cache, `LastApiCall`, and the file name (`<call name>.json`).
 - Timestamp: always a UTC time.
 - Limited-call: a call that may only be made once per timespan (such as the players call, once a day).
 - The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per call name and the call names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting call names).
@@ -14,9 +14,9 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 - A fetch returns a list, `null` when it failed. A save or any other command returns `true` or `false` (written in `.claude/claude.coding.local.md:26`).
 - Any failure of a database call (an exception) pins a Critical notice, generic for all database calls, so the application is marked broken.
-- A read that expects exactly 1 result: 0 results gives a Critical notice; more than 1 uses the first and pins an Error notice. (The `LastApiCall` read never gives 0: see step 7.)
+- A read that expects exactly 1 result: 0 results gives a Critical notice; more than 1 uses the first and pins an Error notice. (The `LastApiCall` read always gives a time: see step 7.)
 - Only external calls (API and database) get a generic try wrapper that catches timeouts and cancels, pins a Warning notice, and returns `null` or `false`, depending on the call.
-- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the call name. It lives in Shared.
+- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the call name. It lives in Shared. Its constructors without a call name are `[Obsolete]` as an error, so using one doesn't build. A test checks that.
 - Every service call returns a tuple: the list and a timestamp. The method that makes the tuple fills the timestamp: the file's timestamp when the data came from a file, else `DateTime.UtcNow`.
 - Notices get a new field `Data` (a string, nearly always `null`). The Error page shows it as a block below the lowest block (like the exception and stack trace). Each block (exception, stack trace, data) gets a copy icon at the top right, and there is a clickable copy icon behind the trace ID; each puts its content on the clipboard (the icon Claude's chat shows on code blocks).
 - No `GetPlayers` after a fetch; only when it is ever needed.
@@ -27,11 +27,11 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - `LockingMethods` in the Logic section: the Logic methods that lock.
 - At startup the app checks that every call name in the limited-call settings matches a real service method. When one doesn't: Critical notice, the app stops.
 
-## Steps of a fetch (`FetchAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
+## Steps of a fetch (`ImportAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
 
 ### Start
 
-1. A state handler calls `FetchAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
+1. A state handler calls `ImportAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
 2. Logic calls a method on a service, here the Sleeper player service. It gets the tuple or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
 3. The service looks its call name up in the limited-call settings. Not in it: go to step 12 (the external call). In it: go on to step 3alt.
 
@@ -46,7 +46,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 4. The service reads the last-call time of its call name from the Shared object. Found: go on to step 10. Not found: step 5.
 5. The service throws `LimitedCallException` with its call name.
 6. The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that call name.
-7. The Database reads the `LastApiCall` record of the call name. `CallName` is the key, so there is at most one. Found: use it. None: make one dated `DateTime.UtcNow` minus 1 year (not saved).
+7. The Database reads the call name's `LastApiCall` record. `CallName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
 8. The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see line 16) with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
 9. Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
 
@@ -119,8 +119,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - ✅ Step 11, with Shared's `Texts.resx`
   - Step 3alt (after step 13 writes the file), steps 12 to 15 and 23, the startup file check, the settings check at startup
 - Logic:
-  - ✅ `FetchAllPlayersAsync` steps 1 and 2
-  - The base class with `LockAsync`, `FetchAllPlayersAsync` steps 6, 8, 9, 16, 23 and 24, and `WakeUpAsync` extended
+  - ✅ `ImportAllPlayersAsync` steps 1 and 2
+  - The base class with `LockAsync`, `ImportAllPlayersAsync` steps 6, 8, 9, 16, 23 and 24, and `WakeUpAsync` extended
 - Database: the `LastApiCall` read and caching command (steps 6 to 8), the custom save (steps 16 to 22).
 - Tests: the lock test and a whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.

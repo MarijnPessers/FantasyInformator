@@ -2,7 +2,6 @@ using AutoFixture;
 using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Logic.LimitedCalls;
 using FantasyInformator.Shared.CustomExceptions;
-using FantasyInformator.Shared.SessionRecords.Notices;
 using NSubstitute;
 
 namespace FantasyInformator.Logic.Tests.LimitedCalls;
@@ -19,11 +18,10 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     private Fixture _fixture = null!;
     private IDataService _service = null!;
     private ILastApiCallService _lastApiCallService = null!;
-    private INoticeBoard _noticeBoard = null!;
     private IDataService _proxy = null!;
 
     /// <summary>
-    /// Makes the proxy around stand-ins for the service, the last API call service and the notice board.
+    /// Makes the proxy around stand-ins for the service and the last API call service.
     /// </summary>
     [TestInitialize]
     public void Initialize()
@@ -31,12 +29,10 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
         _fixture = new Fixture();
         _service = Substitute.For<IDataService>();
         _lastApiCallService = Substitute.For<ILastApiCallService>();
-        _noticeBoard = Substitute.For<INoticeBoard>();
         _proxy = (IDataService)LimitedCallProxy.Create(
             typeof(IDataService),
             _service,
-            _lastApiCallService,
-            _noticeBoard);
+            _lastApiCallService);
     }
 
     /// <summary>
@@ -111,46 +107,12 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
             () => _proxy.GetDataAsync(testContext.CancellationToken));
     }
 
-    /// <summary>
-    /// Checks that an exception without a call name pins one critical notice.
-    /// </summary>
-    [TestMethod]
-    [DataRow((string?)null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    public async Task GetDataAsync_ShouldPinACriticalNotice_WhenTheExceptionHasNoCallName(string? callName)
-    {
-        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(callName));
-
-        _ = await _proxy.GetDataAsync(testContext.CancellationToken);
-
-        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
-    }
-
-    /// <summary>
-    /// Checks that the proxy returns null when the exception has no call name.
-    /// </summary>
-    [TestMethod]
-    [DataRow((string?)null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    public async Task GetDataAsync_ShouldReturnNull_WhenTheExceptionHasNoCallName(string? callName)
-    {
-        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(callName));
-
-        var result = await _proxy.GetDataAsync(testContext.CancellationToken);
-
-        Assert.IsNull(result);
-    }
-
     private (IReadOnlyList<int> Data, DateTime Timestamp)? CreateData() =>
         (_fixture.CreateMany<int>(3).ToList(), _fixture.Create<DateTime>());
 
-    private static Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> CreateLimitedCallFailure(string? callName) =>
+    private static Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> CreateLimitedCallFailure(string callName) =>
         Task.FromException<(IReadOnlyList<int> Data, DateTime Timestamp)?>(
-            callName is null
-                ? new LimitedCallException("The last-call time isn't known yet.")
-                : new LimitedCallException(callName, "The last-call time isn't known yet."));
+            new LimitedCallException(callName, "The last-call time isn't known yet."));
 
     /// <summary>
     /// The service the proxy stands in for; public, so the proxy can implement it.
