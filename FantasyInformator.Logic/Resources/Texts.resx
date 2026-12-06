@@ -17,7 +17,7 @@
     <comment>Header of the critical report when a limited call reported an unknown last-call time without saying which call it is. --- LimitedCallProxy.cs</comment>
   </data>
   <data name="LimitedCallWithoutCallNameMessage" xml:space="preserve">
-    <value>A limited call needs its last-call time, but didn't say which call it is.</value>
-    <comment>Message of the critical report when a limited call reported an unknown last-call time without saying which call it is. --- LimitedCallProxy.cs</comment>
+    <value>{0} needs its last-call time, but its exception has no call name.</value>
+    <comment>Message of the critical report when a limited call reported an unknown last-call time without saying which call it is; {0} is the service method, such as PlayerService.GetPlayersAsync. --- LimitedCallProxy.cs</comment>
   </data>
 </root>

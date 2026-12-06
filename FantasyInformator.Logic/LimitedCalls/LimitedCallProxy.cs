@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using FantasyInformator.Logic.Resources;
 using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -23,6 +25,9 @@ public class LimitedCallProxy : DispatchProxy
     /// </summary>
     private static readonly MethodInfo InvokeAsyncMethodInfo = typeof(LimitedCallProxy)
         .GetMethod(nameof(InvokeAsync), BindingFlags.Instance | BindingFlags.Public)!;
+
+    private static readonly CompositeFormat LimitedCallWithoutCallNameFormat =
+        CompositeFormat.Parse(Texts.LimitedCallWithoutCallNameMessage);
 
     private object _service = null!;
     private IDatabaseLastApiCallService _lastApiCallService = null!;
@@ -64,7 +69,10 @@ public class LimitedCallProxy : DispatchProxy
                 _noticeBoard.Pin(new Notice(
                     NoticeLevel.Critical,
                     Texts.LimitedCallWithoutCallNameHeader,
-                    Texts.LimitedCallWithoutCallNameMessage,
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        LimitedCallWithoutCallNameFormat,
+                        $"{_service.GetType().Name}.{targetMethod.Name}"),
                     ShowToUser: true,
                     exception));
 

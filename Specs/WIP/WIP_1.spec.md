@@ -45,10 +45,10 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 4. The service reads the last-call time of its call name from the Shared object. Found: go on to step 10. Not found: step 5.
 5. The service throws `LimitedCallException` with its call name.
-6. Logic catches it and calls the Database (a command, `true` or `false`; proposed name `CacheLastApiCallAsync`) with that call name.
+6. The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that call name.
 7. The Database reads the `LastApiCall` record of the call name. `CallName` is the key, so there is at most one. Found: use it. None: make one dated `DateTime.UtcNow` minus 1 year (not saved).
-8. The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see line 16) with the database's exception, and returns `false`; Logic then pins nothing and returns `false`.
-9. Only after `true`: Logic calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
+8. The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see line 16) with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
+9. Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
 
 ### Fetching data
 

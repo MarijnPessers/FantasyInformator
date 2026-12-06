@@ -70,7 +70,7 @@ namespace FantasyInformator.Logic.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A limited call needs its last-call time, but didn&apos;t say which call it is..
+        ///   Looks up a localized string similar to {0} needs its last-call time, but its exception has no call name..
         /// </summary>
         public static string LimitedCallWithoutCallNameMessage {
             get {
