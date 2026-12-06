@@ -62,4 +62,4 @@ Each coloured block is a group of models that belong together.
 
 ### Administration (grey)
 
-- **Last API call:** the last time an API call was made, kept per call name, such as `Sleeper_Players`, which is its key. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.
+- **Last API call:** the last time an API call was made, kept per call name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`, which is its key. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.

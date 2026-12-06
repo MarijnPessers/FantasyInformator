@@ -77,5 +77,23 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("DatabaseUnavailableMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last API call.
+        /// </summary>
+        public static string LastApiCallNotLoadedHeader {
+            get {
+                return ResourceManager.GetString("LastApiCallNotLoadedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The last API call of {0} couldn&apos;t be read from the database..
+        /// </summary>
+        public static string LastApiCallNotLoadedMessage {
+            get {
+                return ResourceManager.GetString("LastApiCallNotLoadedMessage", resourceCulture);
+            }
+        }
     }
 }

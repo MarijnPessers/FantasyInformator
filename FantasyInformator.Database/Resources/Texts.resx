@@ -20,4 +20,12 @@
     <value>The database isn't available.</value>
     <comment>Message of the error report when the wake-up call failed or timed out. --- DatabaseWakeUpService.cs</comment>
   </data>
+  <data name="LastApiCallNotLoadedHeader" xml:space="preserve">
+    <value>Last API call</value>
+    <comment>Header of the critical report when the last API call couldn't be read from the database. --- LastApiCallService.cs</comment>
+  </data>
+  <data name="LastApiCallNotLoadedMessage" xml:space="preserve">
+    <value>The last API call of {0} couldn't be read from the database.</value>
+    <comment>Message of the critical report when the last API call couldn't be read from the database; {0} is the call name. --- LastApiCallService.cs</comment>
+  </data>
 </root>
