@@ -1,6 +1,10 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.Shared.Settings;
 using Microsoft.Extensions.Options;
 
@@ -11,8 +15,12 @@ namespace FantasyInformator.Shared.ExternalData;
 /// </summary>
 public abstract class LimitedCallService(
     IOptions<SharedSettings> sharedSettings,
-    ILimitedCallRegister limitedCallRegister) : ExternalDataService
+    ILimitedCallRegister limitedCallRegister,
+    INoticeBoard noticeBoard) : ExternalDataService
 {
+    private static readonly CompositeFormat LimitedCallTooSoonFormat =
+        CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
+
     /// <inheritdoc/>
     protected override async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<TUnmapped, T>(
         Func<CancellationToken, Task<TUnmapped>> externalCall,
@@ -35,7 +43,17 @@ public abstract class LimitedCallService(
 
             if (timeSinceLastCall < limitedCallSettings.Timespan)
             {
-                throw new NotImplementedException("Step 11: pin a Warning notice with the time left and return null.");
+                var timeLeft = TimeSpan.FromSeconds(
+                    Math.Ceiling((limitedCallSettings.Timespan - timeSinceLastCall).TotalSeconds));
+
+                noticeBoard.Pin(new Notice(
+                    NoticeLevel.Warning,
+                    Texts.LimitedCallTooSoonHeader,
+                    string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callName, timeLeft),
+                    ShowToUser: true,
+                    Exception: null));
+
+                return null;
             }
 
             throw new NotImplementedException("Step 12: make the external call.");
