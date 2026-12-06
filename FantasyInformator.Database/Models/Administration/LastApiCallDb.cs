@@ -1,8 +1,8 @@
 namespace FantasyInformator.Database.Models.Administration;
 
 /// <summary>
-/// The last time an API call was made, one per call, such as <c>"Sleeper_Players"</c>, so a call an API allows only once
-/// a day can be locked until it's allowed again.
+/// The last time a limited call was made, one record per call name, such as
+/// <c>FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync</c>.
 /// </summary>
 internal class LastApiCallDb
 {

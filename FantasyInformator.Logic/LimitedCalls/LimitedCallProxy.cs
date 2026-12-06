@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Reflection;
+using FantasyInformator.Logic.Resources;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Logic.LimitedCalls;
 
@@ -24,16 +26,23 @@ public class LimitedCallProxy : DispatchProxy
 
     private object _service = null!;
     private IDatabaseLastApiCallService _lastApiCallService = null!;
+    private INoticeBoard _noticeBoard = null!;
 
     /// <summary>
     /// Makes a proxy that implements <paramref name="serviceType"/>, passes each call on to <paramref name="service"/>,
-    /// and loads a missing last-call time through <paramref name="lastApiCallService"/>.
+    /// loads a missing last-call time through <paramref name="lastApiCallService"/>, and pins a critical notice on
+    /// <paramref name="noticeBoard"/> when a <see cref="LimitedCallException"/> has no call name.
     /// </summary>
-    public static object Create(Type serviceType, object service, IDatabaseLastApiCallService lastApiCallService)
+    public static object Create(
+        Type serviceType,
+        object service,
+        IDatabaseLastApiCallService lastApiCallService,
+        INoticeBoard noticeBoard)
     {
         var proxy = (LimitedCallProxy)Create(serviceType, typeof(LimitedCallProxy));
         proxy._service = service;
         proxy._lastApiCallService = lastApiCallService;
+        proxy._noticeBoard = noticeBoard;
 
         return proxy;
     }
@@ -48,8 +57,20 @@ public class LimitedCallProxy : DispatchProxy
         {
             return await (Task<T>)InvokeService(targetMethod, args)!;
         }
-        catch (LimitedCallException exception) when (exception.CallName is not null)
+        catch (LimitedCallException exception)
         {
+            if (string.IsNullOrWhiteSpace(exception.CallName))
+            {
+                _noticeBoard.Pin(new Notice(
+                    NoticeLevel.Critical,
+                    Texts.LimitedCallWithoutCallNameHeader,
+                    Texts.LimitedCallWithoutCallNameMessage,
+                    ShowToUser: true,
+                    exception));
+
+                return default!;
+            }
+
             var isLoaded = await _lastApiCallService.LoadLastCallTimeAsync(
                 exception.CallName,
                 FindCancellationToken(args));

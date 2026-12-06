@@ -1,0 +1,170 @@
+using System.Data.Common;
+using FantasyInformator.Database.Context;
+using FantasyInformator.Database.Models.Administration;
+using FantasyInformator.Database.Services.Administration;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+
+namespace FantasyInformator.Database.Tests.Services.Administration;
+
+/// <summary>
+/// Tests <see cref="LastApiCallService"/> with a database that has a record, has none, or gives an error.
+/// </summary>
+[TestClass]
+public sealed class LastApiCallServiceTests(TestContext testContext)
+{
+    private const string CallName = "TestCallName";
+
+    private static readonly DateTime MondayUtc = new(2026, 11, 16, 9, 0, 0, DateTimeKind.Utc);
+
+    private ServiceProvider _services = null!;
+    private IDbContextFactory<FantasyInformatorDbContext> _contextFactory = null!;
+    private ILimitedCallRegister _limitedCallRegister = null!;
+    private INoticeBoard _noticeBoard = null!;
+
+    /// <summary>
+    /// Makes a new in-memory database for each test, and stand-ins for the limited-call register and the notice board.
+    /// </summary>
+    [TestInitialize]
+    public void Initialize()
+    {
+        var databaseName = Guid.NewGuid().ToString();
+
+        _services = new ServiceCollection()
+            .AddDbContextFactory<FantasyInformatorDbContext>(options => options.UseInMemoryDatabase(databaseName))
+            .BuildServiceProvider();
+        _contextFactory = _services.GetRequiredService<IDbContextFactory<FantasyInformatorDbContext>>();
+        _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
+        _noticeBoard = Substitute.For<INoticeBoard>();
+    }
+
+    /// <summary>
+    /// Disposes the service provider.
+    /// </summary>
+    [TestCleanup]
+    public void Cleanup() =>
+        _services.Dispose();
+
+    /// <summary>
+    /// Checks that the time of the saved record goes into the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldSetTheSavedTime_WhenTheCallNameHasARecord()
+    {
+        await AddLastApiCallAsync(MondayUtc);
+        var service = CreateService(_contextFactory);
+
+        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        _limitedCallRegister.Received(1).SetLastCallTime(CallName, MondayUtc);
+    }
+
+    /// <summary>
+    /// Checks that the time one year ago goes into the limited-call register when the call name has no record.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldSetTheTimeOneYearAgo_WhenTheCallNameHasNoRecord()
+    {
+        var service = CreateService(_contextFactory);
+        var beforeUtc = DateTime.UtcNow;
+
+        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        var afterUtc = DateTime.UtcNow;
+        _limitedCallRegister.Received(1).SetLastCallTime(
+            CallName,
+            Arg.Is<DateTime>(lastCallUtc =>
+                lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)));
+    }
+
+    /// <summary>
+    /// Checks that a loaded last-call time gives true.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldReturnTrue_WhenTheDatabaseAnswers()
+    {
+        var service = CreateService(_contextFactory);
+
+        var result = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+    }
+
+    /// <summary>
+    /// Checks that an error from the database pins one critical notice.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldPinACriticalNotice_WhenTheDatabaseGivesAnError()
+    {
+        var service = CreateService(new ThrowingContextFactory());
+
+        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
+    }
+
+    /// <summary>
+    /// Checks that an error from the database gives false.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldReturnFalse_WhenTheDatabaseGivesAnError()
+    {
+        var service = CreateService(new ThrowingContextFactory());
+
+        var result = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+    }
+
+    /// <summary>
+    /// Checks that an error from the database puts no time into the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldSetNoTime_WhenTheDatabaseGivesAnError()
+    {
+        var service = CreateService(new ThrowingContextFactory());
+
+        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+
+        _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
+    }
+
+    private LastApiCallService CreateService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) =>
+        new(contextFactory, _limitedCallRegister, _noticeBoard);
+
+    private async Task AddLastApiCallAsync(DateTime calledAtUtc)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
+        _ = context.LastApiCalls.Add(new LastApiCallDb { CallName = CallName, CalledAtUtc = calledAtUtc });
+        _ = await context.SaveChangesAsync(testContext.CancellationToken);
+    }
+
+    private sealed class ThrowingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
+    {
+        public FantasyInformatorDbContext CreateDbContext() =>
+            throw new NotSupportedException();
+
+        public Task<FantasyInformatorDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
+            throw new TestDbException();
+    }
+
+    private sealed class TestDbException : DbException
+    {
+        public TestDbException()
+        {
+        }
+
+        public TestDbException(string message)
+            : base(message)
+        {
+        }
+
+        public TestDbException(string message, Exception innerException)
+            : base(message, innerException)
+        {
+        }
+    }
+}
