@@ -12,4 +12,10 @@ public class LimitedCallSettings
     /// </summary>
     [Required]
     public string CallName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The timespan in which the call may only be made once.
+    /// </summary>
+    [Range(typeof(TimeSpan), "00:00:01", "10675199.02:48:05", ParseLimitsInInvariantCulture = true)]
+    public TimeSpan Timespan { get; set; }
 }

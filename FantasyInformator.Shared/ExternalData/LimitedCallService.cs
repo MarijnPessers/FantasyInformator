@@ -21,16 +21,24 @@ public abstract class LimitedCallService(
         [CallerMemberName] string methodName = "")
     {
         var callName = $"{GetType().FullName}.{methodName}";
-        var isLimitedCall = sharedSettings.Value.LimitedCalls.Exists(limitedCall => limitedCall.CallName == callName);
+        var limitedCallSettings =
+            sharedSettings.Value.LimitedCalls.Find(limitedCall => limitedCall.CallName == callName);
 
-        if (isLimitedCall)
+        if (limitedCallSettings is not null)
         {
-            if (!limitedCallRegister.TryGetLastCallTime(callName, out _))
+            if (!limitedCallRegister.TryGetLastCallTime(callName, out var lastCallUtc))
             {
                 throw new LimitedCallException(callName, $"The last-call time of {callName} isn't known yet.");
             }
 
-            throw new NotImplementedException("Step 10: compare the timespan with the time since the last call.");
+            var timeSinceLastCall = DateTime.UtcNow - lastCallUtc;
+
+            if (timeSinceLastCall < limitedCallSettings.Timespan)
+            {
+                throw new NotImplementedException("Step 11: pin a Warning notice with the time left and return null.");
+            }
+
+            throw new NotImplementedException("Step 12: make the external call.");
         }
 
         return await base.GetDataAsync(externalCall, map, cancellationToken, methodName);

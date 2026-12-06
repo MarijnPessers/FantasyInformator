@@ -115,7 +115,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - `Notice.Data`, the Data block on the Error page, and the copy icons.
 - Services:
   - ✅ The generic tuple method, steps 3, 4 and 5
-  - Step 3alt (after step 13 writes the file), steps 10 to 15 and 23, the startup file check, the settings check at startup
+  - ✅ Step 10, with the `Timespan` setting
+  - Step 3alt (after step 13 writes the file), steps 11 to 15 and 23, the startup file check, the settings check at startup
 - Logic:
   - ✅ `FetchAllPlayersAsync` steps 1 and 2
   - The base class with `LockAsync`, `FetchAllPlayersAsync` steps 6, 8, 9, 16, 23 and 24, and `WakeUpAsync` extended
