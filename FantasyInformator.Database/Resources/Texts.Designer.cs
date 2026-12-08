@@ -10,8 +10,8 @@
 
 namespace FantasyInformator.Database.Resources {
     using System;
-
-
+    
+    
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
     /// </summary>
@@ -23,15 +23,15 @@ namespace FantasyInformator.Database.Resources {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class Texts {
-
+        
         private static global::System.Resources.ResourceManager resourceMan;
-
+        
         private static global::System.Globalization.CultureInfo resourceCulture;
-
+        
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Texts() {
         }
-
+        
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
@@ -45,7 +45,7 @@ namespace FantasyInformator.Database.Resources {
                 return resourceMan;
             }
         }
-
+        
         /// <summary>
         ///   Overrides the current thread's CurrentUICulture property for all
         ///   resource lookups using this strongly typed resource class.
@@ -59,7 +59,7 @@ namespace FantasyInformator.Database.Resources {
                 resourceCulture = value;
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Database.
         /// </summary>
@@ -68,7 +68,7 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("DatabaseUnavailableHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The database isn&apos;t available..
         /// </summary>
@@ -77,7 +77,7 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("DatabaseUnavailableMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Last API call.
         /// </summary>
@@ -86,7 +86,7 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("LastApiCallNotLoadedHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The last API call of {0} couldn&apos;t be read from the database..
         /// </summary>

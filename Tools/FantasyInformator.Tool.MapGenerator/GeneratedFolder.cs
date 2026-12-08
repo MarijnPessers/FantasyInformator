@@ -7,7 +7,7 @@ public static class GeneratedFolder
 {
     /// <summary>
     /// Makes <paramref name="folder"/> hold exactly <paramref name="files"/>, and writes only the files whose source
-    /// changed, so the build can skip the others.
+    /// changed, so the build can skip the others. Every file gets LF line endings.
     /// </summary>
     /// <param name="files">The source of each file, by file name.</param>
     public static void Update(string folder, IReadOnlyDictionary<string, string> files)
@@ -19,9 +19,10 @@ public static class GeneratedFolder
             File.Delete(path);
         }
 
-        foreach (var (fileName, source) in files)
+        foreach (var (fileName, sourceText) in files)
         {
             var path = Path.Combine(folder, fileName);
+            var source = sourceText.ReplaceLineEndings("\n");
 
             if (!File.Exists(path) || File.ReadAllText(path) != source)
             {
