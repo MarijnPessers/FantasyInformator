@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class RosteredPlayerMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer, global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer, global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb>(typeof(RosteredPlayerMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer, global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer, global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb>(typeof(RosteredPlayerMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb Map(this global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer source) =>
         Mapper.Map(source);

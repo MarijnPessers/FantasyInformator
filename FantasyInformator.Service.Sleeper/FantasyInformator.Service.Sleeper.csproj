@@ -16,10 +16,33 @@
     </PackageReference>
   </ItemGroup>
 
+  <PropertyGroup>
+    <MapGeneratorProject>..\Tools\FantasyInformator.Tool.MapGenerator\FantasyInformator.Tool.MapGenerator.csproj</MapGeneratorProject>
+    <MapGeneratorOutputFolder>$(MSBuildProjectDirectory)\Generated</MapGeneratorOutputFolder>
+    <MapLookupFile>$(MSBuildProjectDirectory)\Mappers\Support\SleeperMapLookup.cs</MapLookupFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\FantasyInformator.Domain\FantasyInformator.Domain.csproj" />
     <ProjectReference Include="..\FantasyInformator.Shared\FantasyInformator.Shared.csproj" />
+    <ProjectReference Include="$(MapGeneratorProject)" ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Generated\**" />
+  </ItemGroup>
+
+  <Target Name="WriteMapMethods" BeforeTargets="CoreCompile" DependsOnTargets="ResolveProjectReferences">
+    <MSBuild Projects="$(MapGeneratorProject)" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" PropertyName="MapGeneratorAssembly" />
+    </MSBuild>
+    <Exec Condition="Exists('$(MapGeneratorAssembly)')"
+          LogStandardErrorAsError="true"
+          Command="dotnet &quot;$(MapGeneratorAssembly)&quot; --lookup &quot;$(MapLookupFile)&quot; --extensions-namespace $(RootNamespace) --output &quot;$(MapGeneratorOutputFolder)&quot;" />
+    <ItemGroup>
+      <Compile Include="Generated\**\*.cs" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <InternalsVisibleTo Include="FantasyInformator.Service.Sleeper.Tests" />

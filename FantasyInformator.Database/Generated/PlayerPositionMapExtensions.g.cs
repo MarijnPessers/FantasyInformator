@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class PlayerPositionMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.Players.PlayerPosition, global::FantasyInformator.Database.Models.Players.PlayerPositionDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.Players.PlayerPosition, global::FantasyInformator.Database.Models.Players.PlayerPositionDb>(typeof(PlayerPositionMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.Players.PlayerPosition, global::FantasyInformator.Database.Models.Players.PlayerPositionDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.Players.PlayerPosition, global::FantasyInformator.Database.Models.Players.PlayerPositionDb>(typeof(PlayerPositionMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.Players.PlayerPositionDb Map(this global::FantasyInformator.Domain.Players.PlayerPosition source) =>
         Mapper.Map(source);

@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class PlayerSeasonStatsMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats, global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats, global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb>(typeof(PlayerSeasonStatsMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats, global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats, global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb>(typeof(PlayerSeasonStatsMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb Map(this global::FantasyInformator.Domain.Scoring.PlayerSeasonStats source) =>
         Mapper.Map(source);

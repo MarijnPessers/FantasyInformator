@@ -5,25 +5,29 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
 /// <summary>
-/// Tests <see cref="ScoringMapper"/>.
+/// Tests <see cref="FantasyScoresMapper"/>.
 /// </summary>
 [TestClass]
-public class ScoringMapperTests
+public class FantasyScoresMapperTests
 {
     private Fixture _fixture = null!;
+    private FantasyScoresMapper _mapper = null!;
 
     /// <summary>
-    /// Makes the Fixture.
+    /// Makes the Fixture and the mapper.
     /// </summary>
     [TestInitialize]
-    public void Initialize() =>
+    public void Initialize()
+    {
         _fixture = new Fixture();
+        _mapper = new FantasyScoresMapper();
+    }
 
     /// <summary>
     /// Checks that 12.5 points stay 12.5, null points stay null, and 0 points stay 0.
     /// </summary>
     [TestMethod]
-    public void ToFantasyScores_ShouldKeepNullAndZeroApart_WhenPointsAreNullOrZero()
+    public void Map_ShouldKeepNullAndZeroApart_WhenPointsAreNullOrZero()
     {
         List<string> playerIds = [.. _fixture.CreateMany<string>(3)];
         var matchup = new SleeperModels.Matchup
@@ -36,7 +40,7 @@ public class ScoringMapperTests
             },
         };
 
-        var result = ScoringMapper.ToFantasyScores(matchup);
+        var result = _mapper.Map(matchup);
 
         var pointsByPlayer = result.ToDictionary(
             f => f.GameAppearance!.Player!.ExternalId,
@@ -50,11 +54,11 @@ public class ScoringMapperTests
     /// Checks that a matchup without players gives an empty list.
     /// </summary>
     [TestMethod]
-    public void ToFantasyScores_ShouldReturnEmptyList_WhenThereAreNoPlayers()
+    public void Map_ShouldReturnEmptyList_WhenThereAreNoPlayers()
     {
         var matchup = new SleeperModels.Matchup();
 
-        var result = ScoringMapper.ToFantasyScores(matchup);
+        var result = _mapper.Map(matchup);
 
         Assert.IsEmpty(result);
     }
@@ -63,13 +67,13 @@ public class ScoringMapperTests
     /// Checks that an empty player id throws an <see cref="ArgumentException"/>.
     /// </summary>
     [TestMethod]
-    public void ToFantasyScores_ShouldThrow_WhenPlayerIdIsEmpty()
+    public void Map_ShouldThrow_WhenPlayerIdIsEmpty()
     {
         var matchup = new SleeperModels.Matchup
         {
             PlayersPoints = new Dictionary<string, double?> { [string.Empty] = 0 },
         };
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => ScoringMapper.ToFantasyScores(matchup));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(matchup));
     }
 }

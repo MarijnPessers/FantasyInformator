@@ -12,7 +12,7 @@ public static class GeneratedFiles
         #nullable enable
         """;
 
-    private const string MappersNamespace = "global::FantasyInformator.Shared.Mappers";
+    private const string MappersNamespace = "global::FantasyInformator.Shared.Mappers.Support";
 
     /// <summary>
     /// Returns the source of each file by file name, such as PlayerMapExtensions.g.cs for the Map method from Player
@@ -30,6 +30,18 @@ public static class GeneratedFiles
 
         return files;
     }
+
+    /// <summary>
+    /// Returns the source of each file by file name, one per input of <paramref name="lookupClass"/>, such as
+    /// UserMapExtensions.g.cs: an input with one model gets Map methods that return it, and every input gets Map
+    /// methods that give each of its models through out.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> Create(LookupClass lookupClass, string extensionsNamespace) =>
+        lookupClass.MapMethods
+            .GroupBy(x => x.Input)
+            .ToDictionary(
+                x => $"{x.First().InputName}{MapExtensionsClassName}.g.cs",
+                x => CreateLookupMapMethodsSource([.. x], lookupClass, extensionsNamespace));
 
     private static string CreateMapMethodSource(MapMethod mapMethod, string extensionsNamespace)
     {
@@ -55,6 +67,60 @@ public static class GeneratedFiles
                     Mapper.Map(sources);
             }
 
+            """;
+    }
+
+    private static string CreateLookupMapMethodsSource(
+        List<LookupMapMethod> mapMethods,
+        LookupClass lookupClass,
+        string extensionsNamespace)
+    {
+        List<string> methods = mapMethods is [var onlyMapMethod]
+            ? [CreateReturningMapMethodsSource(onlyMapMethod, lookupClass)]
+            : [];
+        methods.AddRange(mapMethods.Select(x => CreateOutMapMethodsSource(x, lookupClass)));
+
+        return $$"""
+            {{Header}}
+
+            {{string.Join(Environment.NewLine, lookupClass.UsingDirectives)}}
+
+            namespace {{extensionsNamespace}};
+
+            internal static class {{mapMethods[0].InputName}}{{MapExtensionsClassName}}
+            {
+            {{string.Join(Environment.NewLine + Environment.NewLine, methods)}}
+            }
+
+            """;
+    }
+
+    private static string CreateReturningMapMethodsSource(LookupMapMethod mapMethod, LookupClass lookupClass)
+    {
+        var mapper = $"global::{lookupClass.FullName}.{mapMethod.MapperProperty}";
+
+        return $$"""
+                public static {{mapMethod.Model}} Map(this {{mapMethod.Input}} input) =>
+                    {{mapper}}.Map(input);
+
+                public static global::System.Collections.Generic.IEnumerable<{{mapMethod.Model}}> Map(
+                    this global::System.Collections.Generic.IEnumerable<{{mapMethod.Input}}> inputs) =>
+                    {{mapper}}.Map(inputs);
+            """;
+    }
+
+    private static string CreateOutMapMethodsSource(LookupMapMethod mapMethod, LookupClass lookupClass)
+    {
+        var mapper = $"global::{lookupClass.FullName}.{mapMethod.MapperProperty}";
+
+        return $$"""
+                public static void Map(this {{mapMethod.Input}} input, out {{mapMethod.Model}} model) =>
+                    model = {{mapper}}.Map(input);
+
+                public static void Map(
+                    this global::System.Collections.Generic.IEnumerable<{{mapMethod.Input}}> inputs,
+                    out global::System.Collections.Generic.IEnumerable<{{mapMethod.Model}}> models) =>
+                    models = {{mapper}}.Map(inputs);
             """;
     }
 

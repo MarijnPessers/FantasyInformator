@@ -6,7 +6,7 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 
 - Project references:
   - Domain, Shared, Tool.MapGenerator: nothing
-  - Sleeper, Nflverse: Domain, Shared
+  - Sleeper, Nflverse: Domain, Shared, Tool.MapGenerator (as a tool that runs before compiling)
   - Database: Domain, Shared, Tool.MapGenerator (as a tool that runs before compiling)
   - Logic: Domain, Shared, Sleeper, Nflverse, Database
   - State: Domain, Shared, Logic
@@ -17,7 +17,9 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 - State holds the state and little logic: it matches imported data to what it holds by `ExternalId` and sets the tracking state. Its handlers call Logic for everything else.
 - Logic holds the commands as reusable methods. It imports data from Sleeper and Nflverse, and is the only project that reads and writes the database and decides when to save. It never changes data or its tracking state.
 - Database keeps the saves of limited calls (such as the once-a-day players call) safe in a file and pins notices about them. Before each of its calls, it tries to save a waiting players file into the database.
-- Sleeper and Nflverse mappers are static. Database mappers derive from `EntityMapper<TModel, TDatabaseModel>`, which derives from `Mapper<TModel, TOtherModel>` in Shared. That holds all Map methods, so each mapper only copies the fields.
+- Sleeper and Nflverse mappers copy one way, from their own models into a model. They derive from `SleeperMapper<TInput, TModel>` and `NflverseMapper<TInput, TModel>`, which derive from `OneWayMapper<TInput, TModel>` in Shared. A model that needs more than one of their models gets a tuple as input. `SleeperMapLookup` and `NflverseMapLookup` list every mapper; Tool.MapGenerator writes the `.Map()` methods from them.
+- Database mappers derive from `EntityMapper<TModel, TDatabaseModel>`, which derives from `Mapper<TModel, TOtherModel>` in Shared. That holds all Map methods, so each mapper only copies the fields.
+- Map only with the generated `.Map()` method on the object, or on a tuple when a model needs more than one input; never with a generic `Map<>()` or `MapperLookup`.
 - Logic names each service it uses with an alias that starts with the service's project, because Database and Sleeper both have an `IPlayerService`: `IDatabaseOwnerService` for the Database `IOwnerService`, `ISleeperPlayerService` for the Sleeper `IPlayerService`.
   - Each alias is a `global using` line in `FantasyInformator.Logic/GlobalUsings.cs`.
   - A service gets its alias when Logic first uses it.

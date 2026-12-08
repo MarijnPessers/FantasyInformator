@@ -1,6 +1,6 @@
 using FantasyInformator.Domain.Enums;
 
-namespace FantasyInformator.Service.Sleeper.Mappers;
+namespace FantasyInformator.Service.Sleeper.Mappers.Support;
 
 /// <summary>
 /// The Sleeper injury statuses the application keeps, and how they map to <see cref="InjuryStatus"/>.

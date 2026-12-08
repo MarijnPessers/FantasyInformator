@@ -1,8 +1,8 @@
 using FantasyInformator.Database.Models;
 using FantasyInformator.Domain;
-using FantasyInformator.Shared.Mappers;
+using FantasyInformator.Shared.Mappers.Support;
 
-namespace FantasyInformator.Database.Mappers;
+namespace FantasyInformator.Database.Mappers.Support;
 
 /// <summary>
 /// The map context between a model and its database model, where a property that holds a model or database model is a

@@ -1,3 +1,4 @@
+using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models.Scoring;
 using FantasyInformator.Domain.Scoring;
 

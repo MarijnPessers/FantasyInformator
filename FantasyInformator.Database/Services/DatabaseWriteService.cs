@@ -1,7 +1,5 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models;
-using FantasyInformator.Domain;
-using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -9,8 +7,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace FantasyInformator.Database.Services;
 
 /// <summary>
-/// Saves any model to this database by its tracking state: New is added, Pending updated, Deleted removed and Unchanged
-/// skipped.
+/// Saves any database model to this database by its save action, and sets the created and updated time.
 /// </summary>
 internal sealed class DatabaseWriteService(IDbContextFactory<FantasyInformatorDbContext> contextFactory)
     : BaseDatabaseWriteService
@@ -18,19 +15,6 @@ internal sealed class DatabaseWriteService(IDbContextFactory<FantasyInformatorDb
     /// <inheritdoc/>
     protected override async Task<DbContext> CreateContextAsync(CancellationToken cancellationToken) =>
         await contextFactory.CreateDbContextAsync(cancellationToken);
-
-    /// <inheritdoc/>
-    protected override Type FindDatabaseModel(Type modelType) =>
-        DatabaseModelTypes.Find(modelType);
-
-    /// <inheritdoc/>
-    protected override SaveAction FindSaveAction(object model) => model switch
-    {
-        BaseEntity { State: TrackingState.New } => SaveAction.Add,
-        BaseEntity { State: TrackingState.Pending } => SaveAction.Update,
-        BaseEntity { State: TrackingState.Deleted } => SaveAction.Delete,
-        _ => SaveAction.Skip,
-    };
 
     /// <inheritdoc/>
     protected override void OnAdded(EntityEntry entry, DateTime savedUtc)

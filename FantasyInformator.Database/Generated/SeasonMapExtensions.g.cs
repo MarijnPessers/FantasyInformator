@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class SeasonMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.Nfl.Season, global::FantasyInformator.Database.Models.Nfl.SeasonDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.Nfl.Season, global::FantasyInformator.Database.Models.Nfl.SeasonDb>(typeof(SeasonMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.Nfl.Season, global::FantasyInformator.Database.Models.Nfl.SeasonDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.Nfl.Season, global::FantasyInformator.Database.Models.Nfl.SeasonDb>(typeof(SeasonMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.Nfl.SeasonDb Map(this global::FantasyInformator.Domain.Nfl.Season source) =>
         Mapper.Map(source);

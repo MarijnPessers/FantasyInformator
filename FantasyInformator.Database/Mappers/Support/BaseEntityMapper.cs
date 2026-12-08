@@ -2,7 +2,7 @@ using FantasyInformator.Database.Models;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 
-namespace FantasyInformator.Database.Mappers;
+namespace FantasyInformator.Database.Mappers.Support;
 
 /// <summary>
 /// Maps the fields every model has: the Id and the state.

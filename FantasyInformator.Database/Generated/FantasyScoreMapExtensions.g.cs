@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class FantasyScoreMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.Scoring.FantasyScore, global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.Scoring.FantasyScore, global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb>(typeof(FantasyScoreMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.Scoring.FantasyScore, global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.Scoring.FantasyScore, global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb>(typeof(FantasyScoreMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb Map(this global::FantasyInformator.Domain.Scoring.FantasyScore source) =>
         Mapper.Map(source);

@@ -1,7 +1,5 @@
-using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using System.Reflection;
-using FantasyInformator.Shared.Mappers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -10,29 +8,21 @@ namespace FantasyInformator.Shared.Database;
 public interface IDatabaseWriteService
 {
     /// <summary>
-    /// Saves <paramref name="models"/> in one transaction, each by its <see cref="SaveAction"/>, and updates a model to
-    /// add when it's already in the table.
+    /// Saves the database models of <paramref name="changes"/> in one transaction, each by its <see cref="SaveAction"/>,
+    /// and updates a database model to add when it's already in the table.
     /// </summary>
-    Task SaveAll<TModel>(IEnumerable<TModel> models, CancellationToken cancellationToken)
-        where TModel : class;
+    Task SaveAll<TDatabaseModel>(
+        IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
+        CancellationToken cancellationToken)
+        where TDatabaseModel : class;
 }
 
 /// <summary>
-/// Saves any model to its table with <see cref="SaveAll{TModel}"/>, so no model needs its own save method.
+/// Saves any database model to its table with <see cref="SaveAll{TDatabaseModel}"/>, so no database model needs its own
+/// save method.
 /// </summary>
 public abstract class BaseDatabaseWriteService : IDatabaseWriteService
 {
-    /// <summary>
-    /// The SaveAllAsync methods made so far, one per derived class and model, so each one is made only once.
-    /// </summary>
-    private static readonly ConcurrentDictionary<(Type Service, Type Model), Delegate> SaveAllAsyncMethods = new();
-
-    /// <summary>
-    /// Read as SaveAll + MethodInfo: data about the method <see cref="SaveAllAsync{TModel, TDatabaseModel}"/>.
-    /// </summary>
-    private static readonly MethodInfo SaveAllMethodInfo = typeof(BaseDatabaseWriteService)
-        .GetMethod(nameof(SaveAllAsync), BindingFlags.Instance | BindingFlags.Public)!;
-
     /// <summary>
     /// Read as CreateInListFilter + MethodInfo: data about the method <see cref="CreateInListFilter{TValue}"/>.
     /// </summary>
@@ -40,38 +30,16 @@ public abstract class BaseDatabaseWriteService : IDatabaseWriteService
         .GetMethod(nameof(CreateInListFilter), BindingFlags.Static | BindingFlags.Public)!;
 
     /// <inheritdoc/>
-    public Task SaveAll<TModel>(IEnumerable<TModel> models, CancellationToken cancellationToken)
-        where TModel : class
-    {
-        // Takes the SaveAllAsync for TModel from the field SaveAllAsyncMethods, and makes it on first use.
-        var saveAll = (Func<BaseDatabaseWriteService, IEnumerable<TModel>, CancellationToken, Task>)SaveAllAsyncMethods
-            .GetOrAdd((GetType(), typeof(TModel)), _ => CreateSaveAllAsyncMethod<TModel>());
-
-        return saveAll(this, models, cancellationToken);
-    }
-
-    /// <summary>
-    /// Saves <paramref name="models"/> as <typeparamref name="TDatabaseModel"/>, and is public so
-    /// <see cref="SaveAllMethodInfo"/> finds it among the public methods.
-    /// </summary>
-    public async Task SaveAllAsync<TModel, TDatabaseModel>(IEnumerable<TModel> models, CancellationToken cancellationToken)
-        where TModel : class
+    public async Task SaveAll<TDatabaseModel>(
+        IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
+        CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
-        // Finds the mapper in the assembly of the derived class, because that project holds the mappers.
-        var mapper = MapperLookup.Find<TModel, TDatabaseModel>(GetType().Assembly);
         var savedUtc = DateTime.UtcNow;
-
-        // Maps every model that isn't skipped.
-        var changes = models
-            .Select(x => (Action: FindSaveAction(x), Model: x))
-            .Where(x => x.Action is not SaveAction.Skip)
-            .Select(x => (x.Action, DatabaseModel: mapper.Map(x.Model)))
-            .ToList();
 
         await using var context = await CreateContextAsync(cancellationToken);
 
-        // Turns off change detection, so EF saves only the listed models, not the models they link to.
+        // Turns off change detection, so EF saves only the listed database models, not the ones they link to.
         context.ChangeTracker.AutoDetectChangesEnabled = false;
 
         var primaryKeyProperties = FindPrimaryKeyProperties(context, typeof(TDatabaseModel));
@@ -83,7 +51,7 @@ public abstract class BaseDatabaseWriteService : IDatabaseWriteService
 
         foreach (var (action, databaseModel) in changes)
         {
-            // A model to add that's already in the table gets that entry's primary key and is updated instead.
+            // A database model to add that's already in the table gets that entry's primary key and is updated instead.
             if (databaseKeys.TryGetValue(databaseModel, out var databaseKey))
             {
                 foreach (var (property, value) in primaryKeyProperties.Zip(databaseKey))
@@ -128,16 +96,6 @@ public abstract class BaseDatabaseWriteService : IDatabaseWriteService
     /// Makes a new context for one save.
     /// </summary>
     protected abstract Task<DbContext> CreateContextAsync(CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Returns the database model of <paramref name="modelType"/>, and throws when it has none.
-    /// </summary>
-    protected abstract Type FindDatabaseModel(Type modelType);
-
-    /// <summary>
-    /// Returns what the save does with <paramref name="model"/>.
-    /// </summary>
-    protected abstract SaveAction FindSaveAction(object model);
 
     /// <summary>
     /// Runs for each database model about to be added, to set what it gets besides its own fields.
@@ -227,16 +185,6 @@ public abstract class BaseDatabaseWriteService : IDatabaseWriteService
     /// </summary>
     private static object?[] GetPropertyValues(object databaseModel, List<PropertyInfo> properties) =>
         [.. properties.Select(x => x.GetValue(databaseModel))];
-
-    /// <summary>
-    /// Makes the <see cref="SaveAllAsync{TModel, TDatabaseModel}"/> for <typeparamref name="TModel"/> and its database
-    /// model.
-    /// </summary>
-    private Func<BaseDatabaseWriteService, IEnumerable<TModel>, CancellationToken, Task> CreateSaveAllAsyncMethod<TModel>()
-        where TModel : class =>
-        SaveAllMethodInfo
-            .MakeGenericMethod(typeof(TModel), FindDatabaseModel(typeof(TModel)))
-            .CreateDelegate<Func<BaseDatabaseWriteService, IEnumerable<TModel>, CancellationToken, Task>>();
 
     private void Stage(DbContext context, SaveAction action, object databaseModel, DateTime savedUtc)
     {

@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using FantasyInformator.Shared.CustomExceptions;
 
-namespace FantasyInformator.Shared.Mappers;
+namespace FantasyInformator.Shared.Mappers.Support;
 
 /// <summary>
 /// Copies a model with its links within one mapping, and gives an original that comes up again its first copy, so links
@@ -34,7 +34,7 @@ public abstract class MapContext
     /// </summary>
     /// <param name="create">Makes the copy of the original, without its links.</param>
     public TTarget Map<TSource, TTarget>(TSource source, Func<TSource, TTarget> create)
-        where TSource : class
+        where TSource : notnull
         where TTarget : class
     {
         if (_mapped.TryGetValue(source, out var known))

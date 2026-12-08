@@ -1,15 +1,14 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
-using FantasyInformator.Domain.Enums;
-using FantasyInformator.Domain.Players;
+using FantasyInformator.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FantasyInformator.Database.Tests.Services;
 
 /// <summary>
-/// Tests <see cref="DatabaseWriteService"/> by saving one player in one tracking state and checking the database.
+/// Tests <see cref="DatabaseWriteService"/> by saving one player with one save action and checking the database.
 /// </summary>
 [TestClass]
 public sealed class DatabaseWriteServiceTests(TestContext testContext)
@@ -43,14 +42,14 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         _services.Dispose();
 
     /// <summary>
-    /// Checks that a <see cref="TrackingState.New"/> player is added, with the same created and updated time.
+    /// Checks that a player with <see cref="SaveAction.Add"/> is added, with the same created and updated time.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldAddPlayer_WhenPlayerIsNew()
+    public async Task SaveAll_ShouldAddPlayer_WhenActionIsAdd()
     {
-        var player = CreatePlayer(TrackingState.New, Guid.NewGuid());
+        var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll([player], testContext.CancellationToken);
+        await _service.SaveAll<PlayerDb>([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(player.Id);
         Assert.IsNotNull(saved);
@@ -59,16 +58,16 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a <see cref="TrackingState.Pending"/> player is updated and keeps its created time.
+    /// Checks that a player with <see cref="SaveAction.Update"/> is updated and keeps its created time.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldUpdatePlayerAndKeepCreatedUtc_WhenPlayerIsPending()
+    public async Task SaveAll_ShouldUpdatePlayerAndKeepCreatedUtc_WhenActionIsUpdate()
     {
         var id = Guid.NewGuid();
         await AddPlayerAsync(id, "Old name");
-        var player = CreatePlayer(TrackingState.Pending, id);
+        var player = CreatePlayer(id);
 
-        await _service.SaveAll([player], testContext.CancellationToken);
+        await _service.SaveAll<PlayerDb>([(SaveAction.Update, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(id);
         Assert.IsNotNull(saved);
@@ -78,32 +77,32 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a <see cref="TrackingState.Deleted"/> player is removed.
+    /// Checks that a player with <see cref="SaveAction.Delete"/> is removed.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldRemovePlayer_WhenPlayerIsDeleted()
+    public async Task SaveAll_ShouldRemovePlayer_WhenActionIsDelete()
     {
         var id = Guid.NewGuid();
         await AddPlayerAsync(id, "Saquon Barkley");
-        var player = CreatePlayer(TrackingState.Deleted, id);
+        var player = CreatePlayer(id);
 
-        await _service.SaveAll([player], testContext.CancellationToken);
+        await _service.SaveAll<PlayerDb>([(SaveAction.Delete, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(id));
     }
 
     /// <summary>
-    /// Checks that a <see cref="TrackingState.New"/> player whose external id is in the database updates that player
+    /// Checks that a player with <see cref="SaveAction.Add"/> whose external id is in the database updates that player
     /// instead of adding one.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldUpdateDatabaseEntry_WhenNewPlayerHasExternalIdInDatabase()
+    public async Task SaveAll_ShouldUpdateDatabaseEntry_WhenAddedPlayerHasExternalIdInDatabase()
     {
         var databaseId = Guid.NewGuid();
         await AddPlayerAsync(databaseId, "Old name");
-        var player = CreatePlayer(TrackingState.New, Guid.Empty);
+        var player = CreatePlayer(Guid.Empty);
 
-        await _service.SaveAll([player], testContext.CancellationToken);
+        await _service.SaveAll<PlayerDb>([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(databaseId);
         Assert.IsNotNull(saved);
@@ -113,25 +112,24 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that an <see cref="TrackingState.Unchanged"/> player is not saved.
+    /// Checks that a player with <see cref="SaveAction.Skip"/> is not saved.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldSkipPlayer_WhenPlayerIsUnchanged()
+    public async Task SaveAll_ShouldSkipPlayer_WhenActionIsSkip()
     {
-        var player = CreatePlayer(TrackingState.Unchanged, Guid.NewGuid());
+        var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll([player], testContext.CancellationToken);
+        await _service.SaveAll<PlayerDb>([(SaveAction.Skip, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(player.Id));
     }
 
-    private static Player CreatePlayer(TrackingState state, Guid id) =>
+    private static PlayerDb CreatePlayer(Guid id) =>
         new()
         {
             Id = id,
             ExternalId = "1234",
             Name = "Saquon Barkley",
-            State = state,
         };
 
     // Adds the player straight into the database, created and updated on Monday.

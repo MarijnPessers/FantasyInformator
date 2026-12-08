@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class GameMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.Nfl.Game, global::FantasyInformator.Database.Models.Nfl.GameDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.Nfl.Game, global::FantasyInformator.Database.Models.Nfl.GameDb>(typeof(GameMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.Nfl.Game, global::FantasyInformator.Database.Models.Nfl.GameDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.Nfl.Game, global::FantasyInformator.Database.Models.Nfl.GameDb>(typeof(GameMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.Nfl.GameDb Map(this global::FantasyInformator.Domain.Nfl.Game source) =>
         Mapper.Map(source);

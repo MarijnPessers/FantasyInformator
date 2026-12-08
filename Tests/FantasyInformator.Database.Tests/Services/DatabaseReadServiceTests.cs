@@ -1,7 +1,6 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
-using FantasyInformator.Domain.Players;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -51,10 +50,10 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     {
         await AddPlayersAsync(FirstPlayerName, SecondPlayerName, ThirdPlayerName);
 
-        var players = await _service.GetAll<Player>(testContext.CancellationToken);
+        var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
 
         Assert.AreSequenceEqual(
-            new[] { FirstPlayerName, SecondPlayerName, ThirdPlayerName },
+            [FirstPlayerName, SecondPlayerName, ThirdPlayerName],
             players.Select(player => player.Name).Order().ToList());
     }
 
@@ -64,7 +63,7 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     [TestMethod]
     public async Task GetAll_ShouldReturnNoPlayers_WhenTheDatabaseHasNone()
     {
-        var players = await _service.GetAll<Player>(testContext.CancellationToken);
+        var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
 
         Assert.IsEmpty(players);
     }

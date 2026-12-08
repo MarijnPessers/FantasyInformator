@@ -1,26 +1,24 @@
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Domain.Scoring;
+using FantasyInformator.Service.Sleeper.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// Maps Sleeper matchups to fantasy scores.
+/// Returns one <see cref="FantasyScore"/> per player in a Sleeper matchup, with a game appearance stub that holds only
+/// the player, and throws when a player id is empty.
 /// </summary>
-internal static class ScoringMapper
+internal sealed class FantasyScoresMapper : SleeperMapper<SleeperModels.Matchup, List<FantasyScore>>
 {
-    /// <summary>
-    /// Returns one <see cref="FantasyScore"/> per player in <paramref name="matchup"/>, with a game appearance stub that
-    /// holds only the player, and throws when a player id is empty.
-    /// </summary>
-    public static List<FantasyScore> ToFantasyScores(SleeperModels.Matchup matchup)
+    protected override List<FantasyScore> CreateCopy(SleeperModels.Matchup input)
     {
-        foreach (var playerId in matchup.PlayersPoints.Keys)
+        foreach (var playerId in input.PlayersPoints.Keys)
         {
             ArgumentException.ThrowIfNullOrEmpty(playerId);
         }
 
-        return [.. matchup.PlayersPoints
+        return [.. input.PlayersPoints
             .Select(x => new FantasyScore
             {
                 GameAppearance = new GameAppearance

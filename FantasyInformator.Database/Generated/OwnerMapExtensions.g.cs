@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class OwnerMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Domain.FantasyTeams.Owner, global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Domain.FantasyTeams.Owner, global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb>(typeof(OwnerMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Domain.FantasyTeams.Owner, global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Domain.FantasyTeams.Owner, global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb>(typeof(OwnerMapExtensions).Assembly);
 
     public static global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb Map(this global::FantasyInformator.Domain.FantasyTeams.Owner source) =>
         Mapper.Map(source);

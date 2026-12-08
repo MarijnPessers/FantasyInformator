@@ -1,6 +1,6 @@
 using FantasyInformator.Shared.CustomExceptions;
 
-namespace FantasyInformator.Shared.Mappers;
+namespace FantasyInformator.Shared.Mappers.Support;
 
 /// <summary>
 /// Copies an object whose class is only known while the program runs, with any mapper.

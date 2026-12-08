@@ -20,6 +20,14 @@ Used for:
 - `week`, `away_team`, `home_team`: the match with the games of the Sleeper schedule. A team code that differs from Sleeper's (the Rams are "LA", Sleeper writes "LAR") needs a mapping.
 - `gameday` and `gametime`: `Game.KickoffUtc`. The time is Eastern, so it is converted to UTC.
 
+Team codes (Verified 8 Dec 2026):
+
+- The 2026 games of `games.csv` hold 32 team codes. They equal the 32 codes of the Sleeper schedule of 2026, except the Rams: Nflverse "LA", Sleeper "LAR". The Chargers are "LAC" in both.
+- `teams.csv` (same folder) gives the full name per season: "LA" is the Los Angeles Rams from 2016, "LAC" the Los Angeles Chargers from 2017.
+- Older seasons use other codes in `games.csv`: "SD" (San Diego Chargers) until 2016, "STL" until 2015, "OAK" until 2019, "LV" from 2020.
+- ❌ Whether the Sleeper schedule of those older seasons uses the same codes.
+- Source: https://github.com/nflverse/nfldata/tree/master/data (`games.csv`, `teams.csv`) and `GET https://api.sleeper.com/schedule/nfl/regular/2026`.
+
 Not used:
 
 - `game_id`, `weekday`, `location`, `overtime`, `roof`, `surface`, `temp`, `wind`

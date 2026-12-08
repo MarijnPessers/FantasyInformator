@@ -1,6 +1,6 @@
 # Mappers
 
-Copies objects between two classes of models, both ways, together with their links to other models. A link that leads back to an object already copied gets that same copy, so a copy never loops forever.
+Copies objects between two classes of models, both ways, together with their links to other models. A link that leads back to an object already copied gets that same copy, so a copy never loops forever. A one-way mapper copies only from an input, an object or a tuple of objects, into a model. See [Copying one way](#copying-one-way).
 
 Example: a `Team` with 3 `Player`s is copied into a `TeamDb` with 3 `PlayerDb`s, and each `PlayerDb` links back to that same `TeamDb`.
 
@@ -12,12 +12,13 @@ The examples below use the models `Team`, `TeamDb`, `Player` and `PlayerDb` in a
 
 | Part | What it does |
 |------|--------------|
-| `Mapper<TModel, TOtherModel>` | Base class of every mapper. It holds the 8 Map methods. A mapper only copies the fields. |
+| `Mapper<TModel, TOtherModel>` | Base class of every mapper that copies both ways. It holds the 8 Map methods. A mapper only copies the fields. |
+| `OneWayMapper<TInput, TModel>` | Base class of every mapper that copies one way, from an input into a model. It holds the 4 Map methods. See [Copying one way](#copying-one-way). |
 | `MapContext` | Fills the links during one copy and remembers what it already copied. Each project has its own. |
 | `IMapper` | Copies an object whose class is only known while the program runs. |
-| `MapperLookup` | Finds the mapper between two models in a project. |
+| `MapperLookup` | Finds the mapper that copies both ways between two models in a project. |
 | `MappingException` | Every error the mappers find themselves. See [Exceptions](#exceptions). |
-| `FantasyInformator.Tool.MapGenerator` | A separate console app that writes `.Map()` extension methods for every model into a project, just before that project compiles. See [`.Map()` on the model](#map-on-the-model). |
+| `FantasyInformator.Tool.MapGenerator` | A separate console app that writes `.Map()` extension methods into a project, just before that project compiles. See [`.Map()` on the model](#map-on-the-model). |
 
 ## Writing a mapper
 
@@ -76,6 +77,7 @@ Team team = mapper.Map(teamDb);
 
 - The order of the two models doesn't matter: `Find<TeamDb, Team>` and `Find<Team, TeamDb>` both work.
 - The lookup searches only the project it gets. It makes one mapper object per project and order of the two models, and gives back that same object every next time.
+- The lookup finds only a `Mapper<TModel, TOtherModel>`, never a `OneWayMapper<TInput, TModel>`.
 
 ### The 8 Map methods
 
@@ -91,6 +93,34 @@ Every mapper has them. Without a context, each call starts a new context. A list
 | `Map(team, context)` | `TeamDb`, inside a copy that is already running |
 | `Map(teams)` | `IEnumerable<TeamDb>` |
 | `Map(teams, context)` | `IEnumerable<TeamDb>`, inside a copy that is already running |
+
+## Copying one way
+
+A `OneWayMapper<TInput, TModel>` copies only from the input into the model, such as a model a web service returns into a `Team`. The input is an object or, when the model needs more than one, a tuple. The model can also be a list, such as `List<Player>`.
+
+```csharp
+internal sealed class TeamMapper : OneWayMapper<(ShopApi.Team Team, ShopApi.Coach? Coach), Team>
+{
+    protected override MapContext CreateContext() => new ShopApiMapContext();
+
+    protected override Team CreateCopy((ShopApi.Team Team, ShopApi.Coach? Coach) input) =>
+        new() { Name = input.Team.Name, CoachName = input.Coach?.Name ?? string.Empty };
+}
+```
+
+- `CreateCopy` copies the fields, as in a mapper that copies both ways.
+- The context finds the mapper of a link through `MapperLookup`, which knows no one-way mappers. So the `IsLink` of the context returns `false` for every class, and `CreateCopy` makes the links itself.
+- The context never remembers a tuple: a tuple is a value, not an object, so the same tuple given twice is copied twice.
+- A project lists its one-way mappers in a lookup class. From it, `FantasyInformator.Tool.MapGenerator` writes `(team, coach).Map()`. See the [MapGenerator README](../../Tools/FantasyInformator.Tool.MapGenerator/README.md).
+
+The 4 Map methods work like the ones of a mapper that copies both ways:
+
+| Method | Gives back |
+|--------|------------|
+| `Map((team, coach))` | `Team` |
+| `Map((team, coach), context)` | `Team`, inside a copy that is already running |
+| `Map(teamsWithCoaches)` | `IEnumerable<Team>` |
+| `Map(teamsWithCoaches, context)` | `IEnumerable<Team>`, inside a copy that is already running |
 
 ## How links are copied
 

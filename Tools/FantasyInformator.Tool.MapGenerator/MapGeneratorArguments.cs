@@ -13,6 +13,7 @@ public sealed record MapGeneratorArguments
     public const string ExtensionsNamespaceName = "--extensions-namespace";
     public const string OutputName = "--output";
     public const string PairName = "--pair";
+    public const string LookupName = "--lookup";
 
     private static readonly HashSet<string> SingleValueNames =
     [
@@ -23,14 +24,18 @@ public sealed record MapGeneratorArguments
         OtherModelsNamespaceName,
         ExtensionsNamespaceName,
         OutputName,
+        LookupName,
     ];
 
-    public required string ModelsAssemblyPath { get; init; }
+    /// <summary>
+    /// The path of the DLL with the models, or null when only a lookup class is given.
+    /// </summary>
+    public string? ModelsAssemblyPath { get; init; }
 
     /// <summary>
-    /// The full name of the class the models derive from.
+    /// The full name of the class the models derive from, or null when there is no DLL with models.
     /// </summary>
-    public required string ModelBaseClass { get; init; }
+    public string? ModelBaseClass { get; init; }
 
     /// <summary>
     /// The text put before the name of a model to name its other model.
@@ -43,9 +48,10 @@ public sealed record MapGeneratorArguments
     public required string Suffix { get; init; }
 
     /// <summary>
-    /// The namespace of the other models, such as FantasyInformator.Database.Models.
+    /// The namespace of the other models, such as FantasyInformator.Database.Models, or null when there is no DLL with
+    /// models.
     /// </summary>
-    public required string OtherModelsNamespace { get; init; }
+    public string? OtherModelsNamespace { get; init; }
 
     /// <summary>
     /// The namespace of the generated Map methods.
@@ -60,8 +66,15 @@ public sealed record MapGeneratorArguments
     public required IReadOnlyDictionary<string, string> ExplicitPairs { get; init; }
 
     /// <summary>
+    /// The path of the source file of the lookup class, which holds a mapper one way per input, or null when there is
+    /// none.
+    /// </summary>
+    public string? LookupPath { get; init; }
+
+    /// <summary>
     /// Reads <paramref name="args"/> as pairs of a name and a value, where only <see cref="PairName"/> may repeat, and
-    /// throws a <see cref="MapGeneratorException"/> when an argument is unknown, missing or written wrong.
+    /// throws a <see cref="MapGeneratorException"/> when an argument is unknown, missing or written wrong, or when
+    /// neither <see cref="ModelsName"/> nor <see cref="LookupName"/> is given.
     /// </summary>
     public static MapGeneratorArguments Parse(IEnumerable<string> args)
     {
@@ -86,16 +99,27 @@ public sealed record MapGeneratorArguments
             }
         }
 
+        var modelsAssemblyPath = FindValueOrNull(values, ModelsName);
+        var lookupPath = FindValueOrNull(values, LookupName);
+
+        if (modelsAssemblyPath is null && lookupPath is null)
+        {
+            throw new MapGeneratorException($"{ModelsName} or {LookupName} is required.");
+        }
+
         return new()
         {
-            ModelsAssemblyPath = FindRequiredValue(values, ModelsName),
-            ModelBaseClass = FindRequiredValue(values, ModelBaseName),
+            ModelsAssemblyPath = modelsAssemblyPath,
+            ModelBaseClass = modelsAssemblyPath is null ? null : FindRequiredValue(values, ModelBaseName),
             Prefix = values.GetValueOrDefault(PrefixName, string.Empty),
             Suffix = values.GetValueOrDefault(SuffixName, string.Empty),
-            OtherModelsNamespace = FindRequiredValue(values, OtherModelsNamespaceName),
+            OtherModelsNamespace = modelsAssemblyPath is null
+                ? null
+                : FindRequiredValue(values, OtherModelsNamespaceName),
             ExtensionsNamespace = FindRequiredValue(values, ExtensionsNamespaceName),
             OutputFolder = FindRequiredValue(values, OutputName),
             ExplicitPairs = explicitPairs,
+            LookupPath = lookupPath,
         };
     }
 
@@ -127,7 +151,10 @@ public sealed record MapGeneratorArguments
     }
 
     private static string FindRequiredValue(Dictionary<string, string> values, string name) =>
+        FindValueOrNull(values, name) ?? throw new MapGeneratorException($"{name} is required.");
+
+    private static string? FindValueOrNull(Dictionary<string, string> values, string name) =>
         values.TryGetValue(name, out var value) && value.Length > 0
             ? value
-            : throw new MapGeneratorException($"{name} is required.");
+            : null;
 }

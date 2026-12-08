@@ -83,4 +83,41 @@ public class MapGeneratorArgumentsTests
 
         _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(_args));
     }
+
+    /// <summary>
+    /// Checks that a lookup class without models is read, and leaves the models, model base and other models namespace
+    /// null.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldReadLookupPathWithoutModels_WhenOnlyLookupIsGiven()
+    {
+        string[] args =
+        [
+            MapGeneratorArguments.LookupName, "Mappers/ShopMapLookup.cs",
+            MapGeneratorArguments.ExtensionsNamespaceName, "Shop.Service",
+            MapGeneratorArguments.OutputName, "Generated",
+        ];
+
+        var result = MapGeneratorArguments.Parse(args);
+
+        Assert.AreEqual("Mappers/ShopMapLookup.cs", result.LookupPath);
+        Assert.IsNull(result.ModelsAssemblyPath);
+        Assert.IsNull(result.ModelBaseClass);
+        Assert.IsNull(result.OtherModelsNamespace);
+    }
+
+    /// <summary>
+    /// Checks that neither models nor a lookup class throws a <see cref="MapGeneratorException"/>.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldThrow_WhenNeitherModelsNorLookupIsGiven()
+    {
+        string[] args =
+        [
+            MapGeneratorArguments.ExtensionsNamespaceName, "Shop.Service",
+            MapGeneratorArguments.OutputName, "Generated",
+        ];
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(args));
+    }
 }

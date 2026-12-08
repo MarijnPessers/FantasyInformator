@@ -8,7 +8,7 @@ internal static class MapExtensions
     public static void Map<TSource, TTarget>(this TSource source, out TTarget target)
         where TSource : class
         where TTarget : class =>
-        target = global::FantasyInformator.Shared.Mappers.MapperLookup
+        target = global::FantasyInformator.Shared.Mappers.Support.MapperLookup
             .Find<TSource, TTarget>(typeof(MapExtensions).Assembly)
             .Map(source);
 }

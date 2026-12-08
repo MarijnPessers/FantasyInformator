@@ -33,7 +33,10 @@ public static class MapMethods
 
         var modelsNamespace = modelsAssembly.GetName().Name ?? string.Empty;
 
-        foreach (var model in FindModels(modelsAssembly, arguments.ModelBaseClass))
+        var modelBaseClass = arguments.ModelBaseClass
+            ?? throw new MapGeneratorException($"{MapGeneratorArguments.ModelBaseName} is required.");
+
+        foreach (var model in FindModels(modelsAssembly, modelBaseClass))
         {
             var modelName = model.FullName!;
             var otherModel = CreateOtherModelName(model, modelsNamespace, arguments);

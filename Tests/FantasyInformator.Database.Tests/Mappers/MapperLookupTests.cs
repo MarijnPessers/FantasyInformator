@@ -1,12 +1,12 @@
 using System.Reflection;
-using FantasyInformator.Database.Mappers;
+using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models;
 using FantasyInformator.Database.Models.Nfl;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.CustomExceptions;
-using FantasyInformator.Shared.Mappers;
+using FantasyInformator.Shared.Mappers.Support;
 
 namespace FantasyInformator.Database.Tests.Mappers;
 

@@ -1,5 +1,4 @@
 using FantasyInformator.Domain.Players;
-using FantasyInformator.Service.Sleeper.Mappers;
 using FantasyInformator.Service.Sleeper.Services.Interfaces;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
@@ -39,6 +38,10 @@ internal class PlayerService(
         CancellationToken cancellationToken) =>
         throw new NotImplementedException("Step 12: the external call.");
 
-    private static IReadOnlyList<Player> MapPlayers(IReadOnlyList<SleeperModels.Player> players) =>
-        [.. players.Select(PlayerMapper.ToPlayer)];
+    private static IReadOnlyList<Player> MapPlayers(IReadOnlyList<SleeperModels.Player> players)
+    {
+        players.Map(out IEnumerable<Player> mappedPlayers);
+
+        return [.. mappedPlayers];
+    }
 }

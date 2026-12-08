@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using FantasyInformator.Shared.CustomExceptions;
 
-namespace FantasyInformator.Shared.Mappers;
+namespace FantasyInformator.Shared.Mappers.Support;
 
 /// <summary>
 /// Finds the mapper between two models in an assembly, and makes each mapper only once.

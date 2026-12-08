@@ -1,10 +1,15 @@
 # FantasyInformator.Tool.MapGenerator
 
-A console app that writes `.Map()` extension methods for every model into a project, just before that project compiles. With them, code writes `player.Map()` instead of first making a `PlayerMapper` and calling `mapper.Map(player)`.
+A console app that writes `.Map()` extension methods into a project, just before that project compiles. With them, code writes `player.Map()` instead of first making a `PlayerMapper` and calling `mapper.Map(player)`.
 
-It reads the models from the built DLL of another project, such as `FantasyInformator.Domain.dll`, through reflection. It never needs the mappers themselves, so it works before the project with the mappers is built. It references no other project. The code it writes uses `Mapper` and `MapperLookup` from `FantasyInformator.Shared` (see the [Mappers README](../../FantasyInformator.Shared/Mappers/README.md)).
+It finds what to write in one of two ways, or both in one run:
 
-This README uses the real values of `FantasyInformator.Database`, the only project that runs it now.
+- From models: it reads the models from the built DLL of another project, such as `FantasyInformator.Domain.dll`, through reflection, and writes a `.Map()` both ways between each model and its other model. The code it writes uses `Mapper` and `MapperLookup` from `FantasyInformator.Shared`.
+- From a lookup class: it reads the source file of a class such as `SleeperMapLookup` with Roslyn, without compiling it, and writes a `.Map()` one way for each mapper the class lists. The code it writes calls the properties of that class, which hold a `OneWayMapper` from `FantasyInformator.Shared`.
+
+It never needs the mappers themselves, so it works before the project with the mappers is built. It references no other project. See the [Mappers README](../../FantasyInformator.Shared/Mappers/README.md) for `Mapper`, `MapperLookup` and `OneWayMapper`.
+
+`FantasyInformator.Database` runs it from models. `FantasyInformator.Service.Sleeper` and `FantasyInformator.Service.Nflverse` run it from a lookup class. This README uses the real values of Database and Sleeper.
 
 [[_TOC_]]
 
@@ -55,22 +60,35 @@ What happens when Database builds:
 6. `Generated\**` was left out of the normal file list (`Compile Remove`) and is added now (`Compile Include`), so the compiler sees exactly the files of this run, also the ones that were just written or deleted.
 7. The compiler builds Database, with the written files.
 
+Sleeper runs it the same way, with a lookup class instead of models. It has a `MapLookupFile` property instead of `DomainProject`, asks only the tool project for its DLL, and runs:
+
+```xml
+<MapLookupFile>$(MSBuildProjectDirectory)\Mappers\Support\SleeperMapLookup.cs</MapLookupFile>
+```
+
+```xml
+<Exec Condition="Exists('$(MapGeneratorAssembly)')"
+      LogStandardErrorAsError="true"
+      Command="dotnet &quot;$(MapGeneratorAssembly)&quot; --lookup &quot;$(MapLookupFile)&quot; --extensions-namespace $(RootNamespace) --output &quot;$(MapGeneratorOutputFolder)&quot;" />
+```
+
 ## Arguments
 
 Each argument is a name followed by its value.
 
-| Argument | Holds | Database gives |
-|----------|-------|----------------|
-| `--models` | The path of the DLL with the models. Required. | The built `FantasyInformator.Domain.dll` |
-| `--model-base` | The full name of the class every model derives from. Required. | `FantasyInformator.Domain.BaseEntity` |
-| `--prefix` | Text before the model name. Optional. | (none) |
-| `--suffix` | Text after the model name. Optional. | `Db` |
-| `--other-models-namespace` | The namespace that takes the place of the DLL name in the namespace of a model. Required. | `FantasyInformator.Database.Models` |
-| `--extensions-namespace` | The namespace of the written classes. Required. | `FantasyInformator.Database` (the `RootNamespace`) |
-| `--output` | The folder the files are written to. Required. | `FantasyInformator.Database\Generated` |
-| `--pair` | `Model=OtherModel`, both as full names, for a model that doesn't follow the naming rule. May be given more than once. | (none) |
+| Argument | Holds | Database gives | Sleeper gives |
+|----------|-------|----------------|---------------|
+| `--models` | The path of the DLL with the models. Required without `--lookup`. | The built `FantasyInformator.Domain.dll` | (none) |
+| `--model-base` | The full name of the class every model derives from. Required with `--models`. | `FantasyInformator.Domain.BaseEntity` | (none) |
+| `--prefix` | Text before the model name. Optional; used only with `--models`. | (none) | (none) |
+| `--suffix` | Text after the model name. Optional; used only with `--models`. | `Db` | (none) |
+| `--other-models-namespace` | The namespace that takes the place of the DLL name in the namespace of a model. Required with `--models`. | `FantasyInformator.Database.Models` | (none) |
+| `--lookup` | The path of the source file of the lookup class. Required without `--models`. | (none) | `FantasyInformator.Service.Sleeper\Mappers\Support\SleeperMapLookup.cs` |
+| `--extensions-namespace` | The namespace of the written classes. Required. | `FantasyInformator.Database` (the `RootNamespace`) | `FantasyInformator.Service.Sleeper` (the `RootNamespace`) |
+| `--output` | The folder the files are written to. Required. | `FantasyInformator.Database\Generated` | `FantasyInformator.Service.Sleeper\Generated` |
+| `--pair` | `Model=OtherModel`, both as full names, for a model that doesn't follow the naming rule. May be given more than once; used only with `--models`. | (none) | (none) |
 
-## What it writes
+## What it writes from models
 
 ### The models it finds
 
@@ -120,6 +138,44 @@ With `--pair FantasyInformator.Domain.Players.Player=FantasyInformator.Database.
 
 A pair goes before the naming rule. A class can be in only one `--pair`.
 
+## What it writes from a lookup class
+
+### The lookup class
+
+One class in its own file, directly inside a namespace, with one static property per mapper. The type of each property is `OneWayMapper<TInput, TModel>`: the input, a model or a tuple of models, and the model the mapper makes. From `SleeperMapLookup`:
+
+```csharp
+public static OneWayMapper<SleeperModels.User, Owner> OwnerFromUser { get; } = new OwnerFromUserMapper();
+
+public static OneWayMapper<
+    (SleeperModels.Roster Roster, SleeperModels.LeagueUser? LeagueUser),
+    FantasyTeam> FantasyTeam { get; } = new FantasyTeamMapper();
+```
+
+The tool reads only the text of the file. It copies the `using` directives of the file into every file it writes, so `SleeperModels.User` and `Owner` mean the same there as in the lookup class.
+
+### One file per input
+
+The file and its class are named after the input: `SleeperModels.User` gives `UserMapExtensions.g.cs`. A tuple gets the names of its elements one after the other: `(Roster Roster, LeagueUser? LeagueUser)` gives `RosterLeagueUserMapExtensions.g.cs`. An element without a name counts with the name of its class.
+
+An input with one model gets a `.Map()` that returns it, for one object and for a list:
+
+```csharp
+Owner owner = user.Map();
+IEnumerable<Owner> owners = users.Map();
+FantasyTeam fantasyTeam = (roster, leagueUser).Map();
+```
+
+Every input also gets a Map method through `out` for each of its models. An input with more than one model gets only these, because two `Map()` methods can't differ only in what they return. A Sleeper league becomes a `League`, a `LeagueInstance` and a list of `LeagueSlot`s:
+
+```csharp
+sleeperLeague.Map(out League league);
+sleeperLeague.Map(out LeagueInstance leagueInstance);
+sleeperLeague.Map(out List<LeagueSlot> leagueSlots);
+```
+
+Each method calls `Map` on the property of the lookup class, such as `SleeperMapLookup.OwnerFromUser.Map(input)`. The classes are `internal`, in the namespace `FantasyInformator.Service.Sleeper`. No `MapExtensions.g.cs` with a generic Map method is written.
+
 ## The Generated folder
 
 - Each run, the tool deletes every file in `Generated` that it didn't write this time, such as the file of a model that no longer exists.
@@ -132,10 +188,17 @@ A pair goes before the naming rule. A class can be in only one `--pair`.
 The build stops with the tool's message when:
 
 - an argument is unknown, missing, given twice or without a value
+- neither `--models` nor `--lookup` is given
 - a `--pair` isn't written as `Model=OtherModel`, or a class is in two `--pair`s
 - the class of `--model-base` isn't in the DLL
 - a model's namespace doesn't start with the DLL name, such as a model in `Shop.Players` inside `FantasyInformator.Domain.dll`
 - two classes with a `.Map()` have the same name, such as `Domain.Players.Player` and `Domain.Archive.Player`, because both would get `PlayerMapExtensions`
+- the lookup class file doesn't hold exactly one class, or the class isn't directly inside a namespace
+- a property of the lookup class isn't a `OneWayMapper<TInput, TModel>`
+- an input can't be named, such as `Player[]`; put it in a tuple with names, such as `(Player[] Players, League League)`
+- two different inputs get the same name, such as `SleeperModels.Player` and `Archive.Player`
+- two properties map the same input into the same model
+- the models and the lookup class would both write a file with the same name
 
 Later failures:
 
@@ -150,6 +213,8 @@ Later failures:
 | `MapGeneratorArguments` | Reads the arguments. |
 | `MapMethods` | Finds one `MapMethod` per class: first both ways of every `--pair`, then both ways of every model. |
 | `MapMethod` | One `.Map()`: the full name of the class it is called on and of the class it gives. |
+| `LookupClass` | Reads the lookup class from its source with Roslyn: its `using` directives, its full name and one `LookupMapMethod` per property. |
+| `LookupMapMethod` | One Map method of the lookup class: its input and model as written there, the name its file starts with, and its property. |
 | `GeneratedFiles` | Writes the source of every file. |
 | `GeneratedFolder` | Deletes the old files and writes the changed ones. |
 | `MapGeneratorException` | Every error the tool finds itself. |

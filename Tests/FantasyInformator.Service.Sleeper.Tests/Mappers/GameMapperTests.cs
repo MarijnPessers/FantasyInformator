@@ -5,43 +5,22 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Tests.Mappers;
 
 /// <summary>
-/// Tests <see cref="NflMapper"/>.
+/// Tests <see cref="GameMapper"/>.
 /// </summary>
 [TestClass]
-public class NflMapperTests
+public class GameMapperTests
 {
     private Fixture _fixture = null!;
+    private GameMapper _mapper = null!;
 
     /// <summary>
-    /// Makes the Fixture.
+    /// Makes the Fixture and the mapper.
     /// </summary>
     [TestInitialize]
-    public void Initialize() =>
+    public void Initialize()
+    {
         _fixture = new Fixture();
-
-    /// <summary>
-    /// Checks that the season "2025" becomes the year 2025 and the week is copied as the current week.
-    /// </summary>
-    [TestMethod]
-    public void ToSeason_ShouldMapYearAndCurrentWeek_WhenStateIsGiven()
-    {
-        var state = new SleeperModels.State { Season = "2025", Week = _fixture.Create<int>() };
-
-        var result = NflMapper.ToSeason(state);
-
-        Assert.AreEqual(2025, result.Year);
-        Assert.AreEqual(state.Week, result.CurrentWeek);
-    }
-
-    /// <summary>
-    /// Checks that a season that is not a number throws a <see cref="FormatException"/>.
-    /// </summary>
-    [TestMethod]
-    public void ToSeason_ShouldThrow_WhenSeasonIsNotANumber()
-    {
-        var state = new SleeperModels.State { Season = _fixture.Create<string>() };
-
-        _ = Assert.ThrowsExactly<FormatException>(() => NflMapper.ToSeason(state));
+        _mapper = new GameMapper();
     }
 
     /// <summary>
@@ -49,7 +28,7 @@ public class NflMapperTests
     /// midnight UTC.
     /// </summary>
     [TestMethod]
-    public void ToGame_ShouldMapExternalIdWeekTeamsAndKickoffAtMidnightUtc_WhenGameIsGiven()
+    public void Map_ShouldMapExternalIdWeekTeamsAndKickoffAtMidnightUtc_WhenGameIsGiven()
     {
         var game = new SleeperModels.Game
         {
@@ -60,7 +39,7 @@ public class NflMapperTests
             Away = _fixture.Create<string>(),
         };
 
-        var result = NflMapper.ToGame(game);
+        var result = _mapper.Map(game);
 
         Assert.AreEqual(game.GameId, result.ExternalId);
         Assert.AreEqual(game.Week, result.Week);
@@ -73,21 +52,21 @@ public class NflMapperTests
     /// Checks that an empty home team throws an <see cref="ArgumentException"/>.
     /// </summary>
     [TestMethod]
-    public void ToGame_ShouldThrow_WhenHomeTeamIsEmpty()
+    public void Map_ShouldThrow_WhenHomeTeamIsEmpty()
     {
         var game = new SleeperModels.Game { Home = string.Empty, Away = _fixture.Create<string>() };
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => NflMapper.ToGame(game));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(game));
     }
 
     /// <summary>
     /// Checks that an empty away team throws an <see cref="ArgumentException"/>.
     /// </summary>
     [TestMethod]
-    public void ToGame_ShouldThrow_WhenAwayTeamIsEmpty()
+    public void Map_ShouldThrow_WhenAwayTeamIsEmpty()
     {
         var game = new SleeperModels.Game { Home = _fixture.Create<string>(), Away = string.Empty };
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => NflMapper.ToGame(game));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(game));
     }
 }

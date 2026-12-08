@@ -5,8 +5,8 @@ namespace FantasyInformator.Database;
 
 internal static class LeagueSlotDbMapExtensions
 {
-    private static global::FantasyInformator.Shared.Mappers.Mapper<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb, global::FantasyInformator.Domain.Lineups.LeagueSlot> Mapper =>
-        global::FantasyInformator.Shared.Mappers.MapperLookup.Find<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb, global::FantasyInformator.Domain.Lineups.LeagueSlot>(typeof(LeagueSlotDbMapExtensions).Assembly);
+    private static global::FantasyInformator.Shared.Mappers.Support.Mapper<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb, global::FantasyInformator.Domain.Lineups.LeagueSlot> Mapper =>
+        global::FantasyInformator.Shared.Mappers.Support.MapperLookup.Find<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb, global::FantasyInformator.Domain.Lineups.LeagueSlot>(typeof(LeagueSlotDbMapExtensions).Assembly);
 
     public static global::FantasyInformator.Domain.Lineups.LeagueSlot Map(this global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb source) =>
         Mapper.Map(source);

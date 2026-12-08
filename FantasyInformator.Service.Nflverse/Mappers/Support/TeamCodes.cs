@@ -1,4 +1,4 @@
-namespace FantasyInformator.Service.Nflverse.Mappers;
+namespace FantasyInformator.Service.Nflverse.Mappers.Support;
 
 /// <summary>
 /// The team codes where nflverse differs from Sleeper, as far as seen.

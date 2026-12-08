@@ -1,4 +1,4 @@
-namespace FantasyInformator.Service.Sleeper.Mappers;
+namespace FantasyInformator.Service.Sleeper.Mappers.Support;
 
 /// <summary>
 /// The Sleeper slot codes of the bench, injured reserve and taxi.

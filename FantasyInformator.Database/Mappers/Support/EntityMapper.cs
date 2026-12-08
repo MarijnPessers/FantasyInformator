@@ -1,8 +1,8 @@
 using FantasyInformator.Database.Models;
 using FantasyInformator.Domain;
-using FantasyInformator.Shared.Mappers;
+using FantasyInformator.Shared.Mappers.Support;
 
-namespace FantasyInformator.Database.Mappers;
+namespace FantasyInformator.Database.Mappers.Support;
 
 /// <summary>
 /// A mapper between a model and its database model that maps with an <see cref="EntityMapContext"/>.

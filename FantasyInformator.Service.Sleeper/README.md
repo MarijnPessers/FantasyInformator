@@ -1,6 +1,6 @@
 # FantasyInformator.Service.Sleeper
 
-Retrieval from Sleeper. It has its own models for what Sleeper returns and hand-written mappers to the application models. Only the service interfaces exist so far.
+Retrieval from Sleeper. It has its own models for what Sleeper returns and mappers one way to the application models. Only the service interfaces exist so far.
 
 - References `FantasyInformator.Domain`.
 - The username comes from the user secrets (required).
@@ -35,12 +35,17 @@ Not yet changed to return application models: the league users and the rosters.
 
 ## Mappers
 
+- A mapper copies one way, from a Sleeper model into an application model, and only writes `CreateCopy`. It derives from `SleeperMapper<TInput, TModel>`, which derives from `OneWayMapper<TInput, TModel>` in Shared.
+- When a model needs more than one Sleeper model, the input is a tuple: `FantasyTeamMapper` copies a `(Roster, LeagueUser?)` into a `FantasyTeam`.
+- A mapper can make a list: `LeagueSlotsMapper` copies a league into a `List<LeagueSlot>`.
+- `SleeperMapLookup` lists every mapper with its input and the model it makes. Before each build, the map generator reads it and writes the `.Map()` methods into `Generated` (see the [MapGenerator README](../Tools/FantasyInformator.Tool.MapGenerator/README.md)).
+- Code calls `user.Map()` or `(roster, leagueUser).Map()`. An input with more than one model only gets Map methods with `out`: a Sleeper player becomes a `Player` with `sleeperPlayer.Map(out Player player)`, and its positions with `sleeperPlayer.Map(out List<PlayerPosition> playerPositions)`.
 - A link to another record is a stub that holds only its key. A later step swaps it for the real record.
 - A mapper does not set the id, the state or the update time.
 - A model imported from a service has the state New, because it is not in the database yet.
 - A mapper that cannot read its input throws.
 - A mapper throws when a value that an application model always needs is empty, such as the id of a player or the code of a slot. A value the application can do without, such as a team name, may stay empty.
 - A starter's slot follows from its place in the roster positions list. Not verified.
-- The schedule mapper sets the kickoff to midnight UTC of the game day, until nflverse gives the time.
+- `GameMapper` sets the kickoff to midnight UTC of the game day, until nflverse gives the time.
 
 Gaps: the NFL team name (Sleeper gives only the abbreviation) and the kickoff time of a game (see `FantasyInformator.Service.Nflverse`).
