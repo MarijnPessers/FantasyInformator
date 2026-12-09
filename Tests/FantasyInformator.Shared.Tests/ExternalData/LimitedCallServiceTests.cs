@@ -18,13 +18,13 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private const int TextCount = 3;
 
     private static readonly string CallName =
-        $"{typeof(TextLengthService).FullName}.{nameof(TextLengthService.GetTextLengthsAsync)}";
+        $"{typeof(TextService).FullName}.{nameof(TextService.GetTextsAsync)}";
 
     private SharedSettings _sharedSettings = null!;
     private List<string> _texts = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
     private INoticeBoard _noticeBoard = null!;
-    private TextLengthService _service = null!;
+    private TextService _service = null!;
 
     /// <summary>
     /// Makes the service with three texts, settings without limited calls, a stand-in limited-call register that
@@ -38,7 +38,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         _texts = [.. fixture.CreateMany<string>(TextCount)];
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
         _noticeBoard = Substitute.For<INoticeBoard>();
-        _service = new TextLengthService(
+        _service = new TextService(
             _texts,
             Options.Create(_sharedSettings),
             _limitedCallRegister,
@@ -51,10 +51,10 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     [TestMethod]
     public async Task GetDataAsync_ShouldReturnData_WhenCallNameIsNotInSettings()
     {
-        var result = await _service.GetTextLengthsAsync(testContext.CancellationToken);
+        var result = await _service.GetTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.AreSequenceEqual(_texts.Select(text => text.Length).ToList(), result.Value.Data);
+        Assert.AreSequenceEqual(_texts, result.Value.Data);
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         _sharedSettings.LimitedCalls.Add(new LimitedCallSettings { CallName = CallName });
 
         var exception = await Assert.ThrowsExactlyAsync<LimitedCallException>(
-            () => _service.GetTextLengthsAsync(testContext.CancellationToken));
+            () => _service.GetTextsAsync(testContext.CancellationToken));
 
         Assert.AreEqual(CallName, exception.CallName);
     }
@@ -80,7 +80,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     {
         SetLastCallWithinTimespan();
 
-        var result = await _service.GetTextLengthsAsync(testContext.CancellationToken);
+        var result = await _service.GetTextsAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
@@ -93,7 +93,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     {
         SetLastCallWithinTimespan();
 
-        _ = await _service.GetTextLengthsAsync(testContext.CancellationToken);
+        _ = await _service.GetTextsAsync(testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
@@ -107,10 +107,10 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     {
         SetLastCall(TimeSpan.FromDays(2));
 
-        var result = await _service.GetTextLengthsAsync(testContext.CancellationToken);
+        var result = await _service.GetTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.AreSequenceEqual(_texts.Select(text => text.Length).ToList(), result.Value.Data);
+        Assert.AreSequenceEqual(_texts, result.Value.Data);
     }
 
     /// <summary>
@@ -136,19 +136,19 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// A limited-call service whose external call gives the lengths of <paramref name="texts"/>.
+    /// A limited-call service whose external call gives <paramref name="texts"/>.
     /// </summary>
-    private sealed class TextLengthService(
+    private sealed class TextService(
         IReadOnlyList<string> texts,
         IOptions<SharedSettings> sharedSettings,
         ILimitedCallRegister limitedCallRegister,
         INoticeBoard noticeBoard)
         : LimitedCallService(sharedSettings, limitedCallRegister, noticeBoard)
     {
-        public Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> GetTextLengthsAsync(
+        public Task<(IReadOnlyList<string>? Data, DateTime Timestamp)?> GetTextsAsync(
             CancellationToken cancellationToken) =>
             GetDataAsync(
-                _ => Task.FromResult<IReadOnlyList<int>>([.. texts.Select(text => text.Length)]),
+                _ => Task.FromResult(texts),
                 cancellationToken);
     }
 }

@@ -22,10 +22,11 @@ public abstract class LimitedCallService(
         CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
 
     /// <inheritdoc/>
-    protected override async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<T>(
-        Func<CancellationToken, Task<IReadOnlyList<T>>> externalCall,
+    protected override async Task<(TRaw? Data, DateTime Timestamp)?> GetDataAsync<TRaw>(
+        Func<CancellationToken, Task<TRaw>> externalCall,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
+        where TRaw : default
     {
         var callName = CreateCallName(methodName);
         var limitedCallSettings =

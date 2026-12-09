@@ -22,22 +22,28 @@ internal class PlayerService(
 {
     /// <inheritdoc/>
     [LimitedCall]
-    public Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
-        CancellationToken cancellationToken) =>
-        GetDataAsync(
-            GetSleeperPlayersAsync,
-            cancellationToken);
-
-    /// <summary>
-    /// Makes the players call and maps its players.
-    /// </summary>
-    private async Task<IReadOnlyList<Player>> GetSleeperPlayersAsync(
+    public async Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
         CancellationToken cancellationToken)
     {
-        var players = await httpClientFactory.GetSleeperJsonAsync<Dictionary<string, SleeperModels.Player>>(
+        var sleeperPlayers = await GetDataAsync(GetSleeperPlayersAsync, cancellationToken);
+
+        return sleeperPlayers is { } result ? (MapPlayers(result.Data), result.Timestamp) : null;
+    }
+
+    /// <summary>
+    /// Makes the players call and returns the players as Sleeper gives them, per player ID.
+    /// </summary>
+    private Task<Dictionary<string, SleeperModels.Player>?> GetSleeperPlayersAsync(
+        CancellationToken cancellationToken) =>
+        httpClientFactory.GetSleeperJsonAsync<Dictionary<string, SleeperModels.Player>>(
             "players/nfl",
             cancellationToken);
 
+    /// <summary>
+    /// Maps the players of Sleeper to players, or returns no players when Sleeper gave none.
+    /// </summary>
+    private static IReadOnlyList<Player> MapPlayers(Dictionary<string, SleeperModels.Player>? players)
+    {
         if (players is null)
         {
             return [];

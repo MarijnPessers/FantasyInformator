@@ -39,6 +39,7 @@
     --color-dls-gray-900: #05091d;
     --color-dls-gray-800: #0b1028;
     --color-dls-gray-700: #131b38;
+    --color-dls-gray-600: #2d3650;
     --color-dls-gray-300: #8996aa;
     --color-dls-gray-200: #b7c5d4;
     --color-dls-surface-base: var(--color-dls-gray-900);
@@ -219,6 +220,9 @@
   .top-4 {
     top: calc(var(--spacing) * 4);
   }
+  .right-2 {
+    right: calc(var(--spacing) * 2);
+  }
   .right-3 {
     right: calc(var(--spacing) * 3);
   }
@@ -264,6 +268,10 @@
   .hidden {
     display: none;
   }
+  .size-4 {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+  }
   .size-20 {
     width: calc(var(--spacing) * 20);
     height: calc(var(--spacing) * 20);
@@ -300,6 +308,9 @@
   }
   .justify-center {
     justify-content: center;
+  }
+  .gap-1 {
+    gap: var(--spacing);
   }
   .gap-2 {
     gap: calc(var(--spacing) * 2);
@@ -384,6 +395,9 @@
   .bg-white {
     background-color: var(--color-white);
   }
+  .p-1 {
+    padding: var(--spacing);
+  }
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
@@ -410,6 +424,9 @@
   }
   .pt-\[0\.6rem\] {
     padding-top: 0.6rem;
+  }
+  .pr-12 {
+    padding-right: calc(var(--spacing) * 12);
   }
   .pb-\[0\.7rem\] {
     padding-bottom: 0.7rem;
@@ -513,6 +530,12 @@
   @media (hover: hover) {
     .hover\:bg-\[\#3b6ea2\]:hover {
       background-color: #3b6ea2;
+    }
+    .hover\:bg-dls-gray-600:hover {
+      background-color: var(--color-dls-gray-600);
+    }
+    .hover\:text-white:hover {
+      color: var(--color-white);
     }
   }
   .active\:bg-\[\#6b9ed2\]:active {

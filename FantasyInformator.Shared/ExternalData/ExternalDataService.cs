@@ -15,15 +15,15 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         CompositeFormat.Parse(Texts.ExternalCallFailedStatusMessage);
 
     /// <summary>
-    /// Gets the data of the calling method as models, with the time of the data, so a derived service only gives the
-    /// external call, which also maps its data. When the external call gets an answer outside the 200 range, it pins an
-    /// error and returns an empty list.
+    /// Gets the data of the calling method as the external service gives it, not mapped, with the time of the data.
+    /// When the external call gets an answer outside the 200 range, it pins an error and returns no data
+    /// (<see langword="default"/>).
     /// </summary>
-    /// <typeparam name="T">The model the data is mapped to.</typeparam>
-    /// <param name="externalCall">Makes the external call and returns its data as models.</param>
+    /// <typeparam name="TRaw">The data of the external call, as the external service gives it.</typeparam>
+    /// <param name="externalCall">Makes the external call and returns its data as the external service gives it.</param>
     /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
-    protected virtual async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<T>(
-        Func<CancellationToken, Task<IReadOnlyList<T>>> externalCall,
+    protected virtual async Task<(TRaw? Data, DateTime Timestamp)?> GetDataAsync<TRaw>(
+        Func<CancellationToken, Task<TRaw>> externalCall,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
@@ -45,7 +45,7 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
                 ShowToUser: true,
                 exception));
 
-            return ([], DateTime.UtcNow);
+            return (default, DateTime.UtcNow);
         }
     }
 

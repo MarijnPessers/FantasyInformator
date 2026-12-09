@@ -11,6 +11,8 @@ namespace FantasyInformator.Shared.Tests.ExternalData;
 [TestClass]
 public sealed class ExternalDataServiceTests(TestContext testContext)
 {
+    private const string RawData = "TestRawData";
+
     private INoticeBoard _noticeBoard = null!;
     private TestService _service = null!;
 
@@ -25,17 +27,17 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns an empty list when the external call gets an answer outside the 200 range.
+    /// Checks that the service returns no data when the external call gets an answer outside the 200 range.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnEmptyList_WhenAnswerIsOutside200Range()
+    public async Task GetDataAsync_ShouldReturnNoData_WhenAnswerIsOutside200Range()
     {
         var result = await _service.GetTestDataAsync(
             _ => throw new HttpRequestException("TestMessage", null, HttpStatusCode.ServiceUnavailable),
             testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.IsEmpty(result.Value.Data);
+        Assert.IsNull(result.Value.Data);
     }
 
     /// <summary>
@@ -62,17 +64,18 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
                 testContext.CancellationToken));
 
     /// <summary>
-    /// Checks that the service returns the data of the external call, with no notice, when the external call succeeds.
+    /// Checks that the service returns the data of the external call as it is, with no notice, when the external call
+    /// succeeds.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnData_WhenExternalCallSucceeds()
+    public async Task GetDataAsync_ShouldReturnRawData_WhenExternalCallSucceeds()
     {
         var result = await _service.GetTestDataAsync(
-            _ => Task.FromResult<IReadOnlyList<int>>([1, 2, 3]),
+            _ => Task.FromResult(RawData),
             testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.AreSequenceEqual(new List<int> { 1, 2, 3 }, result.Value.Data);
+        Assert.AreEqual(RawData, result.Value.Data);
         _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
     }
 
@@ -81,8 +84,8 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     /// </summary>
     private sealed class TestService(INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
     {
-        public Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> GetTestDataAsync(
-            Func<CancellationToken, Task<IReadOnlyList<int>>> externalCall,
+        public Task<(string? Data, DateTime Timestamp)?> GetTestDataAsync(
+            Func<CancellationToken, Task<string>> externalCall,
             CancellationToken cancellationToken) =>
             GetDataAsync(externalCall, cancellationToken);
     }
