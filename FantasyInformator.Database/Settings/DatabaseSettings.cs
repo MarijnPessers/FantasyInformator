@@ -21,11 +21,6 @@ public class DatabaseSettings
     public string ConnectionStringEF { get; set; } = string.Empty;
 
     /// <summary>
-    /// The folder where limited-call data is written as a JSON file before each save, and stays when the save fails.
-    /// </summary>
-    public string LimitedCallDataFolder { get; set; } = string.Empty;
-
-    /// <summary>
     /// How long the database gets to answer before it counts as unavailable.
     /// </summary>
     public TimeSpan WakeUpTimeout { get; set; } = TimeSpan.FromMinutes(2);

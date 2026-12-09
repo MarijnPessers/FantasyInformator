@@ -17,6 +17,11 @@ public class SharedSettings
     public string SleeperUsername { get; set; } = string.Empty;
 
     /// <summary>
+    /// The folder where limited-call data is written as a JSON file before each save, and stays when the save fails.
+    /// </summary>
+    public string LimitedCallDataFolder { get; set; } = string.Empty;
+
+    /// <summary>
     /// The calls that may only be made once per timespan, such as the players call.
     /// </summary>
     [ValidateEnumeratedItems]
