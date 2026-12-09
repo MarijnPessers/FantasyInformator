@@ -61,6 +61,24 @@ namespace FantasyInformator.Shared.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to External call failed.
+        /// </summary>
+        public static string ExternalCallFailedStatusHeader {
+            get {
+                return ResourceManager.GetString("ExternalCallFailedStatusHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} got the answer {1} ({2}) instead of one in the 200 range. No data was received..
+        /// </summary>
+        public static string ExternalCallFailedStatusMessage {
+            get {
+                return ResourceManager.GetString("ExternalCallFailedStatusMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited call.
         /// </summary>
         public static string LimitedCallTooSoonHeader {

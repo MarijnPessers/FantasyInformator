@@ -119,7 +119,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - ✅ Step 10, with the `Timespan` setting
   - ✅ Step 11, with Shared's `Texts.resx`
   - ✅ Step 12, with the HTTP client and the `Sleeper` setting `BaseUrl`
-  - Step 12alt
+  - ✅ Step 12alt
   - Step 3alt (after step 13 writes the file), steps 13 to 15 and 23, the startup file check, the settings check at startup
 - Logic:
   - ✅ `ImportAllPlayersAsync` steps 1 and 2

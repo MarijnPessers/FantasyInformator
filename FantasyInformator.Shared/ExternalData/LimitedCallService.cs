@@ -16,7 +16,7 @@ namespace FantasyInformator.Shared.ExternalData;
 public abstract class LimitedCallService(
     IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
-    INoticeBoard noticeBoard) : ExternalDataService
+    INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
 {
     private static readonly CompositeFormat LimitedCallTooSoonFormat =
         CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
@@ -27,7 +27,7 @@ public abstract class LimitedCallService(
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
-        var callName = $"{GetType().FullName}.{methodName}";
+        var callName = CreateCallName(methodName);
         var limitedCallSettings =
             sharedSettings.Value.LimitedCalls.Find(limitedCall => limitedCall.CallName == callName);
 
@@ -45,7 +45,7 @@ public abstract class LimitedCallService(
                 var timeLeft = TimeSpan.FromSeconds(
                     Math.Ceiling((limitedCallSettings.Timespan - timeSinceLastCall).TotalSeconds));
 
-                noticeBoard.Pin(new Notice(
+                PinNotice(new Notice(
                     NoticeLevel.Warning,
                     Texts.LimitedCallTooSoonHeader,
                     string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callName, timeLeft),

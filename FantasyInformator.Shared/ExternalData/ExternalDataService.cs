@@ -1,15 +1,23 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text;
+using FantasyInformator.Shared.Resources;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Shared.ExternalData;
 
 /// <summary>
 /// The base of a service that gets data from an external service, so every get returns its data with a timestamp.
 /// </summary>
-public abstract class ExternalDataService
+public abstract class ExternalDataService(INoticeBoard noticeBoard)
 {
+    private static readonly CompositeFormat ExternalCallFailedStatusFormat =
+        CompositeFormat.Parse(Texts.ExternalCallFailedStatusMessage);
+
     /// <summary>
     /// Gets the data of the calling method as models, with the time of the data, so a derived service only gives the
-    /// external call, which also maps its data.
+    /// external call, which also maps its data. When the external call gets an answer outside the 200 range, it pins an
+    /// error and returns an empty list.
     /// </summary>
     /// <typeparam name="T">The model the data is mapped to.</typeparam>
     /// <param name="externalCall">Makes the external call and returns its data as models.</param>
@@ -17,6 +25,39 @@ public abstract class ExternalDataService
     protected virtual async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<T>(
         Func<CancellationToken, Task<IReadOnlyList<T>>> externalCall,
         CancellationToken cancellationToken,
-        [CallerMemberName] string methodName = "") =>
-        (await externalCall(cancellationToken), DateTime.UtcNow);
+        [CallerMemberName] string methodName = "")
+    {
+        try
+        {
+            return (await externalCall(cancellationToken), DateTime.UtcNow);
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode is { } statusCode)
+        {
+            noticeBoard.Pin(new Notice(
+                NoticeLevel.Error,
+                Texts.ExternalCallFailedStatusHeader,
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    ExternalCallFailedStatusFormat,
+                    CreateCallName(methodName),
+                    (int)statusCode,
+                    statusCode),
+                ShowToUser: true,
+                exception));
+
+            return ([], DateTime.UtcNow);
+        }
+    }
+
+    /// <summary>
+    /// Pins <paramref name="notice"/> on the notice board of this service, so a derived service doesn't need the notice
+    /// board again.
+    /// </summary>
+    protected void PinNotice(Notice notice) => noticeBoard.Pin(notice);
+
+    /// <summary>
+    /// Creates the call name of a method of this service: the full name of its class, a dot and the method name.
+    /// </summary>
+    /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
+    protected string CreateCallName(string methodName) => $"{GetType().FullName}.{methodName}";
 }
