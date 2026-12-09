@@ -72,4 +72,35 @@ public class LimitedCallRegisterTests
                 && action.LastCallTimes[SecondCallName] == SecondTime),
             Arg.Any<CancellationToken>());
     }
+
+    /// <summary>
+    /// Checks that after two call names are added, the last send holds both.
+    /// </summary>
+    [TestMethod]
+    public async Task AddLimitedCallWithUnsavedData_ShouldSendAllCallNames_WhenCalledAsync()
+    {
+        _register.AddLimitedCallWithUnsavedData(FirstCallName);
+        _register.AddLimitedCallWithUnsavedData(SecondCallName);
+
+        await _sender.Received(1).Send(
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
+                action.CallNames.Count == 2
+                && action.CallNames.Contains(FirstCallName)
+                && action.CallNames.Contains(SecondCallName)),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that adding the same call name twice sends it once in the list.
+    /// </summary>
+    [TestMethod]
+    public async Task AddLimitedCallWithUnsavedData_ShouldSendTheCallNameOnce_WhenAddedTwiceAsync()
+    {
+        _register.AddLimitedCallWithUnsavedData(FirstCallName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallName);
+
+        await _sender.Received(2).Send(
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.CallNames.Count == 1),
+            Arg.Any<CancellationToken>());
+    }
 }

@@ -42,7 +42,8 @@ public class ApplicationStateTests
         await _serviceProvider.DisposeAsync();
 
     /// <summary>
-    /// Checks that the state has no last API calls and isn't broken after it was changed and initialized.
+    /// Checks that the state has no last API calls or limited calls with unsaved data and isn't broken after it was
+    /// changed and initialized.
     /// </summary>
     [TestMethod]
     public async Task Initialize_ShouldResetTheState_WhenTheStateWasChangedAsync()
@@ -52,6 +53,9 @@ public class ApplicationStateTests
         await _sender.Send(
             new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [CallName] = CalledAtUtc }),
             TestContext.CancellationToken);
+        await _sender.Send(
+            new UpdateLimitedCallsWithUnsavedDataAction([CallName]),
+            TestContext.CancellationToken);
         var applicationState = _store.GetState<ApplicationState>();
 
         applicationState.Initialize();
@@ -59,6 +63,7 @@ public class ApplicationStateTests
         Assert.IsFalse(applicationState.IsBroken);
         Assert.IsNull(applicationState.BreakingNotice);
         Assert.IsEmpty(applicationState.LastApiCalls);
+        Assert.IsEmpty(applicationState.LimitedCallsWithUnsavedData);
     }
 
     private static ServiceProvider CreateServices()

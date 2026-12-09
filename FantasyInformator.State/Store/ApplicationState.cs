@@ -6,11 +6,17 @@ using TimeWarp.State;
 namespace FantasyInformator.State.Store;
 
 /// <summary>
-/// The state that holds data about the whole application: the last API calls and whether it's broken.
+/// The state that holds data about the whole application: the last API calls, the limited calls with unsaved data and
+/// whether it's broken.
 /// </summary>
 public sealed partial class ApplicationState : State<ApplicationState>
 {
     public ImmutableList<LastApiCall> LastApiCalls { get; private set; } = [];
+
+    /// <summary>
+    /// The call names whose data is fetched but not yet saved.
+    /// </summary>
+    public ImmutableList<string> LimitedCallsWithUnsavedData { get; private set; } = [];
 
     public bool IsBroken { get; private set; }
 
@@ -23,6 +29,7 @@ public sealed partial class ApplicationState : State<ApplicationState>
     public override void Initialize()
     {
         LastApiCalls = [];
+        LimitedCallsWithUnsavedData = [];
         IsBroken = false;
         BreakingNotice = null;
     }
