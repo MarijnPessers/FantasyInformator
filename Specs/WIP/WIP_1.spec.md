@@ -109,7 +109,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Settings: the limited-call section (in `Shared`) and `LockingMethods` (in Logic).
 - The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
-  - The waiting call names
+  - ✅ The waiting call names
 - ✅ `LimitedCallException` in Shared.
 - The generic try wrapper for external calls (timeouts and cancels give a Warning notice, `null` or `false`).
 - The generic database failure handling (Critical notice), the read-1 rule, the transaction wrapper and the context overload of the normal saves.
@@ -120,7 +120,10 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - ✅ Step 11, with Shared's `Texts.resx`
   - ✅ Step 12, with the HTTP client and the `Sleeper` setting `BaseUrl`
   - ✅ Step 12alt
-  - Step 3alt (after step 13 writes the file), steps 13 to 15 and 23, the startup file check, the settings check at startup
+  - ✅ Step 13
+  - ✅ Step 14
+  - ✅ Step 15
+  - Step 3alt (after step 13 writes the file), step 23, the startup file check, the settings check at startup
 - Logic:
   - ✅ `ImportAllPlayersAsync` steps 1 and 2
   - ✅ Steps 6, 8 and 9: `LimitedCallProxy`

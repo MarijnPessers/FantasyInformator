@@ -20,6 +20,14 @@
     <value>{0} got the answer {1} ({2}) instead of one in the 200 range. No data was received.</value>
     <comment>Message of the error when an external call gets an answer outside the 200 range; {0} is the call name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the status code number, such as 503; {2} is its name, such as ServiceUnavailable. --- ExternalDataService.cs</comment>
   </data>
+  <data name="ExternalDataMappingFailedHeader" xml:space="preserve">
+    <value>Data not mapped</value>
+    <comment>Header of the error when the data of an external call can't be mapped to models. --- ExternalDataService.cs</comment>
+  </data>
+  <data name="ExternalDataMappingFailedMessage" xml:space="preserve">
+    <value>The data of {0} could not be mapped to models.</value>
+    <comment>Message of the error when the data of an external call can't be mapped to models; {0} is the call name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- ExternalDataService.cs</comment>
+  </data>
   <data name="LimitedCallDataWriteFailedHeader" xml:space="preserve">
     <value>Limited-call data not written</value>
     <comment>Header of the critical notice when the data of a limited call can't be written to its file. --- LimitedCallService.cs</comment>

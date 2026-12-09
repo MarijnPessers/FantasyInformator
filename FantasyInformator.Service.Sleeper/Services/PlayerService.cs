@@ -29,7 +29,7 @@ internal class PlayerService(
     {
         var sleeperPlayers = await GetDataAsync(GetSleeperPlayersAsync, cancellationToken);
 
-        return sleeperPlayers is { } result ? (MapPlayers(result.Data), result.Timestamp) : null;
+        return Map(sleeperPlayers, MapPlayers);
     }
 
     /// <summary>

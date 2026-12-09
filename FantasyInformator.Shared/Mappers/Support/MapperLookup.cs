@@ -49,10 +49,10 @@ public static class MapperLookup
         };
 
     private static bool CopiesBetween(Type mapperType, Type sourceType, Type targetType) =>
-        FindMapperBaseOrNull(mapperType)?.GetGenericArguments() is [var model, var otherModel]
+        FindMapperBase(mapperType)?.GetGenericArguments() is [var model, var otherModel]
         && ((sourceType, targetType) == (model, otherModel) || (sourceType, targetType) == (otherModel, model));
 
-    private static Type? FindMapperBaseOrNull(Type type)
+    private static Type? FindMapperBase(Type type)
     {
         for (var baseType = type.BaseType; baseType is not null; baseType = baseType.BaseType)
         {

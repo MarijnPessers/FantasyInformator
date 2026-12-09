@@ -79,6 +79,24 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Data not mapped.
+        /// </summary>
+        public static string ExternalDataMappingFailedHeader {
+            get {
+                return ResourceManager.GetString("ExternalDataMappingFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The data of {0} could not be mapped to models..
+        /// </summary>
+        public static string ExternalDataMappingFailedMessage {
+            get {
+                return ResourceManager.GetString("ExternalDataMappingFailedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited-call data not written.
         /// </summary>
         public static string LimitedCallDataWriteFailedHeader {

@@ -67,7 +67,7 @@ public abstract class LimitedCallService(
 
         return limitedCallSettings is null || result is null
             ? result
-            : await WriteDataFileOrNullAsync(callName, result.Value, cancellationToken);
+            : await WriteDataFileAsync(callName, result.Value, cancellationToken);
     }
 
     /// <summary>
@@ -75,7 +75,7 @@ public abstract class LimitedCallService(
     /// adds the call name to the limited calls with unsaved data. Returns <paramref name="result"/>. When the write
     /// fails, it pins a critical notice that holds the JSON in its data and returns <see langword="null"/>.
     /// </summary>
-    private async Task<(TRaw? Data, DateTime Timestamp)?> WriteDataFileOrNullAsync<TRaw>(
+    private async Task<(TRaw? Data, DateTime Timestamp)?> WriteDataFileAsync<TRaw>(
         string callName,
         (TRaw? Data, DateTime Timestamp) result,
         CancellationToken cancellationToken)

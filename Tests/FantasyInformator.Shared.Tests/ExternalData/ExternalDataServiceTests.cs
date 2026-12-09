@@ -1,4 +1,5 @@
 using System.Net;
+using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using NSubstitute;
@@ -80,10 +81,81 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that the service returns the mapped models with the time of the data when mapping succeeds.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldReturnModelsWithTimestamp_WhenMappingSucceeds()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+
+        var result = _service.MapTestData((RawData, timestamp), data => [data!]);
+
+        Assert.IsNotNull(result);
+        Assert.AreSequenceEqual([RawData], result.Value.Models.ToList());
+        Assert.AreEqual(timestamp, result.Value.Timestamp);
+    }
+
+    /// <summary>
+    /// Checks that the service returns null, without a notice, when there is no data to map.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldReturnNullWithoutNotice_WhenResultIsNull()
+    {
+        var result = _service.MapTestData(null, data => [data!]);
+
+        Assert.IsNull(result);
+        _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
+    }
+
+    /// <summary>
+    /// Checks that the service returns null when a required value is empty.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldReturnNull_WhenRequiredValueIsEmpty()
+    {
+        var result = _service.MapTestData(
+            (RawData, DateTime.UtcNow),
+            _ => throw new ArgumentException("TestMessage"));
+
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Checks that the service returns null when a mapper can't map.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldReturnNull_WhenMapperThrowsMappingException()
+    {
+        var result = _service.MapTestData(
+            (RawData, DateTime.UtcNow),
+            _ => throw new MappingException("TestMessage"));
+
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Checks that the service pins an error when mapping fails.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldPinError_WhenMappingFails()
+    {
+        _ = _service.MapTestData(
+            (RawData, DateTime.UtcNow),
+            _ => throw new MappingException("TestMessage"));
+
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
+    }
+
+    /// <summary>
     /// A service whose external call is given by the test.
     /// </summary>
     private sealed class TestService(INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
     {
+        public (IReadOnlyList<string> Models, DateTime Timestamp)? MapTestData(
+            (string? Data, DateTime Timestamp)? result,
+            Func<string?, IReadOnlyList<string>> map) =>
+            Map(result, map);
+
         public Task<(string? Data, DateTime Timestamp)?> GetTestDataAsync(
             Func<CancellationToken, Task<string>> externalCall,
             CancellationToken cancellationToken) =>

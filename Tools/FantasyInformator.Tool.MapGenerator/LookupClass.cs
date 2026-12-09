@@ -51,7 +51,7 @@ public sealed record LookupClass(
     }
 
     private static LookupMapMethod CreateMapMethod(PropertyDeclarationSyntax property) =>
-        FindGenericNameOrNull(property.Type) is
+        FindGenericName(property.Type) is
         {
             Identifier.Text: OneWayMapperName,
             TypeArgumentList.Arguments: [var input, var model],
@@ -64,7 +64,7 @@ public sealed record LookupClass(
             : throw new MapGeneratorException(
                 $"{property.Identifier.Text} is not a {OneWayMapperName}<TInput, TModel>.");
 
-    private static GenericNameSyntax? FindGenericNameOrNull(TypeSyntax type) => type switch
+    private static GenericNameSyntax? FindGenericName(TypeSyntax type) => type switch
     {
         GenericNameSyntax genericName => genericName,
         QualifiedNameSyntax { Right: GenericNameSyntax genericName } => genericName,
