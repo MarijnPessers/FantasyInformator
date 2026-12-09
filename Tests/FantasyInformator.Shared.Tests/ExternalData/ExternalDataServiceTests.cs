@@ -56,13 +56,10 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     /// that is no answer.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldThrow_WhenHttpRequestExceptionHasNoStatusCode()
-    {
-        _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(
+    public async Task GetDataAsync_ShouldThrow_WhenHttpRequestExceptionHasNoStatusCode() => _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(
             () => _service.GetTestDataAsync(
                 _ => throw new HttpRequestException("TestMessage"),
                 testContext.CancellationToken));
-    }
 
     /// <summary>
     /// Checks that the service returns the data of the external call, with no notice, when the external call succeeds.

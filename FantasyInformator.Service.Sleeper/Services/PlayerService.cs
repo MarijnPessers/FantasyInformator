@@ -21,6 +21,7 @@ internal class PlayerService(
     : LimitedCallService(sharedSettings, limitedCallRegister, noticeBoard), IPlayerService
 {
     /// <inheritdoc/>
+    [LimitedCall]
     public Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
         CancellationToken cancellationToken) =>
         GetDataAsync(
@@ -43,7 +44,7 @@ internal class PlayerService(
         }
 
         var playersWithPlayerId = players.Select(player => (PlayerId: player.Key, Player: player.Value));
-        playersWithPlayerId.Map(out IEnumerable<Player> mappedPlayers);
+        playersWithPlayerId.Map(out var mappedPlayers);
 
         return [.. mappedPlayers];
     }
