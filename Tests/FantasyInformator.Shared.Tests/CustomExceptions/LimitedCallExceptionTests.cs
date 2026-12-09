@@ -1,4 +1,3 @@
-using System.Reflection;
 using FantasyInformator.Shared.CustomExceptions;
 
 namespace FantasyInformator.Shared.Tests.CustomExceptions;
@@ -10,18 +9,16 @@ namespace FantasyInformator.Shared.Tests.CustomExceptions;
 public class LimitedCallExceptionTests
 {
     /// <summary>
-    /// Checks that each public constructor without a call name is marked obsolete as an error, so calling it gives a
-    /// build error.
+    /// Checks that every public constructor takes a call name, so no exception is made without one.
     /// </summary>
     [TestMethod]
-    public void Constructors_ShouldGiveBuildError_WhenTheyTakeNoCallName()
+    public void Constructors_ShouldTakeCallName_WhenTheyArePublic()
     {
-        var constructorsWithoutBuildError = typeof(LimitedCallException)
+        var constructorsWithoutCallName = typeof(LimitedCallException)
             .GetConstructors()
-            .Where(constructor => !constructor.GetParameters().Any(parameter => parameter.Name == "callName"))
-            .Where(constructor => constructor.GetCustomAttribute<ObsoleteAttribute>() is not { IsError: true })
+            .Where(constructor => !Array.Exists(constructor.GetParameters(), parameter => parameter.Name == "callName"))
             .ToList();
 
-        Assert.IsEmpty(constructorsWithoutBuildError);
+        Assert.IsEmpty(constructorsWithoutCallName);
     }
 }

@@ -1,12 +1,11 @@
 namespace FantasyInformator.Service.Sleeper.Services.Models;
 
 /// <summary>
-/// One player of <c>GET /players/nfl</c>, an object keyed by player id, with only the fields the application uses.
+/// One player of the answer of <c>GET /players/nfl</c>, with only the fields the application uses, and without its
+/// player id, which is the key of the player in the answer.
 /// </summary>
 internal class Player
 {
-    public string PlayerId { get; set; } = string.Empty;
-
     public string FirstName { get; set; } = string.Empty;
 
     public string LastName { get; set; } = string.Empty;

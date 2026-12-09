@@ -47,7 +47,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
 
         var databaseModels = CreateDatabaseModels(changes.Select(change => change.Model));
 
-        return databaseWriteService.SaveAll<TDatabaseModel>(
+        return databaseWriteService.SaveAll(
             [.. changes.Zip(databaseModels, (change, databaseModel) => (change.Action, databaseModel))],
             cancellationToken);
     }
@@ -67,6 +67,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
         TrackingState.New => SaveAction.Add,
         TrackingState.Pending => SaveAction.Update,
         TrackingState.Deleted => SaveAction.Delete,
+        TrackingState.Unchanged => SaveAction.Skip,
         _ => SaveAction.Skip,
     };
 }

@@ -102,10 +102,7 @@ public sealed record MapGeneratorArguments
         var modelsAssemblyPath = FindValueOrNull(values, ModelsName);
         var lookupPath = FindValueOrNull(values, LookupName);
 
-        if (modelsAssemblyPath is null && lookupPath is null)
-        {
-            throw new MapGeneratorException($"{ModelsName} or {LookupName} is required.");
-        }
+        ThrowIfModelsAndLookupMissing(modelsAssemblyPath, lookupPath);
 
         return new()
         {
@@ -147,6 +144,14 @@ public sealed record MapGeneratorArguments
         if (!values.TryAdd(name, value))
         {
             throw new MapGeneratorException($"{name} is given more than once.");
+        }
+    }
+
+    private static void ThrowIfModelsAndLookupMissing(string? modelsAssemblyPath, string? lookupPath)
+    {
+        if (modelsAssemblyPath is null && lookupPath is null)
+        {
+            throw new MapGeneratorException($"{ModelsName} or {LookupName} is required.");
         }
     }
 

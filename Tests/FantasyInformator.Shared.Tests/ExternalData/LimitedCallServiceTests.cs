@@ -46,10 +46,10 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns the mapped data of the external call when its call name isn't in the settings.
+    /// Checks that the service returns the data of the external call when its call name isn't in the settings.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnMappedData_WhenCallNameIsNotInSettings()
+    public async Task GetDataAsync_ShouldReturnData_WhenCallNameIsNotInSettings()
     {
         var result = await _service.GetTextLengthsAsync(testContext.CancellationToken);
 
@@ -99,14 +99,35 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that the service returns the data of the external call when the timespan has passed since the
+    /// last call.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldReturnData_WhenTimespanHasPassed()
+    {
+        SetLastCall(TimeSpan.FromDays(2));
+
+        var result = await _service.GetTextLengthsAsync(testContext.CancellationToken);
+
+        Assert.IsNotNull(result);
+        Assert.AreSequenceEqual(_texts.Select(text => text.Length).ToList(), result.Value.Data);
+    }
+
+    /// <summary>
     /// Adds the call name with a timespan of 1 day to the settings, and lets the register give a last call of 1
     /// minute ago.
     /// </summary>
-    private void SetLastCallWithinTimespan()
+    private void SetLastCallWithinTimespan() => SetLastCall(TimeSpan.FromMinutes(1));
+
+    /// <summary>
+    /// Adds the call name with a timespan of 1 day to the settings, and lets the register give a last call of
+    /// <paramref name="timeSinceLastCall"/> ago.
+    /// </summary>
+    private void SetLastCall(TimeSpan timeSinceLastCall)
     {
         _sharedSettings.LimitedCalls.Add(
             new LimitedCallSettings { CallName = CallName, Timespan = TimeSpan.FromDays(1) });
-        var lastCallUtc = DateTime.UtcNow.AddMinutes(-1);
+        var lastCallUtc = DateTime.UtcNow - timeSinceLastCall;
         _ = _limitedCallRegister.TryGetLastCallTime(CallName, out Arg.Any<DateTime>()).Returns(callInfo =>
         {
             callInfo[1] = lastCallUtc;
@@ -115,8 +136,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// A limited-call service whose external call gives <paramref name="texts"/> and whose mapping gives their
-    /// lengths.
+    /// A limited-call service whose external call gives the lengths of <paramref name="texts"/>.
     /// </summary>
     private sealed class TextLengthService(
         IReadOnlyList<string> texts,
@@ -127,9 +147,8 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     {
         public Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> GetTextLengthsAsync(
             CancellationToken cancellationToken) =>
-            GetDataAsync<IReadOnlyList<string>, int>(
-                _ => Task.FromResult(texts),
-                unmapped => [.. unmapped.Select(text => text.Length)],
+            GetDataAsync(
+                _ => Task.FromResult<IReadOnlyList<int>>([.. texts.Select(text => text.Length)]),
                 cancellationToken);
     }
 }

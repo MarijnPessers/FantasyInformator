@@ -14,13 +14,12 @@ namespace FantasyInformator.Service.Sleeper;
 
 internal static class PlayerMapExtensions
 {
-    public static void Map(this SleeperModels.Player input, out Player model) =>
-        model = global::FantasyInformator.Service.Sleeper.Mappers.Support.SleeperMapLookup.Player.Map(input);
+    public static List<PlayerPosition> Map(this SleeperModels.Player input) =>
+        global::FantasyInformator.Service.Sleeper.Mappers.Support.SleeperMapLookup.PlayerPositions.Map(input);
 
-    public static void Map(
-        this global::System.Collections.Generic.IEnumerable<SleeperModels.Player> inputs,
-        out global::System.Collections.Generic.IEnumerable<Player> models) =>
-        models = global::FantasyInformator.Service.Sleeper.Mappers.Support.SleeperMapLookup.Player.Map(inputs);
+    public static global::System.Collections.Generic.IEnumerable<List<PlayerPosition>> Map(
+        this global::System.Collections.Generic.IEnumerable<SleeperModels.Player> inputs) =>
+        global::FantasyInformator.Service.Sleeper.Mappers.Support.SleeperMapLookup.PlayerPositions.Map(inputs);
 
     public static void Map(this SleeperModels.Player input, out List<PlayerPosition> model) =>
         model = global::FantasyInformator.Service.Sleeper.Mappers.Support.SleeperMapLookup.PlayerPositions.Map(input);

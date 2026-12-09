@@ -1,4 +1,5 @@
 using FantasyInformator.Domain.Players;
+using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Service.Sleeper.Services.Interfaces;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
@@ -13,6 +14,7 @@ namespace FantasyInformator.Service.Sleeper.Services;
 /// Gets players from Sleeper.
 /// </summary>
 internal class PlayerService(
+    IHttpClientFactory httpClientFactory,
     IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
     INoticeBoard noticeBoard)
@@ -23,24 +25,25 @@ internal class PlayerService(
         CancellationToken cancellationToken) =>
         GetDataAsync(
             GetSleeperPlayersAsync,
-            MapPlayers,
             cancellationToken);
 
-    /// <inheritdoc/>
-    public Task<IReadOnlyList<GameAppearance>> GetWeekStatsAsync(
-        int season,
-        int week,
-        IReadOnlyCollection<string> positions,
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
-
-    private static Task<IReadOnlyList<SleeperModels.Player>> GetSleeperPlayersAsync(
-        CancellationToken cancellationToken) =>
-        throw new NotImplementedException("Step 12: the external call.");
-
-    private static IReadOnlyList<Player> MapPlayers(IReadOnlyList<SleeperModels.Player> players)
+    /// <summary>
+    /// Makes the players call and maps its players.
+    /// </summary>
+    private async Task<IReadOnlyList<Player>> GetSleeperPlayersAsync(
+        CancellationToken cancellationToken)
     {
-        players.Map(out IEnumerable<Player> mappedPlayers);
+        var players = await httpClientFactory.GetSleeperJsonAsync<Dictionary<string, SleeperModels.Player>>(
+            "players/nfl",
+            cancellationToken);
+
+        if (players is null)
+        {
+            return [];
+        }
+
+        var playersWithPlayerId = players.Select(player => (PlayerId: player.Key, Player: player.Value));
+        playersWithPlayerId.Map(out IEnumerable<Player> mappedPlayers);
 
         return [.. mappedPlayers];
     }

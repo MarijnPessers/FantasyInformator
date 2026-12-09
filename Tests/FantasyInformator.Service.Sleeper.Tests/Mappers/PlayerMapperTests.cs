@@ -15,15 +15,17 @@ public class PlayerMapperTests
     private const string UnknownStatus = "SomeOtherStatus";
 
     private Fixture _fixture = null!;
+    private string _playerId = null!;
     private PlayerMapper _mapper = null!;
 
     /// <summary>
-    /// Makes the Fixture and the mapper.
+    /// Makes the Fixture, a player id and the mapper.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         _fixture = new Fixture();
+        _playerId = _fixture.Create<string>();
         _mapper = new PlayerMapper();
     }
 
@@ -35,9 +37,9 @@ public class PlayerMapperTests
     {
         var player = _fixture.Create<SleeperModels.Player>();
 
-        var result = _mapper.Map(player);
+        var result = _mapper.Map((_playerId, player));
 
-        Assert.AreEqual(player.PlayerId, result.ExternalId);
+        Assert.AreEqual(_playerId, result.ExternalId);
         Assert.AreEqual($"{player.FirstName} {player.LastName}", result.Name);
         Assert.AreEqual(player.Team, result.CurrentNflTeam!.ExternalId);
     }
@@ -51,7 +53,7 @@ public class PlayerMapperTests
         var player = _fixture.Create<SleeperModels.Player>();
         player.Team = null;
 
-        var result = _mapper.Map(player);
+        var result = _mapper.Map((_playerId, player));
 
         Assert.IsNull(result.CurrentNflTeam);
     }
@@ -63,9 +65,8 @@ public class PlayerMapperTests
     public void Map_ShouldThrow_WhenPlayerIdIsEmpty()
     {
         var player = _fixture.Create<SleeperModels.Player>();
-        player.PlayerId = string.Empty;
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(player));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map((string.Empty, player)));
     }
 
     /// <summary>
@@ -77,7 +78,7 @@ public class PlayerMapperTests
         var player = _fixture.Create<SleeperModels.Player>();
         player.Team = string.Empty;
 
-        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(player));
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map((_playerId, player)));
     }
 
     /// <summary>
@@ -100,7 +101,7 @@ public class PlayerMapperTests
         var player = _fixture.Create<SleeperModels.Player>();
         player.InjuryStatus = injuryStatus;
 
-        var result = _mapper.Map(player);
+        var result = _mapper.Map((_playerId, player));
 
         Assert.AreEqual(expectedStatus, result.InjuryStatus);
         Assert.AreEqual(expectedIrEligible, result.IsIrEligible);

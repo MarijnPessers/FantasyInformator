@@ -16,10 +16,11 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Any failure of a database call (an exception) pins a Critical notice, generic for all database calls, so the application is marked broken.
 - A read that expects exactly 1 result: 0 results gives a Critical notice; more than 1 uses the first and pins an Error notice. (The `LastApiCall` read always gives a time: see step 7.)
 - Only external calls (API and database) get a generic try wrapper that catches timeouts and cancels, pins a Warning notice, and returns `null` or `false`, depending on the call.
-- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the call name. It lives in Shared. Its constructors without a call name are `[Obsolete]` as an error, so using one doesn't build. A test checks that.
+- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the call name. It lives in Shared. It has no constructor without a call name (CA1032 is off in `.editorconfig` for that reason). A test checks that.
 - Every service call returns a tuple: the list and a timestamp. The method that makes the tuple fills the timestamp: the file's timestamp when the data came from a file, else `DateTime.UtcNow`.
 - Notices get a new field `Data` (a string, nearly always `null`). The Error page shows it as a block below the lowest block (like the exception and stack trace). Each block (exception, stack trace, data) gets a copy icon at the top right, and there is a clickable copy icon behind the trace ID; each puts its content on the clipboard (the icon Claude's chat shows on code blocks).
 - No `GetPlayers` after a fetch; only when it is ever needed.
+- Work only on the next step. Never suggest anything not needed yet. When a step needs part of a feature, build only that part.
 
 ## Settings (`appsettings.json`)
 
@@ -117,7 +118,9 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - ✅ The generic tuple method, steps 3, 4 and 5
   - ✅ Step 10, with the `Timespan` setting
   - ✅ Step 11, with Shared's `Texts.resx`
-  - Step 3alt (after step 13 writes the file), steps 12 to 15 and 23, the startup file check, the settings check at startup
+  - ✅ Step 12, with the HTTP client and the `Sleeper` setting `BaseUrl`
+  - Step 12alt
+  - Step 3alt (after step 13 writes the file), steps 13 to 15 and 23, the startup file check, the settings check at startup
 - Logic:
   - ✅ `ImportAllPlayersAsync` steps 1 and 2
   - ✅ Steps 6, 8 and 9: `LimitedCallProxy`

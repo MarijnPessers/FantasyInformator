@@ -40,7 +40,8 @@ internal static class SleeperMapLookup
 
     public static OneWayMapper<SleeperModels.Game, Game> Game { get; } = new GameMapper();
 
-    public static OneWayMapper<SleeperModels.Player, Player> Player { get; } = new PlayerMapper();
+    public static OneWayMapper<(string PlayerId, SleeperModels.Player Player), Player> Player { get; } =
+        new PlayerMapper();
 
     public static OneWayMapper<SleeperModels.Player, List<PlayerPosition>> PlayerPositions { get; } =
         new PlayerPositionsMapper();

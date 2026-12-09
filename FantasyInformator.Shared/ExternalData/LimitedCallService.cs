@@ -22,9 +22,8 @@ public abstract class LimitedCallService(
         CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
 
     /// <inheritdoc/>
-    protected override async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<TUnmapped, T>(
-        Func<CancellationToken, Task<TUnmapped>> externalCall,
-        Func<TUnmapped, IReadOnlyList<T>> map,
+    protected override async Task<(IReadOnlyList<T> Data, DateTime Timestamp)?> GetDataAsync<T>(
+        Func<CancellationToken, Task<IReadOnlyList<T>>> externalCall,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
@@ -55,10 +54,8 @@ public abstract class LimitedCallService(
 
                 return null;
             }
-
-            throw new NotImplementedException("Step 12: make the external call.");
         }
 
-        return await base.GetDataAsync(externalCall, map, cancellationToken, methodName);
+        return await base.GetDataAsync(externalCall, cancellationToken, methodName);
     }
 }

@@ -78,7 +78,7 @@ public class MapMethodsTests
         new()
         {
             ModelsAssemblyPath = "Shop.Domain.dll",
-            ModelBaseClass = typeof(ModelBase).FullName!,
+            ModelBaseClass = typeof(ModelBase).FullName,
             Prefix = string.Empty,
             Suffix = "Db",
             OtherModelsNamespace = "Shop.Database.Models",

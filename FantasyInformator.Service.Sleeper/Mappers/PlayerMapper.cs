@@ -6,28 +6,29 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Mappers;
 
 /// <summary>
-/// Copies a Sleeper player into a <see cref="Player"/> with a team stub that holds only the <c>ExternalId</c>, and
-/// throws when its player id or team code is empty.
+/// Copies a Sleeper player and its player id into a <see cref="Player"/> with a team stub that holds only the
+/// <c>ExternalId</c>, and throws when its player id or team code is empty. Sleeper gives the player id as the key of
+/// the player in its answer, not as a field of the player, so the key is part of the input.
 /// </summary>
-internal sealed class PlayerMapper : SleeperMapper<SleeperModels.Player, Player>
+internal sealed class PlayerMapper : SleeperMapper<(string PlayerId, SleeperModels.Player Player), Player>
 {
-    protected override Player CreateCopy(SleeperModels.Player input)
+    protected override Player CreateCopy((string PlayerId, SleeperModels.Player Player) input)
     {
         ArgumentException.ThrowIfNullOrEmpty(input.PlayerId);
 
-        if (input.Team is not null)
+        if (input.Player.Team is not null)
         {
-            ArgumentException.ThrowIfNullOrEmpty(input.Team);
+            ArgumentException.ThrowIfNullOrEmpty(input.Player.Team);
         }
 
         return new()
         {
             ExternalId = input.PlayerId,
-            Name = $"{input.FirstName} {input.LastName}".Trim(),
-            CurrentNflTeam = input.Team is null
+            Name = $"{input.Player.FirstName} {input.Player.LastName}".Trim(),
+            CurrentNflTeam = input.Player.Team is null
             ? null
-            : new NflTeam { ExternalId = input.Team },
-            InjuryStatus = InjuryStatuses.ToInjuryStatus(input.InjuryStatus),
+            : new NflTeam { ExternalId = input.Player.Team },
+            InjuryStatus = InjuryStatuses.ToInjuryStatus(input.Player.InjuryStatus),
         };
     }
 }

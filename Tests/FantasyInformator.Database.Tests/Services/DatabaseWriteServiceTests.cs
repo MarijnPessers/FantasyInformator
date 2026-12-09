@@ -49,7 +49,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll<PlayerDb>([(SaveAction.Add, player)], testContext.CancellationToken);
+        await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(player.Id);
         Assert.IsNotNull(saved);
@@ -67,7 +67,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(id, "Old name");
         var player = CreatePlayer(id);
 
-        await _service.SaveAll<PlayerDb>([(SaveAction.Update, player)], testContext.CancellationToken);
+        await _service.SaveAll([(SaveAction.Update, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(id);
         Assert.IsNotNull(saved);
@@ -86,7 +86,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(id, "Saquon Barkley");
         var player = CreatePlayer(id);
 
-        await _service.SaveAll<PlayerDb>([(SaveAction.Delete, player)], testContext.CancellationToken);
+        await _service.SaveAll([(SaveAction.Delete, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(id));
     }
@@ -102,7 +102,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(databaseId, "Old name");
         var player = CreatePlayer(Guid.Empty);
 
-        await _service.SaveAll<PlayerDb>([(SaveAction.Add, player)], testContext.CancellationToken);
+        await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(databaseId);
         Assert.IsNotNull(saved);
@@ -119,7 +119,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll<PlayerDb>([(SaveAction.Skip, player)], testContext.CancellationToken);
+        await _service.SaveAll([(SaveAction.Skip, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(player.Id));
     }

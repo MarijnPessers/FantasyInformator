@@ -23,10 +23,9 @@ public static class LogicServiceCollectionExtensions
         /// </summary>
         public IServiceCollection AddLogicServices(IConfiguration configuration)
         {
-            _ = services.AddDatabaseOptions(configuration);
             _ = services.AddSharedOptions(configuration);
-            _ = services.AddDatabaseServices();
-            _ = services.AddSleeperServices();
+            _ = services.AddDatabaseOptions(configuration).AddDatabaseServices();
+            _ = services.AddSleeperOptions(configuration).AddSleeperServices();
             // Wraps each Sleeper service in a LimitedCallProxy, so it only works after AddSleeperServices has
             // registered them.
             WrapInLimitedCallProxies(services, typeof(SleeperServiceCollectionExtensions).Assembly);

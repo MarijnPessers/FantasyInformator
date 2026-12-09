@@ -24,6 +24,7 @@ Every rule is on through `<AnalysisLevel>latest-all</AnalysisLevel>` in each `.c
 | Rule | Files | Severity |
 |------|-------|----------|
 | CA1002 | `*.{cs,razor}` | none |
+| CA1032 | `*.{cs,razor}` | none |
 | CA1034 | `*.{cs,razor}` | none |
 | CA1062 | `*.{cs,razor}` | none |
 | CA1515 | `*.{cs,razor}` | none |
