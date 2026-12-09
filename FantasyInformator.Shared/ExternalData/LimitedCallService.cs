@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -16,10 +18,14 @@ namespace FantasyInformator.Shared.ExternalData;
 public abstract class LimitedCallService(
     IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
+    ITextFileWriter textFileWriter,
     INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
 {
     private static readonly CompositeFormat LimitedCallTooSoonFormat =
         CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
+
+    private static readonly CompositeFormat LimitedCallDataWriteFailedFormat =
+        CompositeFormat.Parse(Texts.LimitedCallDataWriteFailedMessage);
 
     /// <inheritdoc/>
     protected override async Task<(TRaw? Data, DateTime Timestamp)?> GetDataAsync<TRaw>(
@@ -57,6 +63,56 @@ public abstract class LimitedCallService(
             }
         }
 
-        return await base.GetDataAsync(externalCall, cancellationToken, methodName);
+        var result = await base.GetDataAsync(externalCall, cancellationToken, methodName);
+
+        return limitedCallSettings is null || result is null
+            ? result
+            : await WriteDataFileOrNullAsync(callName, result.Value, cancellationToken);
     }
+
+    /// <summary>
+    /// Writes the data of a limited call to its file, <c>&lt;call name&gt;.json</c> in the limited-call data folder, and
+    /// adds the call name to the limited calls with unsaved data. Returns <paramref name="result"/>. When the write
+    /// fails, it pins a critical notice that holds the JSON in its data and returns <see langword="null"/>.
+    /// </summary>
+    private async Task<(TRaw? Data, DateTime Timestamp)?> WriteDataFileOrNullAsync<TRaw>(
+        string callName,
+        (TRaw? Data, DateTime Timestamp) result,
+        CancellationToken cancellationToken)
+    {
+        var json = JsonSerializer.Serialize(new LimitedCallFile<TRaw>(result.Timestamp, result.Data));
+        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callName}.json");
+
+        try
+        {
+            await textFileWriter.WriteAsync(path, json, cancellationToken);
+        }
+        catch (IOException exception)
+        {
+            PinDataWriteFailed(callName, path, json, exception);
+
+            return null;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            PinDataWriteFailed(callName, path, json, exception);
+
+            return null;
+        }
+
+        limitedCallRegister.AddLimitedCallWithUnsavedData(callName);
+
+        return result;
+    }
+
+    private void PinDataWriteFailed(string callName, string path, string json, Exception exception) =>
+        PinNotice(new Notice(
+            NoticeLevel.Critical,
+            Texts.LimitedCallDataWriteFailedHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallDataWriteFailedFormat, callName, path),
+            ShowToUser: true,
+            exception)
+        {
+            Data = json,
+        });
 }

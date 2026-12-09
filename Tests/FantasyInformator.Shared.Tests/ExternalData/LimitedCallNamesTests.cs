@@ -1,4 +1,5 @@
 using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.Shared.Settings;
@@ -67,8 +68,9 @@ public sealed class LimitedCallNamesTests
     public sealed class TestLimitedCallService(
         IOptions<SharedSettings> sharedSettings,
         ILimitedCallRegister limitedCallRegister,
+        ITextFileWriter textFileWriter,
         INoticeBoard noticeBoard)
-        : LimitedCallService(sharedSettings, limitedCallRegister, noticeBoard)
+        : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard)
     {
         [LimitedCall]
         public static Task GetDecoratedAsync() => Task.CompletedTask;

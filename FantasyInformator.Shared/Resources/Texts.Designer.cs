@@ -79,6 +79,24 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Limited-call data not written.
+        /// </summary>
+        public static string LimitedCallDataWriteFailedHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallDataWriteFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The data of {0} could not be written to {1}. The data is in the data of this notice..
+        /// </summary>
+        public static string LimitedCallDataWriteFailedMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataWriteFailedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited call.
         /// </summary>
         public static string LimitedCallTooSoonHeader {

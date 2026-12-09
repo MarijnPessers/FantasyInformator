@@ -2,6 +2,7 @@ using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Service.Sleeper.Services.Interfaces;
 using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.Shared.Settings;
@@ -17,8 +18,9 @@ internal class PlayerService(
     IHttpClientFactory httpClientFactory,
     IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
+    ITextFileWriter textFileWriter,
     INoticeBoard noticeBoard)
-    : LimitedCallService(sharedSettings, limitedCallRegister, noticeBoard), IPlayerService
+    : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard), IPlayerService
 {
     /// <inheritdoc/>
     [LimitedCall]
