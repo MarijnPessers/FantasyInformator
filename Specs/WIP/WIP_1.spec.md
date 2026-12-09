@@ -113,7 +113,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - ✅ `LimitedCallException` in Shared.
 - The generic try wrapper for external calls (timeouts and cancels give a Warning notice, `null` or `false`).
 - The generic database failure handling (Critical notice), the read-1 rule, the transaction wrapper and the context overload of the normal saves.
-- `Notice.Data`, the Data block on the Error page, and the copy icons.
+- ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
 - Services:
   - ✅ The generic tuple method, steps 3, 4 and 5
   - ✅ Step 10, with the `Timespan` setting

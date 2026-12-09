@@ -47,6 +47,10 @@ public partial class Error
 
     private string? StackTrace => Notice?.StackTrace ?? Exception?.StackTrace;
 
+    private bool ShowData => !string.IsNullOrEmpty(Data);
+
+    private string? Data => Notice?.Data;
+
     protected override void OnParametersSet()
     {
         if (Notice is null)

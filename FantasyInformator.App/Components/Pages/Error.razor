@@ -1,4 +1,5 @@
 ﻿@page "/Error"
+@using FantasyInformator.App.Components.Controls
 @using FantasyInformator.App.Resources
 
 <PageTitle>@Texts.ErrorPageTitle</PageTitle>
@@ -12,7 +13,10 @@
             @if (ShowRequestId)
             {
                 <dt class="font-semibold">@Texts.ErrorRequestIdLabel</dt>
-                <dd><code>@RequestId</code></dd>
+                <dd class="flex items-center gap-1">
+                    <code>@RequestId</code>
+                    <CopyButton Text="@(RequestId!)" />
+                </dd>
             }
 
             <dt class="font-semibold">@Texts.ErrorCreatedLabel</dt>
@@ -28,13 +32,34 @@
         @if (ShowException)
         {
             <h3 class="mt-6 text-sm font-semibold text-dls-gray-300">@Texts.ErrorExceptionLabel</h3>
-            <pre class="mt-1 overflow-auto rounded-lg bg-dls-gray-800 p-4 font-mono text-xs break-words whitespace-pre-wrap text-dls-gray-300">@ExceptionText</pre>
+            <div class="relative mt-1">
+                <pre class="overflow-auto rounded-lg bg-dls-gray-800 p-4 pr-12 font-mono text-xs break-words whitespace-pre-wrap text-dls-gray-300">@ExceptionText</pre>
+                <div class="absolute top-2 right-2">
+                    <CopyButton Text="@(ExceptionText!)" />
+                </div>
+            </div>
         }
 
         @if (ShowStackTrace)
         {
             <h3 class="mt-6 text-sm font-semibold text-dls-gray-300">@Texts.ErrorStackTraceLabel</h3>
-            <pre class="mt-1 overflow-auto rounded-lg bg-dls-gray-800 p-4 font-mono text-xs break-words whitespace-pre-wrap text-dls-gray-300">@StackTrace</pre>
+            <div class="relative mt-1">
+                <pre class="overflow-auto rounded-lg bg-dls-gray-800 p-4 pr-12 font-mono text-xs break-words whitespace-pre-wrap text-dls-gray-300">@StackTrace</pre>
+                <div class="absolute top-2 right-2">
+                    <CopyButton Text="@(StackTrace!)" />
+                </div>
+            </div>
+        }
+
+        @if (ShowData)
+        {
+            <h3 class="mt-6 text-sm font-semibold text-dls-gray-300">@Texts.ErrorDataLabel</h3>
+            <div class="relative mt-1">
+                <pre class="overflow-auto rounded-lg bg-dls-gray-800 p-4 pr-12 font-mono text-xs break-words whitespace-pre-wrap text-dls-gray-300">@Data</pre>
+                <div class="absolute top-2 right-2">
+                    <CopyButton Text="@(Data!)" />
+                </div>
+            </div>
         }
     </div>
 </div>

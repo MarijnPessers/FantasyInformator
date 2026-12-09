@@ -1,0 +1,10 @@
+@using FantasyInformator.App.Components.Svg
+@using FantasyInformator.App.Resources
+
+<button type="button"
+        class="cursor-pointer rounded-md p-1 text-dls-gray-300 hover:bg-dls-gray-600 hover:text-white"
+        title="@Texts.CopyButtonTitle"
+        aria-label="@Texts.CopyButtonTitle"
+        @onclick="CopyAsync">
+    <CopyIcon />
+</button>

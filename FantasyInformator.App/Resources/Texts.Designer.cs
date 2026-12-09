@@ -70,6 +70,33 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Copy.
+        /// </summary>
+        public static string CopyButtonTitle {
+            get {
+                return ResourceManager.GetString("CopyButtonTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy failed.
+        /// </summary>
+        public static string CopyFailedHeader {
+            get {
+                return ResourceManager.GetString("CopyFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The text couldn&apos;t be put on the clipboard..
+        /// </summary>
+        public static string CopyFailedMessage {
+            get {
+                return ResourceManager.GetString("CopyFailedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
         public static string DefaultSpinnerMessage {
@@ -93,6 +120,15 @@ namespace FantasyInformator.App.Resources {
         public static string ErrorCreatedLabel {
             get {
                 return ResourceManager.GetString("ErrorCreatedLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Data.
+        /// </summary>
+        public static string ErrorDataLabel {
+            get {
+                return ResourceManager.GetString("ErrorDataLabel", resourceCulture);
             }
         }
 

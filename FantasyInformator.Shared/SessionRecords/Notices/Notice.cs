@@ -15,6 +15,12 @@ public record Notice(
     public DateTime CreatedUtc { get; init; } = DateTime.UtcNow;
 
     /// <summary>
+    /// The data that goes with the notice, such as the JSON that couldn't be written to a file, or
+    /// <see langword="null"/> when there is none.
+    /// </summary>
+    public string? Data { get; init; }
+
+    /// <summary>
     /// The name of the action that was running when the notice was made, or <see langword="null"/> when none was.
     /// </summary>
     public string? ActionName { get; } = Activity.Current?.OperationName;

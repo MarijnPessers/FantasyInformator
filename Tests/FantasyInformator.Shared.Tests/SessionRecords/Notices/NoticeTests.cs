@@ -86,6 +86,30 @@ public class NoticeTests
         Assert.IsNull(notice.ActionName);
     }
 
+    /// <summary>
+    /// Checks that a new notice has no data when none is set.
+    /// </summary>
+    [TestMethod]
+    public void Data_ShouldBeNull_WhenNotSet()
+    {
+        var notice = CreateNotice();
+
+        Assert.IsNull(notice.Data);
+    }
+
+    /// <summary>
+    /// Checks that a notice keeps the data it is made with.
+    /// </summary>
+    [TestMethod]
+    public void Data_ShouldBeTheGivenText_WhenSet()
+    {
+        var data = _fixture.Create<string>();
+
+        var notice = CreateNotice() with { Data = data };
+
+        Assert.AreEqual(data, notice.Data);
+    }
+
     private Notice CreateNotice() =>
         new(
             _fixture.Create<NoticeLevel>(),

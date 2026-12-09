@@ -16,6 +16,18 @@
     <value>Connecting to database</value>
     <comment>Spinner text while the wake-up call at startup runs. The spinner adds the moving dots. --- MainLayout.razor.cs</comment>
   </data>
+  <data name="CopyButtonTitle" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Tooltip and screen reader text of the button that puts a text on the clipboard. --- CopyButton.razor</comment>
+  </data>
+  <data name="CopyFailedHeader" xml:space="preserve">
+    <value>Copy failed</value>
+    <comment>Header of the warning when a text couldn't be put on the clipboard. --- CopyButton.razor.cs</comment>
+  </data>
+  <data name="CopyFailedMessage" xml:space="preserve">
+    <value>The text couldn't be put on the clipboard.</value>
+    <comment>Message of the warning when a text couldn't be put on the clipboard. --- CopyButton.razor.cs</comment>
+  </data>
   <data name="DefaultSpinnerMessage" xml:space="preserve">
     <value>Loading</value>
     <comment>Spinner text when the action that started the spinner gives no text. The spinner adds the moving dots. --- Spinner.razor.cs</comment>
@@ -27,6 +39,10 @@
   <data name="ErrorCreatedLabel" xml:space="preserve">
     <value>Time</value>
     <comment>Label of the time (UTC) a notice was made, on the error page. --- Error.razor</comment>
+  </data>
+  <data name="ErrorDataLabel" xml:space="preserve">
+    <value>Data</value>
+    <comment>Label of the data of a notice, on the error page. --- Error.razor</comment>
   </data>
   <data name="ErrorExceptionLabel" xml:space="preserve">
     <value>Exception</value>
