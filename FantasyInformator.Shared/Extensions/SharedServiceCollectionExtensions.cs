@@ -15,7 +15,7 @@ public static class SharedServiceCollectionExtensions
     {
         /// <summary>
         /// Binds <see cref="SharedSettings"/> and checks it at startup, so a missing Sleeper username stops the start,
-        /// not the first update. Also registers <see cref="LimitedCallNames"/> and <see cref="ITextFileWriter"/> once for
+        /// not the first update. Also registers <see cref="LimitedCallerNames"/> and <see cref="ITextFileWriter"/> once for
         /// the whole application.
         /// </summary>
         public IServiceCollection AddSharedOptions(IConfiguration configuration)
@@ -24,7 +24,7 @@ public static class SharedServiceCollectionExtensions
                 .Bind(configuration.GetSection(SharedSettings.SectionName))
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
-            _ = services.AddSingleton<LimitedCallNames>();
+            _ = services.AddSingleton<LimitedCallerNames>();
             _ = services.AddSingleton<ITextFileWriter, TextFileWriter>();
 
             return services;

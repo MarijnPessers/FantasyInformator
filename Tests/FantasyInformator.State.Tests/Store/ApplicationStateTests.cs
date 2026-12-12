@@ -13,7 +13,7 @@ namespace FantasyInformator.State.Tests.Store;
 [TestClass]
 public class ApplicationStateTests
 {
-    private const string CallName = "TestCallName";
+    private const string CallerName = "TestCallerName";
 
     private static readonly DateTime CalledAtUtc = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
@@ -51,10 +51,10 @@ public class ApplicationStateTests
         var notice = new Notice(NoticeLevel.Critical, "Database", "A waiting file can't be saved.", true, null);
         await _sender.Send(new MarkApplicationBrokenAction(notice), TestContext.CancellationToken);
         await _sender.Send(
-            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [CallName] = CalledAtUtc }),
+            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [CallerName] = CalledAtUtc }),
             TestContext.CancellationToken);
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([CallName]),
+            new UpdateLimitedCallsWithUnsavedDataAction([CallerName]),
             TestContext.CancellationToken);
         var applicationState = _store.GetState<ApplicationState>();
 

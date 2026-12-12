@@ -6,7 +6,7 @@ namespace FantasyInformator.Domain.Administration;
 /// </summary>
 public class LastApiCall
 {
-    public required string CallName { get; set; }
+    public required string CallerName { get; set; }
 
     public DateTime CalledAtUtc { get; set; }
 }

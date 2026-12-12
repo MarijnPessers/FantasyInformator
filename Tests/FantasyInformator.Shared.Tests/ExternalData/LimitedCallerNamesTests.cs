@@ -8,58 +8,58 @@ using Microsoft.Extensions.Options;
 namespace FantasyInformator.Shared.Tests.ExternalData;
 
 /// <summary>
-/// Tests <see cref="LimitedCallNames"/>.
+/// Tests <see cref="LimitedCallerNames"/>.
 /// </summary>
 [TestClass]
-public sealed class LimitedCallNamesTests
+public sealed class LimitedCallerNamesTests
 {
-    private LimitedCallNames _limitedCallNames = null!;
+    private LimitedCallerNames _limitedCallerNames = null!;
 
     /// <summary>
-    /// Makes the object that finds the call names.
+    /// Makes the object that finds the caller names.
     /// </summary>
     [TestInitialize]
-    public void Initialize() => _limitedCallNames = new LimitedCallNames();
+    public void Initialize() => _limitedCallerNames = new LimitedCallerNames();
 
     /// <summary>
-    /// Checks that the call name of a method with <see cref="LimitedCallAttribute"/> is in the list.
+    /// Checks that the caller name of a method with <see cref="LimitedCallAttribute"/> is in the list.
     /// </summary>
     [TestMethod]
-    public void CallNames_ShouldContainCallName_WhenMethodHasAttribute()
+    public void CallerNames_ShouldContainCallerName_WhenMethodHasAttribute()
     {
-        var callName =
+        var callerName =
             $"{typeof(TestLimitedCallService).FullName}.{nameof(TestLimitedCallService.GetDecoratedAsync)}";
 
-        var callNames = _limitedCallNames.CallNames;
+        var callerNames = _limitedCallerNames.CallerNames;
 
-        Assert.Contains(callName, callNames);
+        Assert.Contains(callerName, callerNames);
     }
 
     /// <summary>
-    /// Checks that the call name of a method without <see cref="LimitedCallAttribute"/> is not in the list.
+    /// Checks that the caller name of a method without <see cref="LimitedCallAttribute"/> is not in the list.
     /// </summary>
     [TestMethod]
-    public void CallNames_ShouldNotContainCallName_WhenMethodHasNoAttribute()
+    public void CallerNames_ShouldNotContainCallerName_WhenMethodHasNoAttribute()
     {
-        var callName =
+        var callerName =
             $"{typeof(TestLimitedCallService).FullName}.{nameof(TestLimitedCallService.GetPlainAsync)}";
 
-        var callNames = _limitedCallNames.CallNames;
+        var callerNames = _limitedCallerNames.CallerNames;
 
-        Assert.DoesNotContain(callName, callNames);
+        Assert.DoesNotContain(callerName, callerNames);
     }
 
     /// <summary>
     /// Checks that a second request returns the same list as the first, so the search isn't made again.
     /// </summary>
     [TestMethod]
-    public void CallNames_ShouldReturnSameList_WhenAskedTwice()
+    public void CallerNames_ShouldReturnSameList_WhenAskedTwice()
     {
-        var firstCallNames = _limitedCallNames.CallNames;
+        var firstCallerNames = _limitedCallerNames.CallerNames;
 
-        var secondCallNames = _limitedCallNames.CallNames;
+        var secondCallerNames = _limitedCallerNames.CallerNames;
 
-        Assert.AreSame(firstCallNames, secondCallNames);
+        Assert.AreSame(firstCallerNames, secondCallerNames);
     }
 
     /// <summary>

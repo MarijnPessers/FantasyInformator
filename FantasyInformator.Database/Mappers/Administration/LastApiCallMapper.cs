@@ -16,7 +16,7 @@ internal static class LastApiCallMapper
                 ? null
                 : new AppAdministration.LastApiCall
                 {
-                    CallName = lastApiCall.CallName,
+                    CallerName = lastApiCall.CallerName,
                     CalledAtUtc = lastApiCall.CalledAtUtc,
                 };
     }

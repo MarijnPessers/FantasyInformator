@@ -5,11 +5,12 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ## Words
 
 - Phases: "start" (steps 1 to 3), "getting limited-call data" (4 to 9), "fetching data" (10 to 12), "securing data" (13), "creating usable data" (14 and 15), "saving the data" (16 to 22), "cleanup" (23 and 24).
-- Call name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The call name is the key in the cache, `LastApiCall`, and the file name (`<call name>.json`).
+- Caller name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The caller name is the key in the cache, `LastApiCall`, and the file name (`<caller name>.json`).
 - Timestamp: always a UTC time.
+- `ImportedData<T>`: what every service returns, or `null` when it failed. In Shared. It holds `Data` (`IReadOnlyList<T>`), `Timestamp` and `CallerName` (always filled), so the caller name travels with the data from the service, through Logic, to the Database; Logic never needs to know it.
 - Limited-call: a call that may only be made once per timeout (such as the players call, once a day).
 - `[LimitedCall(<timeout in milliseconds>)]`: marks a service method as a limited call and holds its `Timeout`, 1 day when left out (the Sleeper players call: `[LimitedCall]`). It is the only place a limited call is declared; everything else is derived from it.
-- The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per call name and the call names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting call names).
+- The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per caller name and the caller names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting caller names).
 
 ## Rules that apply everywhere
 
@@ -17,8 +18,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Any failure of a database call (an exception) pins a Critical notice, generic for all database calls, so the application is marked broken.
 - A read that expects exactly 1 result: 0 results gives a Critical notice; more than 1 uses the first and pins an Error notice. (The `LastApiCall` read always gives a time: see step 7.)
 - Only external calls (API and database) get a generic try wrapper that catches timeouts and cancels, pins a Warning notice, and returns `null` or `false`, depending on the call.
-- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the call name. It lives in Shared. It has no constructor without a call name (CA1032 is off in `.editorconfig` for that reason). A test checks that.
-- Every service call returns a tuple: the list and a timestamp. The method that makes the tuple fills the timestamp: the file's timestamp when the data came from a file, else `DateTime.UtcNow`.
+- `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the caller name. It lives in Shared. It has no constructor without a caller name (CA1032 is off in `.editorconfig` for that reason). A test checks that.
+- Every service call returns `ImportedData<T>` or `null`. The method that makes it fills the timestamp: the file's timestamp when the data came from a file, else `DateTime.UtcNow`.
 - Notices get a new field `Data` (a string, nearly always `null`). The Error page shows it as a block below the lowest block (like the exception and stack trace). Each block (exception, stack trace, data) gets a copy icon at the top right, and there is a clickable copy icon behind the trace ID; each puts its content on the clipboard (the icon Claude's chat shows on code blocks).
 - No `GetPlayers` after a fetch; only when it is ever needed.
 - Work only on the next step. Never suggest anything not needed yet. When a step needs part of a feature, build only that part.
@@ -33,10 +34,10 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ### Start
 
 1. A state handler calls `ImportAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
-2. Logic calls a method on a service, here the Sleeper player service. It gets the tuple or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
+2. Logic calls a method on a service, here the Sleeper player service. It gets `ImportedData<T>` or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
 3. The service checks whether its method has `[LimitedCall]`. No: go to step 12 (the external call). Yes: go on to step 3alt.
 
-3alt (limited-call only). The service looks for `<call name>.json` in `LimitedCallDataFolder`.
+3alt (limited-call only). The service looks for `<caller name>.json` in `LimitedCallDataFolder`.
 
 - Found: a Warning notice that waiting data is going to be saved, with how old the data is, so we can tell if a new fetch is needed afterwards. Read the file and go on to step 14 with its data and `Timestamp`. The cache check and the interval check are skipped.
 - Not found: step 4.
@@ -44,10 +45,10 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ### Getting limited-call data
 
-4. The service reads the last-call time of its call name from the Shared object. Found: go on to step 10. Not found: step 5.
-5. The service throws `LimitedCallException` with its call name.
-6. The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that call name.
-7. The Database reads the call name's `LastApiCall` record. `CallName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
+4. The service reads the last-call time of its caller name from the Shared object. Found: go on to step 10. Not found: step 5.
+5. The service throws `LimitedCallException` with its caller name.
+6. The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that caller name.
+7. The Database reads the caller name's `LastApiCall` record. `CallerName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
 8. The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see line 16) with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
 9. Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
 
@@ -59,32 +60,32 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ### Securing data
 
-13. Right after the answer, before mapping, the service writes `<call name>.json`: an object with `Timestamp` (the time the object was made) and `Data` (the unmapped data). It adds the call name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
+13. Right after the answer, before mapping, the service writes `<caller name>.json`: an object with `Timestamp` (the time the object was made) and `Data` (the unmapped data). It adds the caller name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
 
 ### Creating usable data
 
 14. The service maps the unmapped data to models. When mapping fails: an Error notice, `null` back, the file stays.
-15. The service returns the tuple: the list and the timestamp.
+15. The service returns `ImportedData<T>`: the list, the timestamp and its caller name.
 
 ### Saving the data
 
-16. Logic calls a custom save on the Database with the list and the timestamp.
-17. The Database finds the call name that its save method belongs to. ❌ How it does that, generically, is not decided yet.
+16. Logic passes the `ImportedData<T>` to a save on the Database.
+17. The Database takes the caller name from `ImportedData<T>.CallerName`. It stores a last-call time for every save of `ImportedData<T>`, limited call or not.
 18. It reads all existing records of that model.
 19. It compares by `ExternalId` and sets the status on the received list: new, updated (mismatching data) or unchanged. The existing list is not needed after this; only new and updated records go to the database.
-20. It writes those records and the `LastApiCall` time (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
+20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
 21. After the commit it puts the timestamp in the Shared object. When that fails: a Critical notice, so no limited call is made again.
 22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
 
 ### Cleanup
 
-23. Logic calls a cleanup on the service for the same call name. The service deletes the file and removes the call name from the waiting list in the Shared object. When the delete fails: a Warning notice; the outcome stays `true`.
+23. Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the outcome stays `true`.
 24. Logic returns `true`.
 
 ## Startup
 
-- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallNames` (reflection over `[LimitedCall]`), and returns the call names that have a file.
-- Those call names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
+- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`), and returns the caller names that have a file.
+- Those caller names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
 - A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 3alt).
 - When the database wake-up fails the app is killed; do nothing special.
 
@@ -110,11 +111,12 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Settings: `LockingMethods` (in Logic).
 - The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
-  - ✅ The waiting call names
+  - ✅ The waiting caller names
 - ✅ `LimitedCallException` in Shared.
 - The generic try wrapper for external calls (timeouts and cancels give a Warning notice, `null` or `false`).
 - The generic database failure handling (Critical notice), the read-1 rule, the transaction wrapper and the context overload of the normal saves.
 - ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
+- Replace the tuple with `ImportedData<T>`: the services, Logic and `SaveAllAsync` on the Database `IPlayerService`.
 - Services:
   - ✅ The generic tuple method, steps 3, 4 and 5
   - ✅ Step 10, with the `Timeout` of `[LimitedCall]`

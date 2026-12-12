@@ -12,8 +12,8 @@ namespace FantasyInformator.State.Tests.LimitedCalls;
 [TestClass]
 public class LimitedCallRegisterTests
 {
-    private const string FirstCallName = "TestFirstCallName";
-    private const string SecondCallName = "TestSecondCallName";
+    private const string FirstCallerName = "TestFirstCallerName";
+    private const string SecondCallerName = "TestSecondCallerName";
 
     private static readonly DateTime FirstTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
     private static readonly DateTime SecondTime = new(2026, 6, 7, 8, 9, 10, DateTimeKind.Utc);
@@ -32,75 +32,75 @@ public class LimitedCallRegisterTests
     }
 
     /// <summary>
-    /// Checks that a call name without a last-call time gives false.
+    /// Checks that a caller name without a last-call time gives false.
     /// </summary>
     [TestMethod]
-    public void TryGetLastCallTime_ShouldReturnFalse_WhenTheCallNameIsNotSet()
+    public void TryGetLastCallTime_ShouldReturnFalse_WhenTheCallerNameIsNotSet()
     {
-        var result = _register.TryGetLastCallTime(FirstCallName, out _);
+        var result = _register.TryGetLastCallTime(FirstCallerName, out _);
 
         Assert.IsFalse(result);
     }
 
     /// <summary>
-    /// Checks that a call name with a last-call time gives true and that time.
+    /// Checks that a caller name with a last-call time gives true and that time.
     /// </summary>
     [TestMethod]
-    public void TryGetLastCallTime_ShouldReturnTheTime_WhenTheCallNameIsSet()
+    public void TryGetLastCallTime_ShouldReturnTheTime_WhenTheCallerNameIsSet()
     {
-        _register.SetLastCallTime(FirstCallName, FirstTime);
+        _register.SetLastCallTime(FirstCallerName, FirstTime);
 
-        var result = _register.TryGetLastCallTime(FirstCallName, out var lastCallUtc);
+        var result = _register.TryGetLastCallTime(FirstCallerName, out var lastCallUtc);
 
         Assert.IsTrue(result);
         Assert.AreEqual(FirstTime, lastCallUtc);
     }
 
     /// <summary>
-    /// Checks that after two call names are set, the last send holds the times of both.
+    /// Checks that after two caller names are set, the last send holds the times of both.
     /// </summary>
     [TestMethod]
-    public async Task SetLastCallTime_ShouldSendTheTimesOfAllCallNames_WhenCalledAsync()
+    public async Task SetLastCallTime_ShouldSendTheTimesOfAllCallerNames_WhenCalledAsync()
     {
-        _register.SetLastCallTime(FirstCallName, FirstTime);
-        _register.SetLastCallTime(SecondCallName, SecondTime);
+        _register.SetLastCallTime(FirstCallerName, FirstTime);
+        _register.SetLastCallTime(SecondCallerName, SecondTime);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLastApiCallsAction>(action =>
                 action.LastCallTimes.Count == 2
-                && action.LastCallTimes[FirstCallName] == FirstTime
-                && action.LastCallTimes[SecondCallName] == SecondTime),
+                && action.LastCallTimes[FirstCallerName] == FirstTime
+                && action.LastCallTimes[SecondCallerName] == SecondTime),
             Arg.Any<CancellationToken>());
     }
 
     /// <summary>
-    /// Checks that after two call names are added, the last send holds both.
+    /// Checks that after two caller names are added, the last send holds both.
     /// </summary>
     [TestMethod]
-    public async Task AddLimitedCallWithUnsavedData_ShouldSendAllCallNames_WhenCalledAsync()
+    public async Task AddLimitedCallWithUnsavedData_ShouldSendAllCallerNames_WhenCalledAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallName);
-        _register.AddLimitedCallWithUnsavedData(SecondCallName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
+        _register.AddLimitedCallWithUnsavedData(SecondCallerName);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
-                action.CallNames.Count == 2
-                && action.CallNames.Contains(FirstCallName)
-                && action.CallNames.Contains(SecondCallName)),
+                action.CallerNames.Count == 2
+                && action.CallerNames.Contains(FirstCallerName)
+                && action.CallerNames.Contains(SecondCallerName)),
             Arg.Any<CancellationToken>());
     }
 
     /// <summary>
-    /// Checks that adding the same call name twice sends it once in the list.
+    /// Checks that adding the same caller name twice sends it once in the list.
     /// </summary>
     [TestMethod]
-    public async Task AddLimitedCallWithUnsavedData_ShouldSendTheCallNameOnce_WhenAddedTwiceAsync()
+    public async Task AddLimitedCallWithUnsavedData_ShouldSendTheCallerNameOnce_WhenAddedTwiceAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallName);
-        _register.AddLimitedCallWithUnsavedData(FirstCallName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
 
         await _sender.Received(2).Send(
-            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.CallNames.Count == 1),
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.CallerNames.Count == 1),
             Arg.Any<CancellationToken>());
     }
 }

@@ -16,7 +16,7 @@ namespace FantasyInformator.Database.Tests.Services.Administration;
 [TestClass]
 public sealed class LastApiCallServiceTests(TestContext testContext)
 {
-    private const string CallName = "TestCallName";
+    private const string CallerName = "TestCallerName";
 
     private static readonly DateTime MondayUtc = new(2026, 11, 16, 9, 0, 0, DateTimeKind.Utc);
 
@@ -52,30 +52,30 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     /// Checks that the time of the saved record goes into the limited-call register.
     /// </summary>
     [TestMethod]
-    public async Task LoadLastCallTimeAsync_ShouldSetTheSavedTime_WhenTheCallNameHasARecord()
+    public async Task LoadLastCallTimeAsync_ShouldSetTheSavedTime_WhenTheCallerNameHasARecord()
     {
         await AddLastApiCallAsync(MondayUtc);
         var service = CreateService(_contextFactory);
 
-        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
-        _limitedCallRegister.Received(1).SetLastCallTime(CallName, MondayUtc);
+        _limitedCallRegister.Received(1).SetLastCallTime(CallerName, MondayUtc);
     }
 
     /// <summary>
-    /// Checks that the time one year ago goes into the limited-call register when the call name has no record.
+    /// Checks that the time one year ago goes into the limited-call register when the caller name has no record.
     /// </summary>
     [TestMethod]
-    public async Task LoadLastCallTimeAsync_ShouldSetTheTimeOneYearAgo_WhenTheCallNameHasNoRecord()
+    public async Task LoadLastCallTimeAsync_ShouldSetTheTimeOneYearAgo_WhenTheCallerNameHasNoRecord()
     {
         var service = CreateService(_contextFactory);
         var beforeUtc = DateTime.UtcNow;
 
-        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
         var afterUtc = DateTime.UtcNow;
         _limitedCallRegister.Received(1).SetLastCallTime(
-            CallName,
+            CallerName,
             Arg.Is<DateTime>(lastCallUtc =>
                 lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)));
     }
@@ -88,7 +88,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(_contextFactory);
 
-        var result = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
         Assert.IsTrue(result);
     }
@@ -101,7 +101,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
     }
@@ -114,7 +114,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        var result = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
         Assert.IsFalse(result);
     }
@@ -127,7 +127,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        _ = await service.LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
 
         _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
     }
@@ -138,7 +138,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     private async Task AddLastApiCallAsync(DateTime calledAtUtc)
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
-        _ = context.LastApiCalls.Add(new LastApiCallDb { CallName = CallName, CalledAtUtc = calledAtUtc });
+        _ = context.LastApiCalls.Add(new LastApiCallDb { CallerName = CallerName, CalledAtUtc = calledAtUtc });
         _ = await context.SaveChangesAsync(testContext.CancellationToken);
     }
 

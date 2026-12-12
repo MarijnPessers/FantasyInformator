@@ -12,7 +12,7 @@ public static class ColumnSizes
 
     public const int Abbreviation = 16;
 
-    public const int CallName = 100;
+    public const int CallerName = 100;
 
     public const int InjuryStatus = 16;
 

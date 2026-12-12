@@ -43,7 +43,7 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
                 string.Format(
                     CultureInfo.CurrentCulture,
                     ExternalCallFailedStatusFormat,
-                    CreateCallName(methodName),
+                    CreateCallerName(methodName),
                     (int)statusCode,
                     statusCode),
                 ShowToUser: true,
@@ -98,16 +98,16 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     protected void PinNotice(Notice notice) => noticeBoard.Pin(notice);
 
     /// <summary>
-    /// Creates the call name of a method of this service: the full name of its class, a dot and the method name.
+    /// Creates the caller name of a method of this service: the full name of its class, a dot and the method name.
     /// </summary>
     /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
-    protected string CreateCallName(string methodName) => $"{GetType().FullName}.{methodName}";
+    protected string CreateCallerName(string methodName) => $"{GetType().FullName}.{methodName}";
 
     private void PinMappingFailed(string methodName, Exception exception) =>
         noticeBoard.Pin(new Notice(
             NoticeLevel.Error,
             Texts.ExternalDataMappingFailedHeader,
-            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, CreateCallName(methodName)),
+            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, CreateCallerName(methodName)),
             ShowToUser: true,
             exception));
 }

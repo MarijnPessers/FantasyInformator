@@ -26,6 +26,6 @@
   </data>
   <data name="LastApiCallNotLoadedMessage" xml:space="preserve">
     <value>The last API call of {0} couldn't be read from the database.</value>
-    <comment>Message of the critical report when the last API call couldn't be read from the database; {0} is the call name. --- LastApiCallService.cs</comment>
+    <comment>Message of the critical report when the last API call couldn't be read from the database; {0} is the caller name. --- LastApiCallService.cs</comment>
   </data>
 </root>

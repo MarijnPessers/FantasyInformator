@@ -19,7 +19,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private const int TextCount = 3;
     private const string DataFolder = "TestDataFolder";
 
-    private static readonly string CallName =
+    private static readonly string CallerName =
         $"{typeof(TextService).FullName}.{nameof(TextService.GetLimitedTextsAsync)}";
 
     private List<string> _texts = null!;
@@ -62,7 +62,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service throws a <see cref="LimitedCallException"/> with its call name when the register
+    /// Checks that the service throws a <see cref="LimitedCallException"/> with its caller name when the register
     /// doesn't know the last-call time.
     /// </summary>
     [TestMethod]
@@ -71,7 +71,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         var exception = await Assert.ThrowsExactlyAsync<LimitedCallException>(
             () => _service.GetLimitedTextsAsync(testContext.CancellationToken));
 
-        Assert.AreEqual(CallName, exception.CallName);
+        Assert.AreEqual(CallerName, exception.CallerName);
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service writes the file of its call name in the data folder, with the texts and the timestamp
+    /// Checks that the service writes the file of its caller name in the data folder, with the texts and the timestamp
     /// in it, when the timeout has passed since the last call.
     /// </summary>
     [TestMethod]
@@ -157,7 +157,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         Assert.IsNotNull(result);
         await _textFileWriter.Received(1).WriteAsync(
-            Path.Combine(DataFolder, $"{CallName}.json"),
+            Path.Combine(DataFolder, $"{CallerName}.json"),
             Arg.Is<string>(json =>
                 json.Contains(nameof(LimitedCallFile<>.Timestamp), StringComparison.Ordinal)
                 && json.Contains(nameof(LimitedCallFile<>.Data), StringComparison.Ordinal)
@@ -166,7 +166,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service adds its call name to the limited calls with unsaved data when the file is written.
+    /// Checks that the service adds its caller name to the limited calls with unsaved data when the file is written.
     /// </summary>
     [TestMethod]
     public async Task GetDataAsync_ShouldAddLimitedCallWithUnsavedData_WhenFileIsWritten()
@@ -175,7 +175,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
-        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallName);
+        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallerName);
     }
 
     /// <summary>
@@ -210,7 +210,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service doesn't add its call name to the limited calls with unsaved data when the file can't be
+    /// Checks that the service doesn't add its caller name to the limited calls with unsaved data when the file can't be
     /// written.
     /// </summary>
     [TestMethod]
@@ -243,7 +243,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private void SetLastCall(TimeSpan timeSinceLastCall)
     {
         var lastCallUtc = DateTime.UtcNow - timeSinceLastCall;
-        _ = _limitedCallRegister.TryGetLastCallTime(CallName, out Arg.Any<DateTime>()).Returns(callInfo =>
+        _ = _limitedCallRegister.TryGetLastCallTime(CallerName, out Arg.Any<DateTime>()).Returns(callInfo =>
         {
             callInfo[1] = lastCallUtc;
             return true;

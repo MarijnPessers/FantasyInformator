@@ -6,14 +6,14 @@ namespace FantasyInformator.State.Store;
 public partial class ApplicationState
 {
     /// <summary>
-    /// The action that replaces <see cref="LimitedCallsWithUnsavedData"/> with the call names whose data is fetched but
+    /// The action that replaces <see cref="LimitedCallsWithUnsavedData"/> with the caller names whose data is fetched but
     /// not yet saved.
     /// </summary>
-    /// <param name="CallNames">The call names of all limited calls with unsaved data.</param>
-    public record UpdateLimitedCallsWithUnsavedDataAction(IReadOnlyCollection<string> CallNames) : IAction;
+    /// <param name="CallerNames">The caller names of all limited calls with unsaved data.</param>
+    public record UpdateLimitedCallsWithUnsavedDataAction(IReadOnlyCollection<string> CallerNames) : IAction;
 
     /// <summary>
-    /// Replaces <see cref="LimitedCallsWithUnsavedData"/> with the call names in the action.
+    /// Replaces <see cref="LimitedCallsWithUnsavedData"/> with the caller names in the action.
     /// </summary>
     public class UpdateLimitedCallsWithUnsavedDataHandler(IStore store)
         : ActionHandler<UpdateLimitedCallsWithUnsavedDataAction>
@@ -25,7 +25,7 @@ public partial class ApplicationState
             UpdateLimitedCallsWithUnsavedDataAction request,
             CancellationToken cancellationToken)
         {
-            ApplicationState.LimitedCallsWithUnsavedData = [.. request.CallNames];
+            ApplicationState.LimitedCallsWithUnsavedData = [.. request.CallerNames];
 
             return ValueTask.CompletedTask;
         }

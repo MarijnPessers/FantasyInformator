@@ -15,10 +15,10 @@ namespace FantasyInformator.Database.Services.Administration;
 public interface ILastApiCallService
 {
     /// <summary>
-    /// Loads the last-call time of <paramref name="callName"/> from the database into the limited-call register, and
+    /// Loads the last-call time of <paramref name="callerName"/> from the database into the limited-call register, and
     /// returns false with a notice pinned when the database gives an error.
     /// </summary>
-    Task<bool> LoadLastCallTimeAsync(string callName, CancellationToken cancellationToken);
+    Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -33,41 +33,41 @@ internal class LastApiCallService(
         CompositeFormat.Parse(Texts.LastApiCallNotLoadedMessage);
 
     /// <inheritdoc/>
-    public async Task<bool> LoadLastCallTimeAsync(string callName, CancellationToken cancellationToken)
+    public async Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
     {
         DateTime lastCallUtc;
 
         try
         {
-            lastCallUtc = await GetLastCallTimeAsync(callName, cancellationToken);
+            lastCallUtc = await GetLastCallTimeAsync(callerName, cancellationToken);
         }
         catch (DbException exception)
         {
             noticeBoard.Pin(new Notice(
                 NoticeLevel.Critical,
                 Texts.LastApiCallNotLoadedHeader,
-                string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, callName),
+                string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, callerName),
                 ShowToUser: true,
                 exception));
 
             return false;
         }
 
-        limitedCallRegister.SetLastCallTime(callName, lastCallUtc);
+        limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
 
         return true;
     }
 
     /// <summary>
-    /// Gets the last-call time of <paramref name="callName"/>, or the time one year ago when it has no record.
+    /// Gets the last-call time of <paramref name="callerName"/>, or the time one year ago when it has no record.
     /// </summary>
-    private async Task<DateTime> GetLastCallTimeAsync(string callName, CancellationToken cancellationToken)
+    private async Task<DateTime> GetLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
     {
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
 
         var calledAtUtc = await context.LastApiCalls
             .AsNoTracking()
-            .Where(lastApiCall => lastApiCall.CallName == callName)
+            .Where(lastApiCall => lastApiCall.CallerName == callerName)
             .Select(lastApiCall => (DateTime?)lastApiCall.CalledAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 

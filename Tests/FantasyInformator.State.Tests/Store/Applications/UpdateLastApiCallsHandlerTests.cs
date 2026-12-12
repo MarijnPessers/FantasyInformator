@@ -12,8 +12,8 @@ namespace FantasyInformator.State.Tests.Store.Applications;
 [TestClass]
 public class UpdateLastApiCallsHandlerTests
 {
-    private const string FirstCallName = "TestFirstCallName";
-    private const string SecondCallName = "TestSecondCallName";
+    private const string FirstCallerName = "TestFirstCallerName";
+    private const string SecondCallerName = "TestSecondCallerName";
 
     private static readonly DateTime FirstTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
     private static readonly DateTime SecondTime = new(2026, 6, 7, 8, 9, 10, DateTimeKind.Utc);
@@ -51,18 +51,18 @@ public class UpdateLastApiCallsHandlerTests
         await _sender.Send(
             new UpdateLastApiCallsAction(new Dictionary<string, DateTime>
             {
-                [FirstCallName] = FirstTime,
-                [SecondCallName] = SecondTime,
+                [FirstCallerName] = FirstTime,
+                [SecondCallerName] = SecondTime,
             }),
             TestContext.CancellationToken);
 
         await _sender.Send(
-            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [SecondCallName] = FirstTime }),
+            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [SecondCallerName] = FirstTime }),
             TestContext.CancellationToken);
 
         var lastApiCalls = _store.GetState<ApplicationState>().LastApiCalls;
         Assert.HasCount(1, lastApiCalls);
-        Assert.AreEqual(SecondCallName, lastApiCalls[0].CallName);
+        Assert.AreEqual(SecondCallerName, lastApiCalls[0].CallerName);
         Assert.AreEqual(FirstTime, lastApiCalls[0].CalledAtUtc);
     }
 

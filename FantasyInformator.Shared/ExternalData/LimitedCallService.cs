@@ -35,14 +35,14 @@ public abstract class LimitedCallService(
         [CallerMemberName] string methodName = "")
         where TRaw : default
     {
-        var callName = CreateCallName(methodName);
+        var callerName = CreateCallerName(methodName);
         var limitedCallAttribute = FindLimitedCallAttribute(methodName);
 
         if (limitedCallAttribute is not null)
         {
-            if (!limitedCallRegister.TryGetLastCallTime(callName, out var lastCallUtc))
+            if (!limitedCallRegister.TryGetLastCallTime(callerName, out var lastCallUtc))
             {
-                throw new LimitedCallException(callName, $"The last-call time of {callName} isn't known yet.");
+                throw new LimitedCallException(callerName, $"The last-call time of {callerName} isn't known yet.");
             }
 
             var timeSinceLastCall = DateTime.UtcNow - lastCallUtc;
@@ -55,7 +55,7 @@ public abstract class LimitedCallService(
                 PinNotice(new Notice(
                     NoticeLevel.Warning,
                     Texts.LimitedCallTooSoonHeader,
-                    string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callName, timeLeft),
+                    string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callerName, timeLeft),
                     ShowToUser: true,
                     Exception: null));
 
@@ -67,7 +67,7 @@ public abstract class LimitedCallService(
 
         return limitedCallAttribute is null || result is null
             ? result
-            : await WriteDataFileAsync(callName, result.Value, cancellationToken);
+            : await WriteDataFileAsync(callerName, result.Value, cancellationToken);
     }
 
     /// <summary>
@@ -82,17 +82,17 @@ public abstract class LimitedCallService(
             .FirstOrDefault(limitedCallAttribute => limitedCallAttribute is not null);
 
     /// <summary>
-    /// Writes the data of a limited call to its file, <c>&lt;call name&gt;.json</c> in the limited-call data folder, and
-    /// adds the call name to the limited calls with unsaved data. Returns <paramref name="result"/>. When the write
+    /// Writes the data of a limited call to its file, <c>&lt;caller name&gt;.json</c> in the limited-call data folder, and
+    /// adds the caller name to the limited calls with unsaved data. Returns <paramref name="result"/>. When the write
     /// fails, it pins a critical notice that holds the JSON in its data and returns <see langword="null"/>.
     /// </summary>
     private async Task<(TRaw? Data, DateTime Timestamp)?> WriteDataFileAsync<TRaw>(
-        string callName,
+        string callerName,
         (TRaw? Data, DateTime Timestamp) result,
         CancellationToken cancellationToken)
     {
         var json = JsonSerializer.Serialize(new LimitedCallFile<TRaw>(result.Timestamp, result.Data));
-        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callName}.json");
+        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
 
         try
         {
@@ -100,27 +100,27 @@ public abstract class LimitedCallService(
         }
         catch (IOException exception)
         {
-            PinDataWriteFailed(callName, path, json, exception);
+            PinDataWriteFailed(callerName, path, json, exception);
 
             return null;
         }
         catch (UnauthorizedAccessException exception)
         {
-            PinDataWriteFailed(callName, path, json, exception);
+            PinDataWriteFailed(callerName, path, json, exception);
 
             return null;
         }
 
-        limitedCallRegister.AddLimitedCallWithUnsavedData(callName);
+        limitedCallRegister.AddLimitedCallWithUnsavedData(callerName);
 
         return result;
     }
 
-    private void PinDataWriteFailed(string callName, string path, string json, Exception exception) =>
+    private void PinDataWriteFailed(string callerName, string path, string json, Exception exception) =>
         PinNotice(new Notice(
             NoticeLevel.Critical,
             Texts.LimitedCallDataWriteFailedHeader,
-            string.Format(CultureInfo.CurrentCulture, LimitedCallDataWriteFailedFormat, callName, path),
+            string.Format(CultureInfo.CurrentCulture, LimitedCallDataWriteFailedFormat, callerName, path),
             ShowToUser: true,
             exception)
         {

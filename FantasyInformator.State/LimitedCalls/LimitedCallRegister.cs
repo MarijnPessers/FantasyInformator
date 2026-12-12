@@ -9,7 +9,7 @@ namespace FantasyInformator.State.LimitedCalls;
 
 /// <summary>
 /// Used to communicate between deeper parts of the application and State.
-/// Holds the last-call time of each limited call and the call names whose data is fetched but not yet saved. After
+/// Holds the last-call time of each limited call and the caller names whose data is fetched but not yet saved. After
 /// every change it sends <see cref="ApplicationState.UpdateLastApiCallsAction"/> or
 /// <see cref="ApplicationState.UpdateLimitedCallsWithUnsavedDataAction"/> with all of them, without waiting for it.
 /// </summary>
@@ -22,26 +22,26 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
     private ImmutableHashSet<string> _limitedCallsWithUnsavedData = [];
 
     /// <inheritdoc/>
-    public bool TryGetLastCallTime(string callName, out DateTime lastCallUtc) =>
-        _lastCallTimes.TryGetValue(callName, out lastCallUtc);
+    public bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc) =>
+        _lastCallTimes.TryGetValue(callerName, out lastCallUtc);
 
     /// <inheritdoc/>
-    public void SetLastCallTime(string callName, DateTime lastCallUtc)
+    public void SetLastCallTime(string callerName, DateTime lastCallUtc)
     {
-        _lastCallTimes[callName] = lastCallUtc;
+        _lastCallTimes[callerName] = lastCallUtc;
         _ = sender.Send(
             new ApplicationState.UpdateLastApiCallsAction(_lastCallTimes.ToImmutableDictionary()),
             CancellationToken.None);
     }
 
     /// <inheritdoc/>
-    public void AddLimitedCallWithUnsavedData(string callName)
+    public void AddLimitedCallWithUnsavedData(string callerName)
     {
         ImmutableHashSet<string> limitedCallsWithUnsavedData;
 
         lock (_limitedCallsWithUnsavedDataLock)
         {
-            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData.Add(callName);
+            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData.Add(callerName);
         }
 
         _ = sender.Send(

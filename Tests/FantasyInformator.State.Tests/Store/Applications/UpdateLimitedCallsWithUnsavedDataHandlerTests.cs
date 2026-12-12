@@ -12,8 +12,8 @@ namespace FantasyInformator.State.Tests.Store.Applications;
 [TestClass]
 public class UpdateLimitedCallsWithUnsavedDataHandlerTests
 {
-    private const string FirstCallName = "TestFirstCallName";
-    private const string SecondCallName = "TestSecondCallName";
+    private const string FirstCallerName = "TestFirstCallerName";
+    private const string SecondCallerName = "TestSecondCallerName";
 
     private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
@@ -46,16 +46,16 @@ public class UpdateLimitedCallsWithUnsavedDataHandlerTests
     public async Task Handle_ShouldReplaceTheLimitedCallsWithUnsavedData_WhenSentTwiceAsync()
     {
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([FirstCallName, SecondCallName]),
+            new UpdateLimitedCallsWithUnsavedDataAction([FirstCallerName, SecondCallerName]),
             TestContext.CancellationToken);
 
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([SecondCallName]),
+            new UpdateLimitedCallsWithUnsavedDataAction([SecondCallerName]),
             TestContext.CancellationToken);
 
         var limitedCallsWithUnsavedData = _store.GetState<ApplicationState>().LimitedCallsWithUnsavedData;
         Assert.HasCount(1, limitedCallsWithUnsavedData);
-        Assert.AreEqual(SecondCallName, limitedCallsWithUnsavedData[0]);
+        Assert.AreEqual(SecondCallerName, limitedCallsWithUnsavedData[0]);
     }
 
     private static ServiceProvider CreateServices()

@@ -13,7 +13,7 @@ namespace FantasyInformator.Logic.Tests.LimitedCalls;
 [TestClass]
 public sealed class LimitedCallProxyTests(TestContext testContext)
 {
-    private const string CallName = "TestCallName";
+    private const string CallerName = "TestCallerName";
 
     private Fixture _fixture = null!;
     private IDataService _service = null!;
@@ -50,18 +50,18 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the proxy loads the last-call time of the call name in the exception.
+    /// Checks that the proxy loads the last-call time of the caller name in the exception.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldLoadTheLastCallTime_WhenTheServiceThrowsWithACallName()
+    public async Task GetDataAsync_ShouldLoadTheLastCallTime_WhenTheServiceThrowsWithACallerName()
     {
         _ = _service.GetDataAsync(testContext.CancellationToken)
-            .Returns(CreateLimitedCallFailure(CallName), Task.FromResult(CreateData()));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallName, testContext.CancellationToken).Returns(true);
+            .Returns(CreateLimitedCallFailure(CallerName), Task.FromResult(CreateData()));
+        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         _ = await _proxy.GetDataAsync(testContext.CancellationToken);
 
-        _ = await _lastApiCallService.Received(1).LoadLastCallTimeAsync(CallName, testContext.CancellationToken);
+        _ = await _lastApiCallService.Received(1).LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
     }
 
     /// <summary>
@@ -72,8 +72,8 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     {
         var data = CreateData();
         _ = _service.GetDataAsync(testContext.CancellationToken)
-            .Returns(CreateLimitedCallFailure(CallName), Task.FromResult(data));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallName, testContext.CancellationToken).Returns(true);
+            .Returns(CreateLimitedCallFailure(CallerName), Task.FromResult(data));
+        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         var result = await _proxy.GetDataAsync(testContext.CancellationToken);
 
@@ -86,8 +86,8 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     [TestMethod]
     public async Task GetDataAsync_ShouldReturnNull_WhenTheLastCallTimeIsNotLoaded()
     {
-        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallName));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallName, testContext.CancellationToken).Returns(false);
+        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallerName));
+        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(false);
 
         var result = await _proxy.GetDataAsync(testContext.CancellationToken);
 
@@ -100,8 +100,8 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     [TestMethod]
     public async Task GetDataAsync_ShouldThrow_WhenTheServiceThrowsAgainAfterTheLastCallTimeIsLoaded()
     {
-        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallName));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallName, testContext.CancellationToken).Returns(true);
+        _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallerName));
+        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         _ = await Assert.ThrowsAsync<LimitedCallException>(
             () => _proxy.GetDataAsync(testContext.CancellationToken));
@@ -110,9 +110,9 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     private (IReadOnlyList<int> Data, DateTime Timestamp)? CreateData() =>
         (_fixture.CreateMany<int>(3).ToList(), _fixture.Create<DateTime>());
 
-    private static Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> CreateLimitedCallFailure(string callName) =>
+    private static Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> CreateLimitedCallFailure(string callerName) =>
         Task.FromException<(IReadOnlyList<int> Data, DateTime Timestamp)?>(
-            new LimitedCallException(callName, "The last-call time isn't known yet."));
+            new LimitedCallException(callerName, "The last-call time isn't known yet."));
 
     /// <summary>
     /// The service the proxy stands in for; public, so the proxy can implement it.

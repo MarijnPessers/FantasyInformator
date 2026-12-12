@@ -9,16 +9,16 @@ namespace FantasyInformator.Shared.Tests.CustomExceptions;
 public class LimitedCallExceptionTests
 {
     /// <summary>
-    /// Checks that every public constructor takes a call name, so no exception is made without one.
+    /// Checks that every public constructor takes a caller name, so no exception is made without one.
     /// </summary>
     [TestMethod]
-    public void Constructors_ShouldTakeCallName_WhenTheyArePublic()
+    public void Constructors_ShouldTakeCallerName_WhenTheyArePublic()
     {
-        var constructorsWithoutCallName = typeof(LimitedCallException)
+        var constructorsWithoutCallerName = typeof(LimitedCallException)
             .GetConstructors()
-            .Where(constructor => !Array.Exists(constructor.GetParameters(), parameter => parameter.Name == "callName"))
+            .Where(constructor => !Array.Exists(constructor.GetParameters(), parameter => parameter.Name == "callerName"))
             .ToList();
 
-        Assert.IsEmpty(constructorsWithoutCallName);
+        Assert.IsEmpty(constructorsWithoutCallerName);
     }
 }

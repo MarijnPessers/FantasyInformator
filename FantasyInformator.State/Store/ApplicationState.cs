@@ -14,7 +14,7 @@ public sealed partial class ApplicationState : State<ApplicationState>
     public ImmutableList<LastApiCall> LastApiCalls { get; private set; } = [];
 
     /// <summary>
-    /// The call names whose data is fetched but not yet saved.
+    /// The caller names whose data is fetched but not yet saved.
     /// </summary>
     public ImmutableList<string> LimitedCallsWithUnsavedData { get; private set; } = [];
 

@@ -7,13 +7,13 @@ namespace FantasyInformator.State.Store;
 public partial class ApplicationState
 {
     /// <summary>
-    /// The action that replaces <see cref="LastApiCalls"/> with the last-call time of each call name.
+    /// The action that replaces <see cref="LastApiCalls"/> with the last-call time of each caller name.
     /// </summary>
-    /// <param name="LastCallTimes">The UTC time of the last call, per call name.</param>
+    /// <param name="LastCallTimes">The UTC time of the last call, per caller name.</param>
     public record UpdateLastApiCallsAction(IReadOnlyDictionary<string, DateTime> LastCallTimes) : IAction;
 
     /// <summary>
-    /// Replaces <see cref="LastApiCalls"/> with one <see cref="LastApiCall"/> per call name in the action.
+    /// Replaces <see cref="LastApiCalls"/> with one <see cref="LastApiCall"/> per caller name in the action.
     /// </summary>
     public class UpdateLastApiCallsHandler(IStore store) : ActionHandler<UpdateLastApiCallsAction>
     {
@@ -26,7 +26,7 @@ public partial class ApplicationState
             [
                 .. request.LastCallTimes.Select(lastCallTime => new LastApiCall
                 {
-                    CallName = lastCallTime.Key,
+                    CallerName = lastCallTime.Key,
                     CalledAtUtc = lastCallTime.Value,
                 }),
             ];
