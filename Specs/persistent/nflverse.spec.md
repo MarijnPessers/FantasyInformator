@@ -2,7 +2,7 @@
 
 What the Nflverse data gives and which parts we use. A fact without "Verified" is unverified; ❌ marks what is still unknown.
 
-Source of every fact below, unless it says otherwise: the `<remarks>` of `INflScheduleService.GetScheduleAsync` (`FantasyInformator.Service.Nflverse/Services/Interfaces/INflScheduleService.cs`), moved here on 5 Dec 2026 when that comment was shortened.
+How each call works is documented on its interface method.
 
 We use Nflverse for the kickoff times that Sleeper doesn't give, for `Game.KickoffUtc`.
 

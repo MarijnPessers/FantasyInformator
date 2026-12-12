@@ -1,6 +1,8 @@
 using FantasyInformator.Domain.Nfl;
 
-namespace FantasyInformator.Service.Nflverse.Services.Interfaces;
+namespace FantasyInformator.Service.Nflverse.Services;
+
+#warning INflScheduleService has no implementation yet.
 
 /// <summary>
 /// Gets the kickoff times that Sleeper doesn't give, for <see cref="Game.KickoffUtc"/>.

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -35,10 +36,9 @@ public abstract class LimitedCallService(
         where TRaw : default
     {
         var callName = CreateCallName(methodName);
-        var limitedCallSettings =
-            sharedSettings.Value.LimitedCalls.Find(limitedCall => limitedCall.CallName == callName);
+        var limitedCallAttribute = FindLimitedCallAttribute(methodName);
 
-        if (limitedCallSettings is not null)
+        if (limitedCallAttribute is not null)
         {
             if (!limitedCallRegister.TryGetLastCallTime(callName, out var lastCallUtc))
             {
@@ -47,10 +47,10 @@ public abstract class LimitedCallService(
 
             var timeSinceLastCall = DateTime.UtcNow - lastCallUtc;
 
-            if (timeSinceLastCall < limitedCallSettings.Timespan)
+            if (timeSinceLastCall < limitedCallAttribute.Timeout)
             {
                 var timeLeft = TimeSpan.FromSeconds(
-                    Math.Ceiling((limitedCallSettings.Timespan - timeSinceLastCall).TotalSeconds));
+                    Math.Ceiling((limitedCallAttribute.Timeout - timeSinceLastCall).TotalSeconds));
 
                 PinNotice(new Notice(
                     NoticeLevel.Warning,
@@ -65,10 +65,21 @@ public abstract class LimitedCallService(
 
         var result = await base.GetDataAsync(externalCall, cancellationToken, methodName);
 
-        return limitedCallSettings is null || result is null
+        return limitedCallAttribute is null || result is null
             ? result
             : await WriteDataFileAsync(callName, result.Value, cancellationToken);
     }
+
+    /// <summary>
+    /// Returns the <see cref="LimitedCallAttribute"/> of the public method of this service named
+    /// <paramref name="methodName"/>, or <see langword="null"/> when that method has none.
+    /// </summary>
+    private LimitedCallAttribute? FindLimitedCallAttribute(string methodName) =>
+        GetType()
+            .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public)
+            .Where(method => method.Name == methodName)
+            .Select(method => method.GetCustomAttribute<LimitedCallAttribute>(inherit: false))
+            .FirstOrDefault(limitedCallAttribute => limitedCallAttribute is not null);
 
     /// <summary>
     /// Writes the data of a limited call to its file, <c>&lt;call name&gt;.json</c> in the limited-call data folder, and

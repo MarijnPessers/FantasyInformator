@@ -2,7 +2,7 @@
 
 What the Sleeper API gives and which parts we use. A fact without "Verified" is unverified; ❌ marks what is still unknown.
 
-Source of every fact below, unless it says otherwise: the `<remarks>` of the methods of the Sleeper service interfaces (`FantasyInformator.Service.Sleeper/Services/Interfaces/`), moved here on 5 Dec 2026 when those comments were shortened.
+How each call works is documented on its interface method.
 
 Two calls are unofficial, so they can change or be blocked: the week stats and the NFL schedule.
 

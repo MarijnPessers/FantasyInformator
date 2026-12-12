@@ -19,13 +19,14 @@ public interface IPlayerLogic
 /// <summary>
 /// Imports, saves and gets players.
 /// </summary>
-public class PlayerLogic(ISleeperPlayerService sleeperPlayerService) : IPlayerLogic
+public class PlayerLogic(
+    ISleeperPlayerService sleeperPlayerService,
+    IDatabasePlayerService databasePlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
     public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken) =>
         await sleeperPlayerService.GetPlayersAsync(cancellationToken) is (var players, var timestamp)
-            ? throw new NotImplementedException($"Step 16: save {players.Count} players from {timestamp:O}.")
-            : false;
+        && await databasePlayerService.SaveAllAsync(players, timestamp, cancellationToken);
 
     // Unused: kept as an example.
     /// <inheritdoc/>

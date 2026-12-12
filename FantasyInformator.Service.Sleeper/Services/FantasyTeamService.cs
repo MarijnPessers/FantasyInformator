@@ -1,7 +1,9 @@
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Service.Sleeper.Services.Models;
 
-namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
+namespace FantasyInformator.Service.Sleeper.Services;
+
+#warning IFantasyTeamService has no implementation yet.
 
 /// <summary>
 /// Gets owners, fantasy teams and rostered players from Sleeper.

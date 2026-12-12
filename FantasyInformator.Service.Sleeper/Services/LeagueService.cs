@@ -1,6 +1,8 @@
 using FantasyInformator.Domain.Leagues;
 
-namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
+namespace FantasyInformator.Service.Sleeper.Services;
+
+#warning ILeagueService has no implementation yet.
 
 /// <summary>
 /// Gets leagues from Sleeper as league instances, each with its league, a season that holds only the year, and its

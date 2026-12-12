@@ -1,6 +1,8 @@
 using FantasyInformator.Domain.Nfl;
 
-namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
+namespace FantasyInformator.Service.Sleeper.Services;
+
+#warning INflService has no implementation yet.
 
 /// <summary>
 /// Gets seasons, NFL teams and games from Sleeper.

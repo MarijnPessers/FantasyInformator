@@ -9,7 +9,6 @@ The settings are in the `Shared` section. The Sleeper username belongs to a pers
 | Setting | Meaning | Without the setting |
 |---|---|---|
 | `SleeperUsername` | Your Sleeper username: the user whose leagues are retrieved, and the owner that becomes the focus owner. | Required |
-| `LimitedCalls` | The calls that may only be made once per timespan, such as the players call. A list; each entry holds the `CallName` of the call: the full name of its service class, a dot and its method name. | Empty list |
 
 [[_TOC_]]
 

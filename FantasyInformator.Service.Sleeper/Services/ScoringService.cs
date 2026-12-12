@@ -1,6 +1,8 @@
 using FantasyInformator.Domain.Scoring;
 
-namespace FantasyInformator.Service.Sleeper.Services.Interfaces;
+namespace FantasyInformator.Service.Sleeper.Services;
+
+#warning IScoringService has no implementation yet.
 
 /// <summary>
 /// Gets fantasy scores from Sleeper.

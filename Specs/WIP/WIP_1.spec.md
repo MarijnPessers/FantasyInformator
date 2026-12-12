@@ -5,9 +5,10 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ## Words
 
 - Phases: "start" (steps 1 to 3), "getting limited-call data" (4 to 9), "fetching data" (10 to 12), "securing data" (13), "creating usable data" (14 and 15), "saving the data" (16 to 22), "cleanup" (23 and 24).
-- Call name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name, and looks it up in the settings. The call name is the key in the settings, the cache, `LastApiCall`, and the file name (`<call name>.json`).
+- Call name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The call name is the key in the cache, `LastApiCall`, and the file name (`<call name>.json`).
 - Timestamp: always a UTC time.
-- Limited-call: a call that may only be made once per timespan (such as the players call, once a day).
+- Limited-call: a call that may only be made once per timeout (such as the players call, once a day).
+- `[LimitedCall(<timeout in milliseconds>)]`: marks a service method as a limited call and holds its `Timeout`, 1 day when left out (the Sleeper players call: `[LimitedCall]`). It is the only place a limited call is declared; everything else is derived from it.
 - The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per call name and the call names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting call names).
 
 ## Rules that apply everywhere
@@ -24,9 +25,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ## Settings (`appsettings.json`)
 
-- A limited-call section inside the `Shared` section: an array of objects with the call name of the service method, the timespan, and the name of the matching Database save method.
+- No limited-call section: `[LimitedCall]` replaces it.
 - `LockingMethods` in the Logic section: the Logic methods that lock.
-- At startup the app checks that every call name in the limited-call settings matches a real service method. When one doesn't: Critical notice, the app stops.
 
 ## Steps of a fetch (`ImportAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
 
@@ -34,7 +34,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 1. A state handler calls `ImportAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
 2. Logic calls a method on a service, here the Sleeper player service. It gets the tuple or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
-3. The service looks its call name up in the limited-call settings. Not in it: go to step 12 (the external call). In it: go on to step 3alt.
+3. The service checks whether its method has `[LimitedCall]`. No: go to step 12 (the external call). Yes: go on to step 3alt.
 
 3alt (limited-call only). The service looks for `<call name>.json` in `LimitedCallDataFolder`.
 
@@ -53,8 +53,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ### Fetching data
 
-10. The service reads the timespan of its call name from the settings and compares it with the time since the cached last-call time.
-11. Smaller than the timespan: the service pins a Warning notice saying how long is left before an attempt can be made, and returns `null`.
+10. The service reads the `Timeout` of its method's `[LimitedCall]` and compares it with the time since the cached last-call time.
+11. Smaller than the timeout: the service pins a Warning notice saying how long is left before an attempt can be made, and returns `null`.
 12. Otherwise: the external service call. 12alt: an answer outside the 200 range gives an Error notice, and the service returns an empty list with a timestamp; everything goes on as normal from step 13. An empty list is never an error.
 
 ### Securing data
@@ -69,7 +69,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ### Saving the data
 
 16. Logic calls a custom save on the Database with the list and the timestamp.
-17. The Database looks its save method name up in the limited-call settings. Not in it: an ordinary save. In it: go on.
+17. The Database finds the call name that its save method belongs to. ❌ How it does that, generically, is not decided yet.
 18. It reads all existing records of that model.
 19. It compares by `ExternalId` and sets the status on the received list: new, updated (mismatching data) or unchanged. The existing list is not needed after this; only new and updated records go to the database.
 20. It writes those records and the `LastApiCall` time (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
@@ -83,7 +83,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 
 ## Startup
 
-- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from the settings, and returns the call names that have a file.
+- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallNames` (reflection over `[LimitedCall]`), and returns the call names that have a file.
 - Those call names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
 - A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 3alt).
 - When the database wake-up fails the app is killed; do nothing special.
@@ -106,7 +106,8 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - `PlayerWriteService.cs` in `Services/Players/` (the `IPlayerWriteService.SaveAllAsync`, players and time in one transaction)
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
-- Settings: the limited-call section (in `Shared`) and `LockingMethods` (in Logic).
+- ✅ `[LimitedCall]` with `Timeout` replaces the limited-call settings section.
+- Settings: `LockingMethods` (in Logic).
 - The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting call names
@@ -116,21 +117,22 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
 - Services:
   - ✅ The generic tuple method, steps 3, 4 and 5
-  - ✅ Step 10, with the `Timespan` setting
+  - ✅ Step 10, with the `Timeout` of `[LimitedCall]`
   - ✅ Step 11, with Shared's `Texts.resx`
   - ✅ Step 12, with the HTTP client and the `Sleeper` setting `BaseUrl`
   - ✅ Step 12alt
   - ✅ Step 13
   - ✅ Step 14
   - ✅ Step 15
-  - Step 3alt (after step 13 writes the file), step 23, the startup file check, the settings check at startup
+  - Step 3alt (after step 13 writes the file), step 23, the startup file check
 - Logic:
   - ✅ `ImportAllPlayersAsync` steps 1 and 2
   - ✅ Steps 6, 8 and 9: `LimitedCallProxy`
-  - The base class with `LockAsync`, `ImportAllPlayersAsync` steps 16, 23 and 24, and `WakeUpAsync` extended
+  - ✅ `ImportAllPlayersAsync` step 16, with `SaveAllAsync` on the Database `IPlayerService`
+  - The base class with `LockAsync`, `ImportAllPlayersAsync` steps 23 and 24, and `WakeUpAsync` extended
 - Database:
   - ✅ The `LastApiCall` read and caching command (steps 6 to 8): `LastApiCallService.LoadLastCallTimeAsync`
-  - The custom save (steps 16 to 22)
+  - The custom save (steps 17 to 22); `SaveAllAsync` on the Database `IPlayerService` throws until then
 - Tests: the lock test and a whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
 - A screen that shows the waiting data. Later.

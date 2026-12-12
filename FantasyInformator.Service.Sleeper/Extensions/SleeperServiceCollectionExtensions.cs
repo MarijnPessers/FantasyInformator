@@ -1,5 +1,4 @@
 using FantasyInformator.Service.Sleeper.Services;
-using FantasyInformator.Service.Sleeper.Services.Interfaces;
 using FantasyInformator.Service.Sleeper.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

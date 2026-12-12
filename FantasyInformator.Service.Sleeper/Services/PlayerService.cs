@@ -1,6 +1,5 @@
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Extensions;
-using FantasyInformator.Service.Sleeper.Services.Interfaces;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
@@ -10,6 +9,22 @@ using Microsoft.Extensions.Options;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Services;
+
+/// <summary>
+/// Gets players with their player positions from Sleeper, with links that hold only their key.
+/// </summary>
+public interface IPlayerService
+{
+    /// <summary>
+    /// Gets every NFL player, which Sleeper allows once a day at most, with the time of the data, or null when that
+    /// fails.
+    /// </summary>
+    Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(CancellationToken cancellationToken);
+
+    /// <inheritdoc cref="GetPlayersAsync(CancellationToken)"/>
+    Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync() =>
+        GetPlayersAsync(CancellationToken.None);
+}
 
 /// <summary>
 /// Gets players from Sleeper.
@@ -23,7 +38,7 @@ internal class PlayerService(
     : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard), IPlayerService
 {
     /// <inheritdoc/>
-    [LimitedCall]
+    [LimitedCall(86_400_000)]
     public async Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
         CancellationToken cancellationToken)
     {

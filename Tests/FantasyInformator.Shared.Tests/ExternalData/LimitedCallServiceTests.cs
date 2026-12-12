@@ -20,9 +20,8 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private const string DataFolder = "TestDataFolder";
 
     private static readonly string CallName =
-        $"{typeof(TextService).FullName}.{nameof(TextService.GetTextsAsync)}";
+        $"{typeof(TextService).FullName}.{nameof(TextService.GetLimitedTextsAsync)}";
 
-    private SharedSettings _sharedSettings = null!;
     private List<string> _texts = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
     private ITextFileWriter _textFileWriter = null!;
@@ -30,31 +29,31 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private TextService _service = null!;
 
     /// <summary>
-    /// Makes the service with three texts, settings with a data folder and without limited calls, a stand-in
-    /// limited-call register that knows no last-call times, a stand-in file writer and a stand-in notice board.
+    /// Makes the service with three texts, settings with a data folder, a stand-in limited-call register that knows no
+    /// last-call times, a stand-in file writer and a stand-in notice board.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         var fixture = new Fixture();
-        _sharedSettings = new SharedSettings { LimitedCallDataFolder = DataFolder };
         _texts = [.. fixture.CreateMany<string>(TextCount)];
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
         _textFileWriter = Substitute.For<ITextFileWriter>();
         _noticeBoard = Substitute.For<INoticeBoard>();
         _service = new TextService(
             _texts,
-            Options.Create(_sharedSettings),
+            Options.Create(new SharedSettings { LimitedCallDataFolder = DataFolder }),
             _limitedCallRegister,
             _textFileWriter,
             _noticeBoard);
     }
 
     /// <summary>
-    /// Checks that the service returns the data of the external call when its call name isn't in the settings.
+    /// Checks that the service returns the data of the external call when the calling method has no
+    /// <see cref="LimitedCallAttribute"/>.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnData_WhenCallNameIsNotInSettings()
+    public async Task GetDataAsync_ShouldReturnData_WhenMethodHasNoAttribute()
     {
         var result = await _service.GetTextsAsync(testContext.CancellationToken);
 
@@ -69,60 +68,57 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     [TestMethod]
     public async Task GetDataAsync_ShouldThrowLimitedCallException_WhenLastCallTimeIsUnknown()
     {
-        _sharedSettings.LimitedCalls.Add(new LimitedCallSettings { CallName = CallName });
-
         var exception = await Assert.ThrowsExactlyAsync<LimitedCallException>(
-            () => _service.GetTextsAsync(testContext.CancellationToken));
+            () => _service.GetLimitedTextsAsync(testContext.CancellationToken));
 
         Assert.AreEqual(CallName, exception.CallName);
     }
 
     /// <summary>
-    /// Checks that the service returns null when the timespan hasn't passed since the last call.
+    /// Checks that the service returns null when the timeout hasn't passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnNull_WhenTimespanHasNotPassed()
+    public async Task GetDataAsync_ShouldReturnNull_WhenTimeoutHasNotPassed()
     {
-        SetLastCallWithinTimespan();
+        SetLastCallWithinTimeout();
 
-        var result = await _service.GetTextsAsync(testContext.CancellationToken);
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
 
     /// <summary>
-    /// Checks that the service pins a warning when the timespan hasn't passed since the last call.
+    /// Checks that the service pins a warning when the timeout hasn't passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldPinWarning_WhenTimespanHasNotPassed()
+    public async Task GetDataAsync_ShouldPinWarning_WhenTimeoutHasNotPassed()
     {
-        SetLastCallWithinTimespan();
+        SetLastCallWithinTimeout();
 
-        _ = await _service.GetTextsAsync(testContext.CancellationToken);
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
 
     /// <summary>
-    /// Checks that the service returns the data of the external call when the timespan has passed since the
-    /// last call.
+    /// Checks that the service returns the data of the external call when the timeout has passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnData_WhenTimespanHasPassed()
+    public async Task GetDataAsync_ShouldReturnData_WhenTimeoutHasPassed()
     {
         SetLastCall(TimeSpan.FromDays(2));
 
-        var result = await _service.GetTextsAsync(testContext.CancellationToken);
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.AreSequenceEqual(_texts, result.Value.Data);
     }
 
     /// <summary>
-    /// Checks that the service writes no file when its call name isn't in the settings.
+    /// Checks that the service writes no file when the calling method has no <see cref="LimitedCallAttribute"/>.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldWriteNoFile_WhenCallNameIsNotInSettings()
+    public async Task GetDataAsync_ShouldWriteNoFile_WhenMethodHasNoAttribute()
     {
         _ = await _service.GetTextsAsync(testContext.CancellationToken);
 
@@ -133,14 +129,14 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service writes no file when the timespan hasn't passed since the last call.
+    /// Checks that the service writes no file when the timeout hasn't passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldWriteNoFile_WhenTimespanHasNotPassed()
+    public async Task GetDataAsync_ShouldWriteNoFile_WhenTimeoutHasNotPassed()
     {
-        SetLastCallWithinTimespan();
+        SetLastCallWithinTimeout();
 
-        _ = await _service.GetTextsAsync(testContext.CancellationToken);
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         await _textFileWriter.DidNotReceive().WriteAsync(
             Arg.Any<string>(),
@@ -150,14 +146,14 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
     /// <summary>
     /// Checks that the service writes the file of its call name in the data folder, with the texts and the timestamp
-    /// in it, when the timespan has passed since the last call.
+    /// in it, when the timeout has passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldWriteFileWithData_WhenTimespanHasPassed()
+    public async Task GetDataAsync_ShouldWriteFileWithData_WhenTimeoutHasPassed()
     {
         SetLastCall(TimeSpan.FromDays(2));
 
-        var result = await _service.GetTextsAsync(testContext.CancellationToken);
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         await _textFileWriter.Received(1).WriteAsync(
@@ -177,7 +173,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     {
         SetLastCall(TimeSpan.FromDays(2));
 
-        _ = await _service.GetTextsAsync(testContext.CancellationToken);
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallName);
     }
@@ -191,7 +187,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         SetLastCall(TimeSpan.FromDays(2));
         SetWriteToFail();
 
-        var result = await _service.GetTextsAsync(testContext.CancellationToken);
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
@@ -205,7 +201,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         SetLastCall(TimeSpan.FromDays(2));
         SetWriteToFail();
 
-        _ = await _service.GetTextsAsync(testContext.CancellationToken);
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
             notice.Severity == NoticeLevel.Critical
@@ -223,7 +219,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         SetLastCall(TimeSpan.FromDays(2));
         SetWriteToFail();
 
-        _ = await _service.GetTextsAsync(testContext.CancellationToken);
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>());
     }
@@ -237,19 +233,15 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
             .Returns(Task.FromException(new IOException("TestMessage")));
 
     /// <summary>
-    /// Adds the call name with a timespan of 1 day to the settings, and lets the register give a last call of 1
-    /// minute ago.
+    /// Lets the register give a last call of 1 minute ago, within the timeout of 1 day.
     /// </summary>
-    private void SetLastCallWithinTimespan() => SetLastCall(TimeSpan.FromMinutes(1));
+    private void SetLastCallWithinTimeout() => SetLastCall(TimeSpan.FromMinutes(1));
 
     /// <summary>
-    /// Adds the call name with a timespan of 1 day to the settings, and lets the register give a last call of
-    /// <paramref name="timeSinceLastCall"/> ago.
+    /// Lets the register give a last call of <paramref name="timeSinceLastCall"/> ago.
     /// </summary>
     private void SetLastCall(TimeSpan timeSinceLastCall)
     {
-        _sharedSettings.LimitedCalls.Add(
-            new LimitedCallSettings { CallName = CallName, Timespan = TimeSpan.FromDays(1) });
         var lastCallUtc = DateTime.UtcNow - timeSinceLastCall;
         _ = _limitedCallRegister.TryGetLastCallTime(CallName, out Arg.Any<DateTime>()).Returns(callInfo =>
         {
@@ -259,7 +251,8 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// A limited-call service whose external call gives <paramref name="texts"/>.
+    /// A limited-call service whose external calls give <paramref name="texts"/>: one method without and one with
+    /// <see cref="LimitedCallAttribute"/>, with a timeout of 1 day.
     /// </summary>
     private sealed class TextService(
         IReadOnlyList<string> texts,
@@ -270,6 +263,13 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard)
     {
         public Task<(IReadOnlyList<string>? Data, DateTime Timestamp)?> GetTextsAsync(
+            CancellationToken cancellationToken) =>
+            GetDataAsync(
+                _ => Task.FromResult(texts),
+                cancellationToken);
+
+        [LimitedCall]
+        public Task<(IReadOnlyList<string>? Data, DateTime Timestamp)?> GetLimitedTextsAsync(
             CancellationToken cancellationToken) =>
             GetDataAsync(
                 _ => Task.FromResult(texts),
