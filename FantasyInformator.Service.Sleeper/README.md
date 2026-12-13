@@ -35,14 +35,8 @@ Not yet changed to return application models: the league users and the rosters.
 
 ## Mappers
 
-- A mapper copies one way, from a Sleeper model into an application model, and only writes `CreateCopy`. It derives from `SleeperMapper<TInput, TModel>`, which derives from `OneWayMapper<TInput, TModel>` in Shared.
-- When a model needs more than one Sleeper model, the input is a tuple: `FantasyTeamMapper` copies a `(Roster, LeagueUser?)` into a `FantasyTeam`.
-- A mapper can make a list: `LeagueSlotsMapper` copies a league into a `List<LeagueSlot>`.
-- `SleeperMapLookup` lists every mapper with its input and the model it makes. Before each build, the map generator reads it and writes the `.Map()` methods into `Generated` (see the [MapGenerator README](../Tools/FantasyInformator.Tool.MapGenerator/README.md)).
-- Code calls `user.Map()` or `(roster, leagueUser).Map()`. An input with more than one model only gets Map methods with `out`: a Sleeper player becomes a `Player` with `sleeperPlayer.Map(out Player player)`, and its positions with `sleeperPlayer.Map(out List<PlayerPosition> playerPositions)`.
-- A link to another record is a stub that holds only its key. A later step swaps it for the real record.
-- A mapper does not set the id, the state or the update time.
-- A model imported from a service has the state New, because it is not in the database yet.
+- This project knows only two kinds of models, so `.Map()` on a model or a tuple maps it to the other kind, such as `user.Map()`. Application models have no `.Map()`, because data only goes from Sleeper to the application. The `.Map()` methods are generated on build from the mappers.
+- Exception: an input that maps to more than one model, such as a Sleeper league (`League`, `LeagueInstance`, `List<LeagueSlot>`), has only Map methods with `out`, because C# can't tell `Map()` methods apart by return type alone.
 - A mapper that cannot read its input throws.
 - A mapper throws when a value that an application model always needs is empty, such as the id of a player or the code of a slot. A value the application can do without, such as a team name, may stay empty.
 - A starter's slot follows from its place in the roster positions list. Not verified.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
 using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -19,21 +20,35 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         CompositeFormat.Parse(Texts.ExternalDataMappingFailedMessage);
 
     /// <summary>
-    /// Gets the data of the calling method as the external service gives it, not mapped, with the time of the data.
-    /// When the external call gets an answer outside the 200 range, it pins an error and returns no data
-    /// (<see langword="default"/>).
+    /// Returns the mapped answer of <paramref name="externalCall"/> as imported data, else <see langword="null"/>.
     /// </summary>
-    /// <typeparam name="TRaw">The data of the external call, as the external service gives it.</typeparam>
-    /// <param name="externalCall">Makes the external call and returns its data as the external service gives it.</param>
     /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
-    protected virtual async Task<(TRaw? Data, DateTime Timestamp)?> GetDataAsync<TRaw>(
-        Func<CancellationToken, Task<TRaw>> externalCall,
+    protected virtual async Task<ImportedData<TModel>?> GetDataAsync<TExternalModel, TModel>(
+        Func<CancellationToken, Task<string>> externalCall,
+        Func<string, IReadOnlyList<TExternalModel>> convertRawData,
+        Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
+        var callerName = DefineCallerName(methodName);
+        var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
+
+        return ConvertRawData(rawData, convertRawData, callerName) is { } importedData
+            ? MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: null)
+            : null;
+    }
+
+    /// <summary>
+    /// Returns the answer text of <paramref name="externalCall"/> as <see cref="ImportedData{T}"/>; none on non-200.
+    /// </summary>
+    protected async Task<ImportedData<string>> GetRawDataAsync(
+        Func<CancellationToken, Task<string>> externalCall,
+        string callerName,
+        CancellationToken cancellationToken)
+    {
         try
         {
-            return (await externalCall(cancellationToken), DateTime.UtcNow);
+            return new([await externalCall(cancellationToken)], DateTime.UtcNow, CallerName: null);
         }
         catch (HttpRequestException exception) when (exception.StatusCode is { } statusCode)
         {
@@ -43,53 +58,73 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
                 string.Format(
                     CultureInfo.CurrentCulture,
                     ExternalCallFailedStatusFormat,
-                    CreateCallerName(methodName),
+                    callerName,
                     (int)statusCode,
                     statusCode),
                 ShowToUser: true,
                 exception));
 
-            return (default, DateTime.UtcNow);
+            return new([], DateTime.UtcNow, CallerName: null);
         }
     }
 
     /// <summary>
-    /// Maps the data that <see cref="GetDataAsync{TRaw}"/> returned to models, keeping its time. Returns
-    /// <see langword="null"/> when <paramref name="result"/> is <see langword="null"/>. When mapping fails because a
-    /// required value is empty or a mapper can't map, it pins an error and returns <see langword="null"/>.
+    /// Converts the answer text in <paramref name="rawData"/> to external models, else <see langword="null"/>.
     /// </summary>
-    /// <typeparam name="TRaw">The data of the external call, as the external service gives it.</typeparam>
-    /// <typeparam name="TModel">The model the data is mapped to.</typeparam>
-    /// <param name="result">The data and its time, as <see cref="GetDataAsync{TRaw}"/> returned them.</param>
-    /// <param name="map">Maps the data to models.</param>
-    /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
-    protected (IReadOnlyList<TModel> Models, DateTime Timestamp)? Map<TRaw, TModel>(
-        (TRaw? Data, DateTime Timestamp)? result,
-        Func<TRaw?, IReadOnlyList<TModel>> map,
-        [CallerMemberName] string methodName = "")
+    protected ImportedData<TExternalModel>? ConvertRawData<TExternalModel>(
+        ImportedData<string> rawData,
+        Func<string, IReadOnlyList<TExternalModel>> convertRawData,
+        string callerName)
     {
-        if (result is not { } rawResult)
-        {
-            return null;
-        }
-
         try
         {
-            return (map(rawResult.Data), rawResult.Timestamp);
+            return new([.. rawData.Data.SelectMany(convertRawData)], rawData.Timestamp, CallerName: null);
+        }
+        catch (JsonException exception)
+        {
+            PinMappingFailed(callerName, exception);
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Maps <paramref name="importedData"/> to models with a limited caller name, else <see langword="null"/>.
+    /// </summary>
+    /// <param name="callerName">The caller name for notices.</param>
+    /// <param name="limitedCallerName">The caller name to save the last-call time under; <see langword="null"/> when it
+    /// is no limited call.</param>
+    protected ImportedData<TModel>? MapImportedData<TExternalModel, TModel>(
+        ImportedData<TExternalModel> importedData,
+        Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
+        string callerName,
+        string? limitedCallerName)
+    {
+        try
+        {
+            return new(mapExternalModels(importedData.Data), importedData.Timestamp, limitedCallerName);
         }
         catch (ArgumentException exception)
         {
-            PinMappingFailed(methodName, exception);
+            PinMappingFailed(callerName, exception);
 
             return null;
         }
         catch (MappingException exception)
         {
-            PinMappingFailed(methodName, exception);
+            PinMappingFailed(callerName, exception);
 
             return null;
         }
     }
+
+    private void PinMappingFailed(string callerName, Exception exception) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ExternalDataMappingFailedHeader,
+            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, callerName),
+            ShowToUser: true,
+            exception));
 
     /// <summary>
     /// Pins <paramref name="notice"/> on the notice board of this service, so a derived service doesn't need the notice
@@ -98,16 +133,16 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     protected void PinNotice(Notice notice) => noticeBoard.Pin(notice);
 
     /// <summary>
-    /// Creates the caller name of a method of this service: the full name of its class, a dot and the method name.
+    /// Creates the caller name of a method of <paramref name="serviceType"/>: the full name of the class, a dot and the
+    /// method name. Every caller name is made here, so the same method always gets the same caller name.
     /// </summary>
     /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
-    protected string CreateCallerName(string methodName) => $"{GetType().FullName}.{methodName}";
+    public static string DefineCallerName(Type serviceType, string methodName) =>
+        $"{serviceType.FullName}.{methodName}";
 
-    private void PinMappingFailed(string methodName, Exception exception) =>
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.ExternalDataMappingFailedHeader,
-            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, CreateCallerName(methodName)),
-            ShowToUser: true,
-            exception));
+    /// <summary>
+    /// Creates the caller name of a method of this service with <see cref="DefineCallerName(Type, string)"/>.
+    /// </summary>
+    /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
+    protected string DefineCallerName(string methodName) => DefineCallerName(GetType(), methodName);
 }

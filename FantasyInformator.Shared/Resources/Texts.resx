@@ -28,6 +28,14 @@
     <value>The data of {0} could not be mapped to models.</value>
     <comment>Message of the error when the data of an external call can't be mapped to models; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- ExternalDataService.cs</comment>
   </data>
+  <data name="LimitedCallAttributeMissingHeader" xml:space="preserve">
+    <value>Limited call not marked</value>
+    <comment>Header of the critical notice when a method of a limited-call service has no [LimitedCall]. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallAttributeMissingMessage" xml:space="preserve">
+    <value>{0} has no [LimitedCall].</value>
+    <comment>Message of the critical notice when a method of a limited-call service has no [LimitedCall]; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- LimitedCallService.cs</comment>
+  </data>
   <data name="LimitedCallDataWriteFailedHeader" xml:space="preserve">
     <value>Limited-call data not written</value>
     <comment>Header of the critical notice when the data of a limited call can't be written to its file. --- LimitedCallService.cs</comment>

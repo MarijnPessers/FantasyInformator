@@ -25,8 +25,8 @@ public class PlayerLogic(
 {
     /// <inheritdoc/>
     public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken) =>
-        await sleeperPlayerService.GetPlayersAsync(cancellationToken) is (var players, var timestamp)
-        && await databasePlayerService.SaveAllAsync(players, timestamp, cancellationToken);
+        await sleeperPlayerService.GetPlayersAsync(cancellationToken) is { } importedPlayers
+        && await databasePlayerService.SaveAllAsync(importedPlayers, cancellationToken);
 
     // Unused: kept as an example.
     /// <inheritdoc/>

@@ -97,6 +97,24 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Limited call not marked.
+        /// </summary>
+        public static string LimitedCallAttributeMissingHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallAttributeMissingHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no [LimitedCall]..
+        /// </summary>
+        public static string LimitedCallAttributeMissingMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallAttributeMissingMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited-call data not written.
         /// </summary>
         public static string LimitedCallDataWriteFailedHeader {

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Shared.ExternalData;
@@ -16,13 +17,13 @@ namespace FantasyInformator.Service.Sleeper.Services;
 public interface IPlayerService
 {
     /// <summary>
-    /// Gets every NFL player, which Sleeper allows once a day at most, with the time of the data, or null when that
-    /// fails.
+    /// Gets every NFL player, which Sleeper allows once a day at most, with the time of the data and the caller name of
+    /// the players call, or null when that fails.
     /// </summary>
-    Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(CancellationToken cancellationToken);
+    Task<ImportedData<Player>?> GetPlayersAsync(CancellationToken cancellationToken);
 
     /// <inheritdoc cref="GetPlayersAsync(CancellationToken)"/>
-    Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync() =>
+    Task<ImportedData<Player>?> GetPlayersAsync() =>
         GetPlayersAsync(CancellationToken.None);
 }
 
@@ -39,35 +40,35 @@ internal class PlayerService(
 {
     /// <inheritdoc/>
     [LimitedCall(86_400_000)]
-    public async Task<(IReadOnlyList<Player> Players, DateTime Timestamp)?> GetPlayersAsync(
-        CancellationToken cancellationToken)
-    {
-        var sleeperPlayers = await GetDataAsync(GetSleeperPlayersAsync, cancellationToken);
-
-        return Map(sleeperPlayers, MapPlayers);
-    }
-
-    /// <summary>
-    /// Makes the players call and returns the players as Sleeper gives them, per player ID.
-    /// </summary>
-    private Task<Dictionary<string, SleeperModels.Player>?> GetSleeperPlayersAsync(
-        CancellationToken cancellationToken) =>
-        httpClientFactory.GetSleeperJsonAsync<Dictionary<string, SleeperModels.Player>>(
-            "players/nfl",
+    public Task<ImportedData<Player>?> GetPlayersAsync(CancellationToken cancellationToken) =>
+        GetDataAsync(
+            GetSleeperPlayersTextAsync,
+            ConvertPlayers,
+            MapPlayers,
             cancellationToken);
 
     /// <summary>
-    /// Maps the players of Sleeper to players, or returns no players when Sleeper gave none.
+    /// Returns the answer text of the players call, unchanged.
     /// </summary>
-    private static IReadOnlyList<Player> MapPlayers(Dictionary<string, SleeperModels.Player>? players)
-    {
-        if (players is null)
-        {
-            return [];
-        }
+    private Task<string> GetSleeperPlayersTextAsync(CancellationToken cancellationToken) =>
+        httpClientFactory.GetSleeperTextAsync("players/nfl", cancellationToken);
 
-        var playersWithPlayerId = players.Select(player => (PlayerId: player.Key, Player: player.Value));
-        playersWithPlayerId.Map(out var mappedPlayers);
+    /// <summary>
+    /// Converts the players call's answer text to Sleeper players with their player ID.
+    /// </summary>
+    private static IReadOnlyList<(string PlayerId, SleeperModels.Player Player)> ConvertPlayers(string playersText) =>
+        JsonSerializer.Deserialize<Dictionary<string, SleeperModels.Player>>(playersText, SleeperJson.SerializerOptions)
+            is { } players
+            ? [.. players.Select(player => (PlayerId: player.Key, Player: player.Value))]
+            : [];
+
+    /// <summary>
+    /// Maps Sleeper players with their player ID to players.
+    /// </summary>
+    private static IReadOnlyList<Player> MapPlayers(
+        IReadOnlyList<(string PlayerId, SleeperModels.Player Player)> playersWithPlayerId)
+    {
+        var mappedPlayers = playersWithPlayerId.Map();
 
         return [.. mappedPlayers];
     }

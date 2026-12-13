@@ -11,7 +11,7 @@ public class LimitedCallerNames
 {
     private const string AssemblyNamePrefix = "FantasyInformator";
 
-    private readonly Lazy<IReadOnlyList<string>> _callerNames = new(FindCallerNames);
+    private readonly Lazy<IReadOnlyList<string>> _callerNames = new(FindAllCallerNames);
 
     /// <summary>
     /// The caller name of each public method with <see cref="LimitedCallAttribute"/> in a class that derives from
@@ -19,7 +19,7 @@ public class LimitedCallerNames
     /// </summary>
     public IReadOnlyList<string> CallerNames => _callerNames.Value;
 
-    private static IReadOnlyList<string> FindCallerNames() =>
+    private static IReadOnlyList<string> FindAllCallerNames() =>
     [
         .. AppDomain.CurrentDomain.GetAssemblies()
             .Where(assembly => assembly.GetName().Name?.StartsWith(AssemblyNamePrefix, StringComparison.Ordinal) == true)
@@ -28,6 +28,6 @@ public class LimitedCallerNames
             .SelectMany(type => type
                 .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public)
                 .Where(method => method.IsDefined(typeof(LimitedCallAttribute), inherit: false))
-                .Select(method => $"{type.FullName}.{method.Name}")),
+                .Select(method => ExternalDataService.DefineCallerName(type, method.Name))),
     ];
 }

@@ -32,8 +32,7 @@ At startup the app wakes the database once. An error, or no answer within `WakeU
 ## Models and mappers
 
 - The database models are currently a copy of every application model, with the same folders and fields. The one difference: they have no state, and every model holds two dates, `CreatedUtc` and `UpdatedUtc`. The dates are for database administration only and are not mapped to the application models.
-- There is one mapper per model, derived from `EntityMapper<TModel, TDatabaseModel>`. It only copies the fields. `Mapper<TModel, TOtherModel>` in Shared holds the Map methods both ways, for one model and for a list, and `EntityMapContext` fills the links and copies the Id and state.
-- The mappers are written by hand. The `.Map()` methods on every model and database model, such as `player.Map()` and `playerDb.Map()`, are written by [FantasyInformator.Tool.MapGenerator](../Tools/FantasyInformator.Tool.MapGenerator/README.md) into the `Generated` folder, just before Database compiles. Never change those files by hand.
+- This project knows only two kinds of models, so `.Map()` on a model or a tuple maps it to the other kind, such as `player.Map()`. The `.Map()` methods are generated on build from the mappers.
 - A model read from the database has the state Unchanged, because it matches the database.
 
 ## Tables

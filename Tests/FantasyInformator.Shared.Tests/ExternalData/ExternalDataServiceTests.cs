@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -28,17 +29,17 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns no data when the external call gets an answer outside the 200 range.
+    /// Checks that the service returns no models when the external call gets an answer outside the 200 range.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnNoData_WhenAnswerIsOutside200Range()
+    public async Task GetDataAsync_ShouldReturnNoModels_WhenAnswerIsOutside200Range()
     {
         var result = await _service.GetTestDataAsync(
             _ => throw new HttpRequestException("TestMessage", null, HttpStatusCode.ServiceUnavailable),
-            testContext.CancellationToken);
+            cancellationToken: testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.IsNull(result.Value.Data);
+        Assert.IsEmpty(result.Data);
     }
 
     /// <summary>
@@ -49,7 +50,7 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     {
         _ = await _service.GetTestDataAsync(
             _ => throw new HttpRequestException("TestMessage", null, HttpStatusCode.ServiceUnavailable),
-            testContext.CancellationToken);
+            cancellationToken: testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
     }
@@ -59,63 +60,53 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     /// that is no answer.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldThrow_WhenHttpRequestExceptionHasNoStatusCode() => _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(
+    public async Task GetDataAsync_ShouldThrow_WhenHttpRequestExceptionHasNoStatusCode() =>
+        _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(
             () => _service.GetTestDataAsync(
                 _ => throw new HttpRequestException("TestMessage"),
-                testContext.CancellationToken));
+                cancellationToken: testContext.CancellationToken));
 
     /// <summary>
-    /// Checks that the service returns the data of the external call as it is, with no notice, when the external call
-    /// succeeds.
+    /// Checks that the service returns the converted and mapped models, without a notice and without a caller name,
+    /// when the external call succeeds.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnRawData_WhenExternalCallSucceeds()
+    public async Task GetDataAsync_ShouldReturnModels_WhenExternalCallSucceeds()
     {
         var result = await _service.GetTestDataAsync(
             _ => Task.FromResult(RawData),
-            testContext.CancellationToken);
+            cancellationToken: testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(RawData, result.Value.Data);
+        Assert.AreSequenceEqual([RawData], result.Data.ToList());
+        Assert.IsNull(result.CallerName);
         _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
     }
 
     /// <summary>
-    /// Checks that the service returns the mapped models with the time of the data when mapping succeeds.
+    /// Checks that the service returns null when the answer text can't be converted.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldReturnModelsWithTimestamp_WhenMappingSucceeds()
+    public async Task GetDataAsync_ShouldReturnNull_WhenConvertThrowsJsonException()
     {
-        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
-
-        var result = _service.MapTestData((RawData, timestamp), data => [data!]);
-
-        Assert.IsNotNull(result);
-        Assert.AreSequenceEqual([RawData], result.Value.Models.ToList());
-        Assert.AreEqual(timestamp, result.Value.Timestamp);
-    }
-
-    /// <summary>
-    /// Checks that the service returns null, without a notice, when there is no data to map.
-    /// </summary>
-    [TestMethod]
-    public void Map_ShouldReturnNullWithoutNotice_WhenResultIsNull()
-    {
-        var result = _service.MapTestData(null, data => [data!]);
+        var result = await _service.GetTestDataAsync(
+            _ => Task.FromResult(RawData),
+            convertRawData: _ => throw new JsonException("TestMessage"),
+            cancellationToken: testContext.CancellationToken);
 
         Assert.IsNull(result);
-        _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
     }
 
     /// <summary>
     /// Checks that the service returns null when a required value is empty.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldReturnNull_WhenRequiredValueIsEmpty()
+    public async Task GetDataAsync_ShouldReturnNull_WhenRequiredValueIsEmpty()
     {
-        var result = _service.MapTestData(
-            (RawData, DateTime.UtcNow),
-            _ => throw new ArgumentException("TestMessage"));
+        var result = await _service.GetTestDataAsync(
+            _ => Task.FromResult(RawData),
+            mapExternalModels: _ => throw new ArgumentException("TestMessage"),
+            cancellationToken: testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
@@ -124,11 +115,12 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     /// Checks that the service returns null when a mapper can't map.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldReturnNull_WhenMapperThrowsMappingException()
+    public async Task GetDataAsync_ShouldReturnNull_WhenMapperThrowsMappingException()
     {
-        var result = _service.MapTestData(
-            (RawData, DateTime.UtcNow),
-            _ => throw new MappingException("TestMessage"));
+        var result = await _service.GetTestDataAsync(
+            _ => Task.FromResult(RawData),
+            mapExternalModels: _ => throw new MappingException("TestMessage"),
+            cancellationToken: testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
@@ -137,28 +129,42 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     /// Checks that the service pins an error when mapping fails.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldPinError_WhenMappingFails()
+    public async Task GetDataAsync_ShouldPinError_WhenMappingFails()
     {
-        _ = _service.MapTestData(
-            (RawData, DateTime.UtcNow),
-            _ => throw new MappingException("TestMessage"));
+        _ = await _service.GetTestDataAsync(
+            _ => Task.FromResult(RawData),
+            mapExternalModels: _ => throw new MappingException("TestMessage"),
+            cancellationToken: testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
     }
 
     /// <summary>
-    /// A service whose external call is given by the test.
+    /// Checks that the caller name is the full name of the class, a dot and the method name.
+    /// </summary>
+    [TestMethod]
+    public void DefineCallerName_ShouldReturnClassAndMethodName_WhenCalled()
+    {
+        var callerName = ExternalDataService.DefineCallerName(typeof(TestService), "TestMethod");
+
+        Assert.AreEqual($"{typeof(TestService).FullName}.TestMethod", callerName);
+    }
+
+    /// <summary>
+    /// A service whose external call, converting and mapping are given by the test; by default the answer text is
+    /// converted and mapped unchanged.
     /// </summary>
     private sealed class TestService(INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
     {
-        public (IReadOnlyList<string> Models, DateTime Timestamp)? MapTestData(
-            (string? Data, DateTime Timestamp)? result,
-            Func<string?, IReadOnlyList<string>> map) =>
-            Map(result, map);
-
-        public Task<(string? Data, DateTime Timestamp)?> GetTestDataAsync(
+        public Task<ImportedData<string>?> GetTestDataAsync(
             Func<CancellationToken, Task<string>> externalCall,
-            CancellationToken cancellationToken) =>
-            GetDataAsync(externalCall, cancellationToken);
+            Func<string, IReadOnlyList<string>>? convertRawData = null,
+            Func<IReadOnlyList<string>, IReadOnlyList<string>>? mapExternalModels = null,
+            CancellationToken cancellationToken = default) =>
+            GetDataAsync(
+                externalCall,
+                convertRawData ?? (text => [text]),
+                mapExternalModels ?? (models => models),
+                cancellationToken);
     }
 }

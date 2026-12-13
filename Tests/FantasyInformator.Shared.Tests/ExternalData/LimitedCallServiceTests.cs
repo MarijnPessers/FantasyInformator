@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AutoFixture;
 using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.ExternalData;
@@ -22,26 +23,26 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private static readonly string CallerName =
         $"{typeof(TextService).FullName}.{nameof(TextService.GetLimitedTextsAsync)}";
 
-    private List<string> _texts = null!;
+    private string _answerText = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
     private ITextFileWriter _textFileWriter = null!;
     private INoticeBoard _noticeBoard = null!;
     private TextService _service = null!;
 
     /// <summary>
-    /// Makes the service with three texts, settings with a data folder, a stand-in limited-call register that knows no
-    /// last-call times, a stand-in file writer and a stand-in notice board.
+    /// Makes the service with an answer text of three texts, settings with a data folder, a stand-in limited-call
+    /// register that knows no last-call times, a stand-in file writer and a stand-in notice board.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         var fixture = new Fixture();
-        _texts = [.. fixture.CreateMany<string>(TextCount)];
+        _answerText = JsonSerializer.Serialize(fixture.CreateMany<string>(TextCount));
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
         _textFileWriter = Substitute.For<ITextFileWriter>();
         _noticeBoard = Substitute.For<INoticeBoard>();
         _service = new TextService(
-            _texts,
+            _answerText,
             Options.Create(new SharedSettings { LimitedCallDataFolder = DataFolder }),
             _limitedCallRegister,
             _textFileWriter,
@@ -49,16 +50,16 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns the data of the external call when the calling method has no
+    /// Checks that the service returns null and pins a critical notice when the calling method has no
     /// <see cref="LimitedCallAttribute"/>.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnData_WhenMethodHasNoAttribute()
+    public async Task GetDataAsync_ShouldReturnNullAndPinCritical_WhenMethodHasNoAttribute()
     {
         var result = await _service.GetTextsAsync(testContext.CancellationToken);
 
-        Assert.IsNotNull(result);
-        Assert.AreSequenceEqual(_texts, result.Value.Data);
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
     }
 
     /// <summary>
@@ -101,17 +102,19 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns the data of the external call when the timeout has passed since the last call.
+    /// Checks that the service returns the models of the external call with its caller name when the timeout has
+    /// passed since the last call.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnData_WhenTimeoutHasPassed()
+    public async Task GetDataAsync_ShouldReturnModelsWithCallerName_WhenTimeoutHasPassed()
     {
         SetLastCall(TimeSpan.FromDays(2));
 
         var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
-        Assert.AreSequenceEqual(_texts, result.Value.Data);
+        Assert.AreSequenceEqual([_answerText], result.Data.ToList());
+        Assert.AreEqual(CallerName, result.CallerName);
     }
 
     /// <summary>
@@ -145,8 +148,8 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service writes the file of its caller name in the data folder, with the texts and the timestamp
-    /// in it, when the timeout has passed since the last call.
+    /// Checks that the service writes the file of its caller name in the data folder, with the unchanged answer text
+    /// and the timestamp in it, when the timeout has passed since the last call.
     /// </summary>
     [TestMethod]
     public async Task GetDataAsync_ShouldWriteFileWithData_WhenTimeoutHasPassed()
@@ -158,10 +161,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         Assert.IsNotNull(result);
         await _textFileWriter.Received(1).WriteAsync(
             Path.Combine(DataFolder, $"{CallerName}.json"),
-            Arg.Is<string>(json =>
-                json.Contains(nameof(LimitedCallFile<>.Timestamp), StringComparison.Ordinal)
-                && json.Contains(nameof(LimitedCallFile<>.Data), StringComparison.Ordinal)
-                && _texts.All(text => json.Contains(text, StringComparison.Ordinal))),
+            Arg.Is<string>(json => HoldsAnswerText(json)),
             Arg.Any<CancellationToken>());
     }
 
@@ -206,7 +206,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
             notice.Severity == NoticeLevel.Critical
             && notice.Data != null
-            && _texts.All(text => notice.Data.Contains(text, StringComparison.Ordinal))));
+            && HoldsAnswerText(notice.Data)));
     }
 
     /// <summary>
@@ -223,6 +223,14 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>());
     }
+
+    /// <summary>
+    /// Returns whether <paramref name="json"/> is an <see cref="ImportedData{T}"/> that holds only the answer text.
+    /// </summary>
+    private bool HoldsAnswerText(string json) =>
+        JsonSerializer.Deserialize<ImportedData<string>>(json) is { } importedData
+        && importedData.Data.SequenceEqual([_answerText])
+        && importedData.CallerName is null;
 
     /// <summary>
     /// Lets the file writer throw an <see cref="IOException"/>.
@@ -251,28 +259,30 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// A limited-call service whose external calls give <paramref name="texts"/>: one method without and one with
-    /// <see cref="LimitedCallAttribute"/>, with a timeout of 1 day.
+    /// A limited-call service whose external calls give <paramref name="answerText"/>, converted and mapped unchanged,
+    /// with a timeout of 1 day.
     /// </summary>
     private sealed class TextService(
-        IReadOnlyList<string> texts,
+        string answerText,
         IOptions<SharedSettings> sharedSettings,
         ILimitedCallRegister limitedCallRegister,
         ITextFileWriter textFileWriter,
         INoticeBoard noticeBoard)
         : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard)
     {
-        public Task<(IReadOnlyList<string>? Data, DateTime Timestamp)?> GetTextsAsync(
-            CancellationToken cancellationToken) =>
-            GetDataAsync(
-                _ => Task.FromResult(texts),
+        public Task<ImportedData<string>?> GetTextsAsync(CancellationToken cancellationToken) =>
+            GetDataAsync<string, string>(
+                _ => Task.FromResult(answerText),
+                text => [text],
+                texts => texts,
                 cancellationToken);
 
         [LimitedCall]
-        public Task<(IReadOnlyList<string>? Data, DateTime Timestamp)?> GetLimitedTextsAsync(
-            CancellationToken cancellationToken) =>
-            GetDataAsync(
-                _ => Task.FromResult(texts),
+        public Task<ImportedData<string>?> GetLimitedTextsAsync(CancellationToken cancellationToken) =>
+            GetDataAsync<string, string>(
+                _ => Task.FromResult(answerText),
+                text => [text],
+                texts => texts,
                 cancellationToken);
     }
 }

@@ -22,6 +22,9 @@ public abstract class LimitedCallService(
     ITextFileWriter textFileWriter,
     INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
 {
+    private static readonly CompositeFormat LimitedCallAttributeMissingFormat =
+        CompositeFormat.Parse(Texts.LimitedCallAttributeMissingMessage);
+
     private static readonly CompositeFormat LimitedCallTooSoonFormat =
         CompositeFormat.Parse(Texts.LimitedCallTooSoonMessage);
 
@@ -29,46 +32,55 @@ public abstract class LimitedCallService(
         CompositeFormat.Parse(Texts.LimitedCallDataWriteFailedMessage);
 
     /// <inheritdoc/>
-    protected override async Task<(TRaw? Data, DateTime Timestamp)?> GetDataAsync<TRaw>(
-        Func<CancellationToken, Task<TRaw>> externalCall,
+    protected override async Task<ImportedData<TModel>?> GetDataAsync<TExternalModel, TModel>(
+        Func<CancellationToken, Task<string>> externalCall,
+        Func<string, IReadOnlyList<TExternalModel>> convertRawData,
+        Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
-        where TRaw : default
     {
-        var callerName = CreateCallerName(methodName);
-        var limitedCallAttribute = FindLimitedCallAttribute(methodName);
-
-        if (limitedCallAttribute is not null)
+        if (FindRequiredLimitedCallerInformation(methodName) is not { } limitedCallerInformation
+            || IsCalledTooSoon(limitedCallerInformation))
         {
-            if (!limitedCallRegister.TryGetLastCallTime(callerName, out var lastCallUtc))
-            {
-                throw new LimitedCallException(callerName, $"The last-call time of {callerName} isn't known yet.");
-            }
-
-            var timeSinceLastCall = DateTime.UtcNow - lastCallUtc;
-
-            if (timeSinceLastCall < limitedCallAttribute.Timeout)
-            {
-                var timeLeft = TimeSpan.FromSeconds(
-                    Math.Ceiling((limitedCallAttribute.Timeout - timeSinceLastCall).TotalSeconds));
-
-                PinNotice(new Notice(
-                    NoticeLevel.Warning,
-                    Texts.LimitedCallTooSoonHeader,
-                    string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callerName, timeLeft),
-                    ShowToUser: true,
-                    Exception: null));
-
-                return null;
-            }
+            return null;
         }
 
-        var result = await base.GetDataAsync(externalCall, cancellationToken, methodName);
+        var callerName = limitedCallerInformation.CallerName;
+        var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
 
-        return limitedCallAttribute is null || result is null
-            ? result
-            : await WriteDataFileAsync(callerName, result.Value, cancellationToken);
+        return !await WriteDataFileAsync(callerName, rawData, cancellationToken)
+            || ConvertRawData(rawData, convertRawData, callerName) is not { } importedData
+            ? null
+            : MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName);
     }
+
+    /// <summary>
+    /// Returns the limited call of <paramref name="methodName"/>; pins a Critical notice when it has no attribute.
+    /// </summary>
+    private (string CallerName, TimeSpan Timeout)? FindRequiredLimitedCallerInformation(string methodName)
+    {
+        if (FindLimitedCallerInformation(methodName) is { } limitedCallerInformation)
+        {
+            return limitedCallerInformation;
+        }
+
+        PinNotice(new Notice(
+            NoticeLevel.Critical,
+            Texts.LimitedCallAttributeMissingHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallAttributeMissingFormat, DefineCallerName(methodName)),
+            ShowToUser: true,
+            Exception: null));
+
+        return null;
+    }
+
+    /// <summary>
+    /// Returns the caller name and timeout of limited call <paramref name="methodName"/>, else <see langword="null"/>.
+    /// </summary>
+    private (string CallerName, TimeSpan Timeout)? FindLimitedCallerInformation(string methodName) =>
+        FindLimitedCallAttribute(methodName) is { } limitedCallAttribute
+            ? (DefineCallerName(methodName), limitedCallAttribute.Timeout)
+            : null;
 
     /// <summary>
     /// Returns the <see cref="LimitedCallAttribute"/> of the public method of this service named
@@ -82,16 +94,46 @@ public abstract class LimitedCallService(
             .FirstOrDefault(limitedCallAttribute => limitedCallAttribute is not null);
 
     /// <summary>
-    /// Writes the data of a limited call to its file, <c>&lt;caller name&gt;.json</c> in the limited-call data folder, and
-    /// adds the caller name to the limited calls with unsaved data. Returns <paramref name="result"/>. When the write
-    /// fails, it pins a critical notice that holds the JSON in its data and returns <see langword="null"/>.
+    /// Returns whether <paramref name="limitedCallerInformation"/>'s timeout hasn't passed; throws without a last call.
     /// </summary>
-    private async Task<(TRaw? Data, DateTime Timestamp)?> WriteDataFileAsync<TRaw>(
+    private bool IsCalledTooSoon((string CallerName, TimeSpan Timeout) limitedCallerInformation)
+    {
+        var callerName = limitedCallerInformation.CallerName;
+
+        if (!limitedCallRegister.TryGetLastCallTime(callerName, out var lastCallUtc))
+        {
+            throw new LimitedCallException(callerName, $"The last-call time of {callerName} isn't known yet.");
+        }
+
+        var timeSinceLastCall = DateTime.UtcNow - lastCallUtc;
+
+        if (timeSinceLastCall >= limitedCallerInformation.Timeout)
+        {
+            return false;
+        }
+
+        var timeLeft = TimeSpan.FromSeconds(
+            Math.Ceiling((limitedCallerInformation.Timeout - timeSinceLastCall).TotalSeconds));
+
+        PinNotice(new Notice(
+            NoticeLevel.Warning,
+            Texts.LimitedCallTooSoonHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallTooSoonFormat, callerName, timeLeft),
+            ShowToUser: true,
+            Exception: null));
+
+        return true;
+    }
+
+    /// <summary>
+    /// Writes <paramref name="rawData"/> to <c>&lt;caller name&gt;.json</c> and returns whether that worked.
+    /// </summary>
+    private async Task<bool> WriteDataFileAsync(
         string callerName,
-        (TRaw? Data, DateTime Timestamp) result,
+        ImportedData<string> rawData,
         CancellationToken cancellationToken)
     {
-        var json = JsonSerializer.Serialize(new LimitedCallFile<TRaw>(result.Timestamp, result.Data));
+        var json = JsonSerializer.Serialize(rawData);
         var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
 
         try
@@ -102,18 +144,18 @@ public abstract class LimitedCallService(
         {
             PinDataWriteFailed(callerName, path, json, exception);
 
-            return null;
+            return false;
         }
         catch (UnauthorizedAccessException exception)
         {
             PinDataWriteFailed(callerName, path, json, exception);
 
-            return null;
+            return false;
         }
 
         limitedCallRegister.AddLimitedCallWithUnsavedData(callerName);
 
-        return result;
+        return true;
     }
 
     private void PinDataWriteFailed(string callerName, string path, string json, Exception exception) =>
