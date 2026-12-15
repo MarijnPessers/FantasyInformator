@@ -1,3 +1,4 @@
+using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;

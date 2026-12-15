@@ -1,3 +1,4 @@
+using FantasyInformator.Shared.Attributes;
 using AppPlayer = FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.Logic.Services.Players;
@@ -24,6 +25,7 @@ public class PlayerLogic(
     IDatabasePlayerService databasePlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
+    [RunParallel(false)]
     public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken) =>
         await sleeperPlayerService.GetPlayersAsync(cancellationToken) is { } importedPlayers
         && await databasePlayerService.SaveAllAsync(importedPlayers, cancellationToken);

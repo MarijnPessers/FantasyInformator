@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AutoFixture;
+using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.Files;

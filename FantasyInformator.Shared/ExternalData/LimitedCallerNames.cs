@@ -1,4 +1,5 @@
 using System.Reflection;
+using FantasyInformator.Shared.Attributes;
 
 namespace FantasyInformator.Shared.ExternalData;
 

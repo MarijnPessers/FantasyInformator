@@ -1,4 +1,6 @@
-namespace FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.ExternalData;
+
+namespace FantasyInformator.Shared.Attributes;
 
 /// <summary>
 /// Marks a method of a <see cref="LimitedCallService"/> as a limited call, which may only be made once per

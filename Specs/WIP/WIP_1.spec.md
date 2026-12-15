@@ -31,7 +31,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ## Settings (`appsettings.json`)
 
 - No limited-call section: `[LimitedCall]` replaces it.
-- `LockingMethods` in the Logic section: the Logic methods that lock.
+- No locking section: `[RunParallel(false)]` replaces it.
 
 ## Steps of a fetch (`ImportAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
 
@@ -98,7 +98,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 ## Locking
 
 - Two fetches of the same method must not run at the same time (the second could find the file the first is still saving).
-- Each Logic class inherits a base class that holds `LockAsync`. The first line of each Logic method is `using var _ = await LockAsync(cancellationToken);`. The method name comes by itself (`CallerMemberName`). It locks only when the method is in `LockingMethods`; otherwise nothing is locked or released. Use a `SemaphoreSlim(1, 1)` per method name.
+- Each Logic class inherits a base class that holds `LockAsync`. The first line of each Logic method is `using var _ = await LockAsync(cancellationToken);`. The method name comes by itself (`CallerMemberName`). It locks only when the method has `[RunParallel(false)]` (in `FantasyInformator.Shared/Attributes`, next to `[LimitedCall]`); otherwise nothing is locked or released. Use a `SemaphoreSlim(1, 1)` per method name.
 - Loads (reads from the database) don't lock.
 - A test with reflection checks that every public Logic method has that line (read the `MoveNext` IL of the async state machine). Write it after everything is implemented.
 
@@ -114,7 +114,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
 - ✅ `[LimitedCall]` with `Timeout` replaces the limited-call settings section.
-- Settings: `LockingMethods` (in Logic).
+- ✅ `[RunParallel(false)]` on the Logic methods that lock (replaces the `LockingMethods` setting).
 - The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting caller names

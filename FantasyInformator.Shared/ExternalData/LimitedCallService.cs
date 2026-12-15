@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
