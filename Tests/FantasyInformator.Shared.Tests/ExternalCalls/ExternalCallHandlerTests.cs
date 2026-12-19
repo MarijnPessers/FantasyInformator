@@ -104,23 +104,16 @@ public sealed class ExternalCallHandlerTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that null is returned and a Critical notice that names the exception pinned when the get throws any
-    /// other exception.
+    /// Checks that any other exception of the get still throws.
     /// </summary>
     [TestMethod]
-    public async Task GetAsync_ShouldReturnNullAndPinCriticalWithExceptionName_WhenGetThrowsOtherException()
-    {
-        var result = await ExternalCallHandler.GetAsync<string>(
-            _ => throw new InvalidOperationException("TestMessage"),
-            CallerName,
-            _noticeBoard,
-            testContext.CancellationToken);
-
-        Assert.IsNull(result);
-        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
-            notice.Severity == NoticeLevel.Critical
-            && notice.Message.Contains(typeof(InvalidOperationException).FullName!, StringComparison.Ordinal)));
-    }
+    public async Task GetAsync_ShouldThrow_WhenGetThrowsOtherException() =>
+        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => ExternalCallHandler.GetAsync<string>(
+                _ => throw new InvalidOperationException("TestMessage"),
+                CallerName,
+                _noticeBoard,
+                testContext.CancellationToken));
 
     /// <summary>
     /// Checks that the notice names the class of the caller and the calling method when the caller is given.
@@ -206,23 +199,16 @@ public sealed class ExternalCallHandlerTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that false is returned and a Critical notice that names the exception pinned when the command throws any
-    /// other exception.
+    /// Checks that any other exception of the command still throws.
     /// </summary>
     [TestMethod]
-    public async Task RunCommandAsync_ShouldReturnFalseAndPinCriticalWithExceptionName_WhenCommandThrowsOtherException()
-    {
-        var result = await ExternalCallHandler.RunCommandAsync(
-            _ => throw new InvalidOperationException("TestMessage"),
-            CallerName,
-            _noticeBoard,
-            testContext.CancellationToken);
-
-        Assert.IsFalse(result);
-        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
-            notice.Severity == NoticeLevel.Critical
-            && notice.Message.Contains(typeof(InvalidOperationException).FullName!, StringComparison.Ordinal)));
-    }
+    public async Task RunCommandAsync_ShouldThrow_WhenCommandThrowsOtherException() =>
+        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+            () => ExternalCallHandler.RunCommandAsync(
+                _ => throw new InvalidOperationException("TestMessage"),
+                CallerName,
+                _noticeBoard,
+                testContext.CancellationToken));
 
     /// <summary>
     /// Checks that the notice names the class of the caller and the calling method when the caller is given.

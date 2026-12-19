@@ -42,7 +42,7 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
 
     /// <summary>
     /// Returns the answer text of <paramref name="externalCall"/> as <see cref="ImportedData{T}"/>; none on non-200,
-    /// <see langword="null"/> when it throws.
+    /// <see langword="null"/> on a timeout or cancel.
     /// </summary>
     protected Task<ImportedData<string>?> GetRawDataAsync(
         Func<CancellationToken, Task<string>> externalCall,

@@ -36,14 +36,6 @@
     <value>{0} got the answer {1} ({2}) instead of one in the 200 range. No data was received.</value>
     <comment>Message of the error when an external call gets an answer outside the 200 range; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the status code number, such as 503; {2} is its name, such as ServiceUnavailable. --- ExternalDataService.cs</comment>
   </data>
-  <data name="ExternalCallUnhandledHeader" xml:space="preserve">
-    <value>Unexpected error</value>
-    <comment>Header of the critical notice when an API or database call throws an exception that no specific catch handles. --- ExternalCallHandler.cs</comment>
-  </data>
-  <data name="ExternalCallUnhandledMessage" xml:space="preserve">
-    <value>{0} threw {1}, which no specific catch handles. No data was received or saved.</value>
-    <comment>Message of the critical notice when an API or database call throws an exception that no specific catch handles; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the full name of the exception, such as System.InvalidOperationException. --- ExternalCallHandler.cs</comment>
-  </data>
   <data name="ExternalDataMappingFailedHeader" xml:space="preserve">
     <value>Data not mapped</value>
     <comment>Header of the error when the data of an external call can't be mapped to models. --- ExternalDataService.cs</comment>

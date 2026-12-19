@@ -115,24 +115,6 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Unexpected error.
-        /// </summary>
-        public static string ExternalCallUnhandledHeader {
-            get {
-                return ResourceManager.GetString("ExternalCallUnhandledHeader", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {0} threw {1}, which no specific catch handles. No data was received or saved..
-        /// </summary>
-        public static string ExternalCallUnhandledMessage {
-            get {
-                return ResourceManager.GetString("ExternalCallUnhandledMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Data not mapped.
         /// </summary>
         public static string ExternalDataMappingFailedHeader {
