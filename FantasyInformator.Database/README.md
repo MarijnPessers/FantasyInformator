@@ -29,9 +29,9 @@ The Azure SQL database pauses itself when nobody uses it, so the first call afte
 
 At startup the app wakes the database once. An error, or no answer within `WakeUpTimeout` (2 minutes, in the `Database` section), means the database is unavailable.
 
-## Timeouts and cancels
+## Timeouts, cancels and database errors
 
-Every database call runs through `TimeoutHandler` from Shared: the public method hands a local function to `TimeoutHandler.GetAsync` or `TimeoutHandler.RunCommandAsync` and gives `this`. A timeout or cancel then pins a Warning notice and gives back `null` or `false`. `LastApiCallService.LoadLastCallTimeAsync` does it this way, and so do `GetAll` and `SaveAll` of the Shared base classes. See "Timeout fallback" in the [Shared README](../FantasyInformator.Shared/README.md).
+Every database call runs through `ExternalCallHandler` from Shared: the public method hands a local function to `ExternalCallHandler.GetAsync` or `ExternalCallHandler.RunCommandAsync` and gives `this`. A timeout or cancel then pins a Warning notice, a database error (`DbException`) a Critical notice, and both give back `null` or `false`. `LastApiCallService.LoadLastCallTimeAsync` does it this way, and so do `GetAll` and `SaveAll` of the Shared base classes. See "External call handler" in the [Shared README](../FantasyInformator.Shared/README.md).
 
 ## Models and mappers
 

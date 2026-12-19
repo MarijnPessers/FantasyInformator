@@ -17,7 +17,7 @@ The settings are in the `Shared` section. The Sleeper username belongs to a pers
 - Notice board: how a part of the application tells about errors and progress, instead of stopping with an error. It pins a notice on the board. Shared only holds the notice and the board's interface; State implements the board and stores the notices.
 - Mappers: a base class with the Map methods both ways, for one model and for a list, a context that fills the links, a lookup that finds the mapper between two models, and `MappingException` for every error the mappers find themselves. The console app `FantasyInformator.Tool.MapGenerator` writes `.Map()` on every model into a project before it compiles. See the [Mappers README](Mappers/README.md).
 - Database: base classes that read and save any model with EF Core. A project derives from them and gives the context, the database model of each model and the action for each model.
-- Timeout fallback: `TimeoutHandler` runs an API or database call, so a timeout or cancel pins a Warning notice and gives back `null` or `false` instead of throwing.
+- External call handler: `ExternalCallHandler` runs an API or database call, so a timeout, cancel or database error pins a notice and gives back `null` or `false` instead of throwing.
 
 ## Explanations
 
@@ -51,21 +51,24 @@ noticeBoard.Pin(new Notice(
     exception));
 ```
 
-### Timeout fallback
+### External call handler
 
-- `TimeoutHandler.GetAsync` runs a get and gives back its data, or `null` on a timeout or cancel.
-- `TimeoutHandler.RunCommandAsync` runs a command and gives back its `true` or `false`, or `false` on a timeout or cancel.
-- On a timeout or cancel, both pin a Warning notice that names the method, such as `FantasyInformator.Database.Services.Administration.LastApiCallService.LoadLastCallTimeAsync`. Every other error still throws.
+- `ExternalCallHandler.GetAsync` runs a get and gives back its data, or `null` on a timeout, cancel or database error.
+- `ExternalCallHandler.RunCommandAsync` runs a command and gives back its `true` or `false`, or `false` on a timeout, cancel or database error.
+- Both pin a notice that names the method, such as `FantasyInformator.Database.Services.Administration.LastApiCallService.LoadLastCallTimeAsync`:
+  - a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`): a Warning notice
+  - a database error (`DbException`): a Critical notice, which marks the application as broken
+- Every other error still throws.
 - Give `this`; the compiler fills in the method name. A caller that already has its caller name gives that string instead.
 
-Write the call as a local function: a small method inside the public method, named after it. The public method only hands it to `TimeoutHandler`. The local function takes the token it is given, so it can be stopped with that token.
+Write the call as a local function: a small method inside the public method, named after it. The public method only hands it to `ExternalCallHandler`. The local function takes the token it is given, so it can be stopped with that token.
 
 Example, from `LastApiCallService` in Database:
 
 ```csharp
 public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
 {
-    return TimeoutHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
+    return ExternalCallHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
 
     async Task<bool> LoadAsync(CancellationToken token)
     {
@@ -77,4 +80,4 @@ public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken can
 }
 ```
 
-`LoadAsync` already knows `callerName` from `LoadLastCallTimeAsync`, so only the token is passed in. The real `LoadAsync` also catches `DbException`.
+`LoadAsync` already knows `callerName` from `LoadLastCallTimeAsync`, so only the token is passed in.

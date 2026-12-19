@@ -11,7 +11,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - Phases: "start" (steps 1 to 3), "getting limited-call data" (4 to 9), "fetching data" (10 to 12), "securing data" (13), "creating usable data" (14 and 15), "saving the data" (16 to 22), "cleanup" (23 and 24), "waiting data" (25).
 - Caller name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The caller name is the key in the cache, `LastApiCall`, and the file name (`<caller name>.json`).
 - Timestamp: always a UTC time.
-- `ImportedData<T>`: what every service returns, or `null` when it failed. In Shared. It holds `Data` (`IReadOnlyList<T>`), `Timestamp` and `CallerName`: the caller name for a limited call, `null` otherwise, so no last-call time is saved. The caller name travels with the data from the service, through Logic, to the Database; Logic never needs to know it. Every caller name is made by `CallerName.Define` (in `Shared/ExternalCalls`), and every limited caller name is found by `LimitedCallService.FindLimitedCallerInformation`, so the exception, the file and `ImportedData<T>` always get the same one.
+- `ImportedData<T>`: what every service returns, or `null` when it failed. In Shared. It holds `Data` (`IReadOnlyList<T>`), `Timestamp` and `CallerName`: the caller name for a limited call, `null` otherwise, so no last-call time is saved. The caller name travels with the data from the service, through Logic, to the Database; Logic never needs to know it. Every caller name is made by the extension method `CreateCallerName` on `Type` (in `Shared/Extensions/TypeExtensions.cs`), and every limited caller name is found by `LimitedCallService.FindLimitedCallerInformation`, so the exception, the file and `ImportedData<T>` always get the same one.
 - Limited-call: a call that may only be made once per timeout (such as the players call, once a day).
 - `[LimitedCall(<timeout in milliseconds>)]`: marks a service method as a limited call and holds its `Timeout`, 1 day when left out (the Sleeper players call: `[LimitedCall]`). It is the only place a limited call is declared; everything else is derived from it.
 - The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per caller name and the caller names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting caller names).
@@ -119,8 +119,14 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting caller names
 - ✅ `LimitedCallException` in Shared.
-- ✅ The generic try wrapper for external calls (timeouts and cancels give a Warning notice, `null` or `false`): `TimeoutHandler` in `Shared/ExternalCalls` (also catches Polly's `TimeoutRejectedException`), used by the API calls and `LoadLastCallTimeAsync`.
-- The generic database failure handling (Critical notice), the read-1 rule, the transaction wrapper and the context overload of the normal saves.
+- ✅ The generic try wrapper for external calls: `ExternalCallHandler` in `Shared/ExternalCalls`, used by the API calls and every database call (`GetAll`, `SaveAll`, `LoadLastCallTimeAsync`). It catches only specific exceptions: a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`) gives a Warning notice, a `DbException` a Critical notice, each with `null` or `false`. Any other exception throws on to `UncaughtExceptionBehavior`.
+- The generic database handling:
+  - ✅ The generic database failure handling (Critical notice): the `DbException` catch in `ExternalCallHandler`
+  - The read-1 rule
+  - The transaction wrapper
+  - The context overload of the normal saves
+- `UncaughtExceptionBehavior` (State): its `catch (Exception)` still gives CA1031. Marijn turns S2221 and CA1031 off for that one file in `.editorconfig` (both stay on everywhere else); the `[SuppressMessage]` for S2221 on `Handle` then goes.
+- The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
 - ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
 - ✅ Replace the tuple with `ImportedData<T>`: the services, Logic and `SaveAllAsync` on the Database `IPlayerService`.
 - Services:

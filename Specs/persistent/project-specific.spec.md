@@ -56,7 +56,7 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 - Logic answers State the same way as a get or a save: a list or `null`, `true` or `false`.
 - After a failure, Logic decides per feature whether the action stops or goes on.
 - No circuit breaker and no rate limiter: the app has one user.
-- Every API and database call goes through `TimeoutHandler`. An API service derives from `ExternalDataService`. A database call is wrapped in `TimeoutHandler.GetAsync` or `RunCommandAsync`.
+- Every API and database call goes through `ExternalCallHandler`. An API service derives from `ExternalDataService`. A database call is wrapped in `ExternalCallHandler.GetAsync` or `RunCommandAsync`.
 - `HttpClient`'s own 100-second timeout is turned off, so only these timeouts apply, each a setting:
   - A call: 30 seconds in total. The first attempt gets 10 seconds. As soon as its cancel is accepted, the single retry starts without waiting. The retry has no timeout of its own, so the 30-second total stops it.
   - Players import and save: 5 minutes, no retry, because they're limited calls.
