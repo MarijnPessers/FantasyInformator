@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UncaughtExceptionHeader" xml:space="preserve">
+    <value>Uncaught exception</value>
+    <comment>Header of the critical notice when the handler of an action throws an exception that nothing caught. --- UncaughtExceptionBehavior.cs</comment>
+  </data>
+  <data name="UncaughtExceptionMessage" xml:space="preserve">
+    <value>{0} threw {1}, which nothing caught.</value>
+    <comment>Message of the critical notice when the handler of an action throws an exception that nothing caught; {0} is the name of the action, such as DatabaseWakeUpAction; {1} is the full name of the exception, such as System.NullReferenceException. --- UncaughtExceptionBehavior.cs</comment>
+  </data>
+</root>

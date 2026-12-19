@@ -119,6 +119,7 @@ Source: `source/timewarp-mediator-analyzers/membership.cs`, `message-graph-build
   - An `IAction` gets `Unit` as its response, so a behavior `IPipelineBehavior<TRequest, TResponse>` (or one with `where TRequest : IAction`) wraps actions too.
   - The `Aot` profile drops all behaviors.
 - The behaviors around an action, by order:
+  - 50 `UncaughtExceptionBehavior`, ours: pins a Critical notice for an exception nothing caught
   - 100 `ReduxDevToolsBehavior`, in TimeWarp.State
   - 250 `StateLockBehavior`, ours
   - 300 `StateTransactionBehavior`, in TimeWarp.State
