@@ -56,15 +56,19 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service doesn't catch an <see cref="HttpRequestException"/> that has no status code, because
-    /// that is no answer.
+    /// Checks that the service returns null and pins a critical notice when an <see cref="HttpRequestException"/> has
+    /// no status code, because that is no answer.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldThrow_WhenHttpRequestExceptionHasNoStatusCode() =>
-        _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(
-            () => _service.GetTestDataAsync(
-                _ => throw new HttpRequestException("TestMessage"),
-                cancellationToken: testContext.CancellationToken));
+    public async Task GetDataAsync_ShouldReturnNullAndPinCritical_WhenHttpRequestExceptionHasNoStatusCode()
+    {
+        var result = await _service.GetTestDataAsync(
+            _ => throw new HttpRequestException("TestMessage"),
+            cancellationToken: testContext.CancellationToken);
+
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
+    }
 
     /// <summary>
     /// Checks that the service returns null and pins a warning when the external call times out or is cancelled.

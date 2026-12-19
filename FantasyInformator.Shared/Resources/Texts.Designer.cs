@@ -59,7 +59,25 @@ namespace FantasyInformator.Shared.Resources {
                 resourceCulture = value;
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Database error.
+        /// </summary>
+        public static string DatabaseCallFailedHeader {
+            get {
+                return ResourceManager.GetString("DatabaseCallFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} got an error from the database. No data was received or saved..
+        /// </summary>
+        public static string DatabaseCallFailedMessage {
+            get {
+                return ResourceManager.GetString("DatabaseCallFailedMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to External call cancelled.
         /// </summary>
@@ -93,6 +111,24 @@ namespace FantasyInformator.Shared.Resources {
         public static string ExternalCallFailedStatusMessage {
             get {
                 return ResourceManager.GetString("ExternalCallFailedStatusMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unexpected error.
+        /// </summary>
+        public static string ExternalCallUnhandledHeader {
+            get {
+                return ResourceManager.GetString("ExternalCallUnhandledHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} threw {1}, which no specific catch handles. No data was received or saved..
+        /// </summary>
+        public static string ExternalCallUnhandledMessage {
+            get {
+                return ResourceManager.GetString("ExternalCallUnhandledMessage", resourceCulture);
             }
         }
 

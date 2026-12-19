@@ -143,6 +143,7 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
   - The custom save (steps 17 to 22); `SaveAllAsync` on the Database `IPlayerService` throws until then
 - Tests: the lock test and a whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
+- READMEs: describe how uncaught exceptions are handled (`spec.pin.20261219T162438Z.md`).
 - A screen that shows the waiting data. Later.
 
 ## Suggested skills

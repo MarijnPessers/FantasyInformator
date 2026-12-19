@@ -42,36 +42,37 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
 
     /// <summary>
     /// Returns the answer text of <paramref name="externalCall"/> as <see cref="ImportedData{T}"/>; none on non-200,
-    /// <see langword="null"/> on a timeout or cancel.
+    /// <see langword="null"/> when it throws.
     /// </summary>
-    protected async Task<ImportedData<string>?> GetRawDataAsync(
+    protected Task<ImportedData<string>?> GetRawDataAsync(
         Func<CancellationToken, Task<string>> externalCall,
         string callerName,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            return await TimeoutHandler.GetAsync(
-                async token => new ImportedData<string>([await externalCall(token)], DateTime.UtcNow, CallerName: null),
-                callerName,
-                noticeBoard,
-                cancellationToken);
-        }
-        catch (HttpRequestException exception) when (exception.StatusCode is { } statusCode)
-        {
-            noticeBoard.Pin(new Notice(
-                NoticeLevel.Error,
-                Texts.ExternalCallFailedStatusHeader,
-                string.Format(
-                    CultureInfo.CurrentCulture,
-                    ExternalCallFailedStatusFormat,
-                    callerName,
-                    (int)statusCode,
-                    statusCode),
-                ShowToUser: true,
-                exception));
+        return ExternalCallHandler.GetAsync(GetAnswerAsync, callerName, noticeBoard, cancellationToken);
 
-            return new([], DateTime.UtcNow, CallerName: null);
+        async Task<ImportedData<string>> GetAnswerAsync(CancellationToken token)
+        {
+            try
+            {
+                return new([await externalCall(token)], DateTime.UtcNow, CallerName: null);
+            }
+            catch (HttpRequestException exception) when (exception.StatusCode is { } statusCode)
+            {
+                noticeBoard.Pin(new Notice(
+                    NoticeLevel.Error,
+                    Texts.ExternalCallFailedStatusHeader,
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        ExternalCallFailedStatusFormat,
+                        callerName,
+                        (int)statusCode,
+                        statusCode),
+                    ShowToUser: true,
+                    exception));
+
+                return new([], DateTime.UtcNow, CallerName: null);
+            }
         }
     }
 

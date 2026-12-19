@@ -12,13 +12,21 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="DatabaseCallFailedHeader" xml:space="preserve">
+    <value>Database error</value>
+    <comment>Header of the critical notice when a database call gives a database error. --- ExternalCallHandler.cs</comment>
+  </data>
+  <data name="DatabaseCallFailedMessage" xml:space="preserve">
+    <value>{0} got an error from the database. No data was received or saved.</value>
+    <comment>Message of the critical notice when a database call gives a database error; {0} is the caller name, such as FantasyInformator.Database.Services.Administration.LastApiCallService.LoadLastCallTimeAsync. --- ExternalCallHandler.cs</comment>
+  </data>
   <data name="ExternalCallCancelledHeader" xml:space="preserve">
     <value>External call cancelled</value>
-    <comment>Header of the warning when an external call times out or is cancelled. --- TimeoutHandler.cs</comment>
+    <comment>Header of the warning when an external call times out or is cancelled. --- ExternalCallHandler.cs</comment>
   </data>
   <data name="ExternalCallCancelledMessage" xml:space="preserve">
     <value>{0} took too long or was cancelled. No data was received or saved.</value>
-    <comment>Message of the warning when an external call times out or is cancelled; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- TimeoutHandler.cs</comment>
+    <comment>Message of the warning when an external call times out or is cancelled; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- ExternalCallHandler.cs</comment>
   </data>
   <data name="ExternalCallFailedStatusHeader" xml:space="preserve">
     <value>External call failed</value>
@@ -27,6 +35,14 @@
   <data name="ExternalCallFailedStatusMessage" xml:space="preserve">
     <value>{0} got the answer {1} ({2}) instead of one in the 200 range. No data was received.</value>
     <comment>Message of the error when an external call gets an answer outside the 200 range; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the status code number, such as 503; {2} is its name, such as ServiceUnavailable. --- ExternalDataService.cs</comment>
+  </data>
+  <data name="ExternalCallUnhandledHeader" xml:space="preserve">
+    <value>Unexpected error</value>
+    <comment>Header of the critical notice when an API or database call throws an exception that no specific catch handles. --- ExternalCallHandler.cs</comment>
+  </data>
+  <data name="ExternalCallUnhandledMessage" xml:space="preserve">
+    <value>{0} threw {1}, which no specific catch handles. No data was received or saved.</value>
+    <comment>Message of the critical notice when an API or database call throws an exception that no specific catch handles; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the full name of the exception, such as System.InvalidOperationException. --- ExternalCallHandler.cs</comment>
   </data>
   <data name="ExternalDataMappingFailedHeader" xml:space="preserve">
     <value>Data not mapped</value>

@@ -8,7 +8,7 @@ public interface IDatabaseReadService
 {
     /// <summary>
     /// Gets every <typeparamref name="TDatabaseModel"/> from its table, without the database models it links to, or
-    /// <see langword="null"/> with a notice pinned when the read times out or is cancelled.
+    /// <see langword="null"/> with a notice pinned when the read gives a database error, times out or is cancelled.
     /// </summary>
     Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class;
@@ -24,7 +24,7 @@ public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatab
     public Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
-        return TimeoutHandler.GetAsync(GetAllAsync, this, noticeBoard, cancellationToken);
+        return ExternalCallHandler.GetAsync(GetAllAsync, this, noticeBoard, cancellationToken);
 
         async Task<IEnumerable<TDatabaseModel>> GetAllAsync(CancellationToken token)
         {

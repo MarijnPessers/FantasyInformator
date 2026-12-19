@@ -1,8 +1,4 @@
-using System.Data.Common;
-using System.Globalization;
-using System.Text;
 using FantasyInformator.Database.Context;
-using FantasyInformator.Database.Resources;
 using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -30,33 +26,14 @@ internal class LastApiCallService(
     ILimitedCallRegister limitedCallRegister,
     INoticeBoard noticeBoard) : ILastApiCallService
 {
-    private static readonly CompositeFormat LastApiCallNotLoadedFormat =
-        CompositeFormat.Parse(Texts.LastApiCallNotLoadedMessage);
-
     /// <inheritdoc/>
     public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
     {
-        return TimeoutHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
+        return ExternalCallHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
 
         async Task<bool> LoadAsync(CancellationToken token)
         {
-            DateTime lastCallUtc;
-
-            try
-            {
-                lastCallUtc = await GetLastCallTimeAsync(callerName, token);
-            }
-            catch (DbException exception)
-            {
-                noticeBoard.Pin(new Notice(
-                    NoticeLevel.Critical,
-                    Texts.LastApiCallNotLoadedHeader,
-                    string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, callerName),
-                    ShowToUser: true,
-                    exception));
-
-                return false;
-            }
+            var lastCallUtc = await GetLastCallTimeAsync(callerName, token);
 
             limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
 

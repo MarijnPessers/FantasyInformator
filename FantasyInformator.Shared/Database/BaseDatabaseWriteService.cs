@@ -12,7 +12,7 @@ public interface IDatabaseWriteService
     /// <summary>
     /// Saves the database models of <paramref name="changes"/> in one transaction, each by its <see cref="SaveAction"/>,
     /// and updates a database model to add when it's already in the table. Returns false with a notice pinned when the
-    /// save times out or is cancelled.
+    /// save gives a database error, times out or is cancelled.
     /// </summary>
     Task<bool> SaveAll<TDatabaseModel>(
         IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
@@ -38,7 +38,7 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
         CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
-        return TimeoutHandler.RunCommandAsync(SaveAllAsync, this, noticeBoard, cancellationToken);
+        return ExternalCallHandler.RunCommandAsync(SaveAllAsync, this, noticeBoard, cancellationToken);
 
         async Task<bool> SaveAllAsync(CancellationToken token)
         {

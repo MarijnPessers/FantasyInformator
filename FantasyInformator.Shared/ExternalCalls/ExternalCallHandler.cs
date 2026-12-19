@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -9,15 +10,21 @@ using Polly.Timeout;
 namespace FantasyInformator.Shared.ExternalCalls;
 
 /// <summary>
-/// Runs an external get or command, so a timeout or cancel pins a Warning notice instead of throwing.
+/// Runs an API or database get or command, so any exception pins a notice instead of throwing.
 /// </summary>
-public static class TimeoutHandler
+public static class ExternalCallHandler
 {
     private static readonly CompositeFormat ExternalCallCancelledFormat =
         CompositeFormat.Parse(Texts.ExternalCallCancelledMessage);
 
+    private static readonly CompositeFormat DatabaseCallFailedFormat =
+        CompositeFormat.Parse(Texts.DatabaseCallFailedMessage);
+
+    private static readonly CompositeFormat ExternalCallUnhandledFormat =
+        CompositeFormat.Parse(Texts.ExternalCallUnhandledMessage);
+
     /// <summary>
-    /// Returns the result of <paramref name="get"/>, or <see langword="null"/> when it times out or is cancelled.
+    /// Returns the result of <paramref name="get"/>, or <see langword="null"/> when it throws.
     /// </summary>
     /// <param name="caller">The object whose class and calling method the notice names.</param>
     /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
@@ -31,7 +38,7 @@ public static class TimeoutHandler
         GetAsync(get, caller.GetType().CreateCallerName(methodName), noticeBoard, cancellationToken);
 
     /// <summary>
-    /// Returns the result of <paramref name="get"/>, or <see langword="null"/> when it times out or is cancelled.
+    /// Returns the result of <paramref name="get"/>, or <see langword="null"/> when it throws.
     /// </summary>
     /// <param name="callerName">The caller name the notice names.</param>
     public static async Task<T?> GetAsync<T>(
@@ -45,22 +52,16 @@ public static class TimeoutHandler
         {
             return await get(cancellationToken);
         }
-        catch (OperationCanceledException exception)
+        catch (Exception exception)
         {
-            PinCancelled(noticeBoard, callerName, exception);
-
-            return null;
-        }
-        catch (TimeoutRejectedException exception)
-        {
-            PinCancelled(noticeBoard, callerName, exception);
+            PinFailure(noticeBoard, callerName, exception);
 
             return null;
         }
     }
 
     /// <summary>
-    /// Returns the result of <paramref name="command"/>, or false when it times out or is cancelled.
+    /// Returns the result of <paramref name="command"/>, or false when it throws.
     /// </summary>
     /// <param name="caller">The object whose class and calling method the notice names.</param>
     /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
@@ -73,7 +74,7 @@ public static class TimeoutHandler
         RunCommandAsync(command, caller.GetType().CreateCallerName(methodName), noticeBoard, cancellationToken);
 
     /// <summary>
-    /// Returns the result of <paramref name="command"/>, or false when it times out or is cancelled.
+    /// Returns the result of <paramref name="command"/>, or false when it throws.
     /// </summary>
     /// <param name="callerName">The caller name the notice names.</param>
     public static async Task<bool> RunCommandAsync(
@@ -86,25 +87,41 @@ public static class TimeoutHandler
         {
             return await command(cancellationToken);
         }
-        catch (OperationCanceledException exception)
+        catch (Exception exception)
         {
-            PinCancelled(noticeBoard, callerName, exception);
-
-            return false;
-        }
-        catch (TimeoutRejectedException exception)
-        {
-            PinCancelled(noticeBoard, callerName, exception);
+            PinFailure(noticeBoard, callerName, exception);
 
             return false;
         }
     }
 
-    private static void PinCancelled(INoticeBoard noticeBoard, string callerName, Exception exception) =>
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Warning,
-            Texts.ExternalCallCancelledHeader,
-            string.Format(CultureInfo.CurrentCulture, ExternalCallCancelledFormat, callerName),
-            ShowToUser: true,
-            exception));
+    /// <summary>
+    /// Pins a Warning notice for a timeout or cancel, and a Critical notice for a database error or any other exception.
+    /// </summary>
+    private static void PinFailure(INoticeBoard noticeBoard, string callerName, Exception exception) =>
+        noticeBoard.Pin(exception switch
+        {
+            OperationCanceledException or TimeoutRejectedException => new Notice(
+                NoticeLevel.Warning,
+                Texts.ExternalCallCancelledHeader,
+                string.Format(CultureInfo.CurrentCulture, ExternalCallCancelledFormat, callerName),
+                ShowToUser: true,
+                exception),
+            DbException => new Notice(
+                NoticeLevel.Critical,
+                Texts.DatabaseCallFailedHeader,
+                string.Format(CultureInfo.CurrentCulture, DatabaseCallFailedFormat, callerName),
+                ShowToUser: true,
+                exception),
+            _ => new Notice(
+                NoticeLevel.Critical,
+                Texts.ExternalCallUnhandledHeader,
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    ExternalCallUnhandledFormat,
+                    callerName,
+                    exception.GetType().FullName),
+                ShowToUser: true,
+                exception),
+        });
 }
