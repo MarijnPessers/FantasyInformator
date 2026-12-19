@@ -1,5 +1,7 @@
+using FantasyInformator.App.Circuits;
 using FantasyInformator.App.Settings;
 using FantasyInformator.State.Extensions;
+using Microsoft.AspNetCore.Components.Server.Circuits;
 using Serilog;
 
 namespace FantasyInformator.App.Extensions;
@@ -19,11 +21,18 @@ public static class WebApplicationBuilderExtensions
                 .ReadFrom.Configuration(builder.Configuration));
 
         /// <summary>
-        /// Registers the Razor components with interactive server rendering.
+        /// Registers the Razor components with interactive server rendering, and <see cref="CircuitIdHandler"/> once per
+        /// circuit.
         /// </summary>
-        public void AddBlazor() =>
-            builder.Services.AddRazorComponents()
+        public void AddBlazor()
+        {
+            _ = builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
+
+            // Registers the handler twice under one instance, so Blazor calls it and FrontEndError reads its circuit ID.
+            _ = builder.Services.AddScoped<CircuitIdHandler>();
+            _ = builder.Services.AddScoped<CircuitHandler>(services => services.GetRequiredService<CircuitIdHandler>());
+        }
 
         /// <summary>
         /// Binds <see cref="AppSettings"/> from the <see cref="AppSettings.SectionName"/> section.

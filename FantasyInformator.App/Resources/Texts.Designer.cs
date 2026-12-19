@@ -187,6 +187,42 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Circuit ID.
+        /// </summary>
+        public static string FrontEndErrorCircuitIdLabel {
+            get {
+                return ResourceManager.GetString("FrontEndErrorCircuitIdLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Front-end error.
+        /// </summary>
+        public static string FrontEndErrorHeader {
+            get {
+                return ResourceManager.GetString("FrontEndErrorHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to An uncaught exception stopped the connection with the server. The exception and its stack trace are in the server log, in the terminal window of the server: search it for the circuit ID below..
+        /// </summary>
+        public static string FrontEndErrorMessage {
+            get {
+                return ResourceManager.GetString("FrontEndErrorMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reload.
+        /// </summary>
+        public static string FrontEndErrorReload {
+            get {
+                return ResourceManager.GetString("FrontEndErrorReload", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
         public static string SpinnerImageDescription {

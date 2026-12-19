@@ -22,8 +22,12 @@ public partial class MainLayout(ISender<ClientPipeline> sender, IStore store)
 
     private DatabaseState DatabaseState => store.GetState<DatabaseState>();
 
-    protected override async Task OnInitializedAsync() =>
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Yield();
+        await Task.FromException(new InvalidOperationException("Test front-end error."));
         await DatabaseWakeUpAsync();
+    }
 
     private async Task DatabaseWakeUpAsync() =>
         await sender.Send(new DatabaseState.DatabaseWakeUpAction(Texts.ConnectingToDatabase), CancellationToken.None);

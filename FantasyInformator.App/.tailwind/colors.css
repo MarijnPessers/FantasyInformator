@@ -15,4 +15,7 @@
     --color-dls-gray-300: #8996aa;
     --color-dls-gray-200: #b7c5d4;
     --color-dls-surface-base: var(--color-dls-gray-900);
+
+    --color-dls-navy: #00173a;
+    --color-dls-primary-300: #00fff9;
 }

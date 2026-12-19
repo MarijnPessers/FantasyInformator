@@ -68,6 +68,22 @@
     <value>Stack trace</value>
     <comment>Label of the stack trace of a notice, on the error page. --- Error.razor</comment>
   </data>
+  <data name="FrontEndErrorCircuitIdLabel" xml:space="preserve">
+    <value>Circuit ID</value>
+    <comment>Label of the ID of the user's circuit, on the front-end error. --- FrontEndError.razor</comment>
+  </data>
+  <data name="FrontEndErrorHeader" xml:space="preserve">
+    <value>Front-end error</value>
+    <comment>Header of the front-end error, shown when an uncaught exception stopped the connection with the server. --- FrontEndError.razor</comment>
+  </data>
+  <data name="FrontEndErrorMessage" xml:space="preserve">
+    <value>An uncaught exception stopped the connection with the server. The exception and its stack trace are in the server log, in the terminal window of the server: search it for the circuit ID below.</value>
+    <comment>Message of the front-end error, shown when an uncaught exception stopped the connection with the server. --- FrontEndError.razor</comment>
+  </data>
+  <data name="FrontEndErrorReload" xml:space="preserve">
+    <value>Reload</value>
+    <comment>Text of the button that reloads the page, on the front-end error. --- FrontEndError.razor</comment>
+  </data>
   <data name="SpinnerImageDescription" xml:space="preserve">
     <value>Loading</value>
     <comment>Alt text of the spinning image shown over the whole app while something loads. --- Spinner.razor</comment>

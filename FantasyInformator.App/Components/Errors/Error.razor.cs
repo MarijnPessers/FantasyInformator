@@ -5,7 +5,7 @@ using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace FantasyInformator.App.Components.Pages;
+namespace FantasyInformator.App.Components.Errors;
 
 /// <summary>
 /// The error page: it shows the data of the notice that broke the application, or of the unhandled exception of a request when there is no notice.
