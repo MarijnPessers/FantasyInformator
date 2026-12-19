@@ -67,6 +67,20 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
                 cancellationToken: testContext.CancellationToken));
 
     /// <summary>
+    /// Checks that the service returns null and pins a warning when the external call times out or is cancelled.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldReturnNullAndPinWarning_WhenExternalCallIsCancelled()
+    {
+        var result = await _service.GetTestDataAsync(
+            _ => throw new TaskCanceledException(),
+            cancellationToken: testContext.CancellationToken);
+
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
+    }
+
+    /// <summary>
     /// Checks that the service returns the converted and mapped models, without a notice and without a caller name,
     /// when the external call succeeds.
     /// </summary>
@@ -137,17 +151,6 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
             cancellationToken: testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
-    }
-
-    /// <summary>
-    /// Checks that the caller name is the full name of the class, a dot and the method name.
-    /// </summary>
-    [TestMethod]
-    public void DefineCallerName_ShouldReturnClassAndMethodName_WhenCalled()
-    {
-        var callerName = ExternalDataService.DefineCallerName(typeof(TestService), "TestMethod");
-
-        Assert.AreEqual($"{typeof(TestService).FullName}.TestMethod", callerName);
     }
 
     /// <summary>

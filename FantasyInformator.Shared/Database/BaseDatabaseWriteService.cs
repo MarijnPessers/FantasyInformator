@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using FantasyInformator.Shared.ExternalCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -9,9 +11,10 @@ public interface IDatabaseWriteService
 {
     /// <summary>
     /// Saves the database models of <paramref name="changes"/> in one transaction, each by its <see cref="SaveAction"/>,
-    /// and updates a database model to add when it's already in the table.
+    /// and updates a database model to add when it's already in the table. Returns false with a notice pinned when the
+    /// save times out or is cancelled.
     /// </summary>
-    Task SaveAll<TDatabaseModel>(
+    Task<bool> SaveAll<TDatabaseModel>(
         IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
         CancellationToken cancellationToken)
         where TDatabaseModel : class;
@@ -21,7 +24,7 @@ public interface IDatabaseWriteService
 /// Saves any database model to its table with <see cref="SaveAll{TDatabaseModel}"/>, so no database model needs its own
 /// save method.
 /// </summary>
-public abstract class BaseDatabaseWriteService : IDatabaseWriteService
+public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IDatabaseWriteService
 {
     /// <summary>
     /// Read as CreateInListFilter + MethodInfo: data about the method <see cref="CreateInListFilter{TValue}"/>.
@@ -30,43 +33,50 @@ public abstract class BaseDatabaseWriteService : IDatabaseWriteService
         .GetMethod(nameof(CreateInListFilter), BindingFlags.Static | BindingFlags.Public)!;
 
     /// <inheritdoc/>
-    public async Task SaveAll<TDatabaseModel>(
+    public Task<bool> SaveAll<TDatabaseModel>(
         IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
         CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
-        var savedUtc = DateTime.UtcNow;
+        return TimeoutHandler.RunCommandAsync(SaveAllAsync, this, noticeBoard, cancellationToken);
 
-        await using var context = await CreateContextAsync(cancellationToken);
-
-        // Turns off change detection, so EF saves only the listed database models, not the ones they link to.
-        context.ChangeTracker.AutoDetectChangesEnabled = false;
-
-        var primaryKeyProperties = FindPrimaryKeyProperties(context, typeof(TDatabaseModel));
-        var databaseKeys = await FindDatabaseKeysAsync(
-            context,
-            [.. changes.Where(x => x.Action is SaveAction.Add).Select(x => x.DatabaseModel)],
-            primaryKeyProperties,
-            cancellationToken);
-
-        foreach (var (action, databaseModel) in changes)
+        async Task<bool> SaveAllAsync(CancellationToken token)
         {
-            // A database model to add that's already in the table gets that entry's primary key and is updated instead.
-            if (databaseKeys.TryGetValue(databaseModel, out var databaseKey))
+            var savedUtc = DateTime.UtcNow;
+
+            await using var context = await CreateContextAsync(token);
+
+            // Turns off change detection, so EF saves only the listed database models, not the ones they link to.
+            context.ChangeTracker.AutoDetectChangesEnabled = false;
+
+            var primaryKeyProperties = FindPrimaryKeyProperties(context, typeof(TDatabaseModel));
+            var databaseKeys = await FindDatabaseKeysAsync(
+                context,
+                [.. changes.Where(x => x.Action is SaveAction.Add).Select(x => x.DatabaseModel)],
+                primaryKeyProperties,
+                token);
+
+            foreach (var (action, databaseModel) in changes)
             {
-                foreach (var (property, value) in primaryKeyProperties.Zip(databaseKey))
+                // A database model to add that's already in the table gets that entry's primary key and is updated.
+                if (databaseKeys.TryGetValue(databaseModel, out var databaseKey))
                 {
-                    property.SetValue(databaseModel, value);
+                    foreach (var (property, value) in primaryKeyProperties.Zip(databaseKey))
+                    {
+                        property.SetValue(databaseModel, value);
+                    }
+
+                    Stage(context, SaveAction.Update, databaseModel, savedUtc);
+                    continue;
                 }
 
-                Stage(context, SaveAction.Update, databaseModel, savedUtc);
-                continue;
+                Stage(context, action, databaseModel, savedUtc);
             }
 
-            Stage(context, action, databaseModel, savedUtc);
-        }
+            _ = await context.SaveChangesAsync(token);
 
-        _ = await context.SaveChangesAsync(cancellationToken);
+            return true;
+        }
     }
 
     /// <summary>

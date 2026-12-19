@@ -1,5 +1,6 @@
 using System.Reflection;
 using FantasyInformator.Shared.Attributes;
+using FantasyInformator.Shared.Extensions;
 
 namespace FantasyInformator.Shared.ExternalData;
 
@@ -29,6 +30,6 @@ public class LimitedCallerNames
             .SelectMany(type => type
                 .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public)
                 .Where(method => method.IsDefined(typeof(LimitedCallAttribute), inherit: false))
-                .Select(method => ExternalDataService.DefineCallerName(type, method.Name))),
+                .Select(method => type.CreateCallerName(method.Name))),
     ];
 }

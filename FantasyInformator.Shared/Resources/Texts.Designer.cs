@@ -61,6 +61,24 @@ namespace FantasyInformator.Shared.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to External call cancelled.
+        /// </summary>
+        public static string ExternalCallCancelledHeader {
+            get {
+                return ResourceManager.GetString("ExternalCallCancelledHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} took too long or was cancelled. No data was received or saved..
+        /// </summary>
+        public static string ExternalCallCancelledMessage {
+            get {
+                return ResourceManager.GetString("ExternalCallCancelledMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to External call failed.
         /// </summary>
         public static string ExternalCallFailedStatusHeader {

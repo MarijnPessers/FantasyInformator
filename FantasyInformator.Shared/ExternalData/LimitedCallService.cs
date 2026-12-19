@@ -49,7 +49,8 @@ public abstract class LimitedCallService(
         var callerName = limitedCallerInformation.CallerName;
         var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
 
-        return !await WriteDataFileAsync(callerName, rawData, cancellationToken)
+        return rawData is null
+            || !await WriteDataFileAsync(callerName, rawData, cancellationToken)
             || ConvertRawData(rawData, convertRawData, callerName) is not { } importedData
             ? null
             : MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName);

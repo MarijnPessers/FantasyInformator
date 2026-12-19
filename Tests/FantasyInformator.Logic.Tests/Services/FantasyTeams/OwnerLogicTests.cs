@@ -43,4 +43,17 @@ public sealed class OwnerLogicTests(TestContext testContext)
         Assert.IsNotNull(result);
         Assert.AreSequenceEqual(owners, result);
     }
+
+    /// <summary>
+    /// Checks that the logic returns null when the owner service gives null.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAllOwnersAsync_ShouldReturnNull_WhenTheReadFails()
+    {
+        _ = _ownerService.GetAll(testContext.CancellationToken).Returns((IEnumerable<Owner>?)null);
+
+        var result = await _logic.GetAllOwnersAsync(testContext.CancellationToken);
+
+        Assert.IsNull(result);
+    }
 }

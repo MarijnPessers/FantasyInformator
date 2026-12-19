@@ -2,8 +2,10 @@ using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace FantasyInformator.Database.Tests.Services;
 
@@ -17,6 +19,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
 
     private ServiceProvider _services = null!;
     private IDbContextFactory<FantasyInformatorDbContext> _contextFactory = null!;
+    private INoticeBoard _noticeBoard = null!;
     private DatabaseWriteService _service = null!;
 
     /// <summary>
@@ -31,7 +34,8 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
             .AddDbContextFactory<FantasyInformatorDbContext>(options => options.UseInMemoryDatabase(databaseName))
             .BuildServiceProvider();
         _contextFactory = _services.GetRequiredService<IDbContextFactory<FantasyInformatorDbContext>>();
-        _service = new DatabaseWriteService(_contextFactory);
+        _noticeBoard = Substitute.For<INoticeBoard>();
+        _service = new DatabaseWriteService(_contextFactory, _noticeBoard);
     }
 
     /// <summary>
@@ -49,7 +53,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        _ = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(player.Id);
         Assert.IsNotNull(saved);
@@ -67,7 +71,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(id, "Old name");
         var player = CreatePlayer(id);
 
-        await _service.SaveAll([(SaveAction.Update, player)], testContext.CancellationToken);
+        _ = await _service.SaveAll([(SaveAction.Update, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(id);
         Assert.IsNotNull(saved);
@@ -86,7 +90,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(id, "Saquon Barkley");
         var player = CreatePlayer(id);
 
-        await _service.SaveAll([(SaveAction.Delete, player)], testContext.CancellationToken);
+        _ = await _service.SaveAll([(SaveAction.Delete, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(id));
     }
@@ -102,7 +106,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await AddPlayerAsync(databaseId, "Old name");
         var player = CreatePlayer(Guid.Empty);
 
-        await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        _ = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(databaseId);
         Assert.IsNotNull(saved);
@@ -119,9 +123,37 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        await _service.SaveAll([(SaveAction.Skip, player)], testContext.CancellationToken);
+        _ = await _service.SaveAll([(SaveAction.Skip, player)], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(player.Id));
+    }
+
+    /// <summary>
+    /// Checks that a finished save gives true.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAll_ShouldReturnTrue_WhenTheSaveEnds()
+    {
+        var player = CreatePlayer(Guid.NewGuid());
+
+        var result = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+    }
+
+    /// <summary>
+    /// Checks that a timeout or cancel gives false and pins one warning.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAll_ShouldReturnFalseAndPinWarning_WhenTheSaveIsCancelled()
+    {
+        var service = new DatabaseWriteService(new CancellingContextFactory(), _noticeBoard);
+        var player = CreatePlayer(Guid.NewGuid());
+
+        var result = await service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
 
     private static PlayerDb CreatePlayer(Guid id) =>
@@ -163,5 +195,14 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         return await context.Players
             .AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == id, testContext.CancellationToken);
+    }
+
+    private sealed class CancellingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
+    {
+        public FantasyInformatorDbContext CreateDbContext() =>
+            throw new NotSupportedException();
+
+        public Task<FantasyInformatorDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
+            throw new OperationCanceledException();
     }
 }

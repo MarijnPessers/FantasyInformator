@@ -1,3 +1,5 @@
+using FantasyInformator.Shared.ExternalCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 
 namespace FantasyInformator.Shared.Database;
@@ -5,9 +7,10 @@ namespace FantasyInformator.Shared.Database;
 public interface IDatabaseReadService
 {
     /// <summary>
-    /// Gets every <typeparamref name="TDatabaseModel"/> from its table, without the database models it links to.
+    /// Gets every <typeparamref name="TDatabaseModel"/> from its table, without the database models it links to, or
+    /// <see langword="null"/> with a notice pinned when the read times out or is cancelled.
     /// </summary>
-    Task<IEnumerable<TDatabaseModel>> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
+    Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class;
 }
 
@@ -15,18 +18,23 @@ public interface IDatabaseReadService
 /// Gets any database model from its table with <see cref="GetAll{TDatabaseModel}"/>, so no database model needs its own
 /// get method.
 /// </summary>
-public abstract class BaseDatabaseReadService : IDatabaseReadService
+public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatabaseReadService
 {
     /// <inheritdoc/>
-    public async Task<IEnumerable<TDatabaseModel>> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
+    public Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
-        await using var context = await CreateContextAsync(cancellationToken);
+        return TimeoutHandler.GetAsync(GetAllAsync, this, noticeBoard, cancellationToken);
 
-        // Reads without tracking, so it's faster; nothing read here is saved back.
-        return await context.Set<TDatabaseModel>()
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
+        async Task<IEnumerable<TDatabaseModel>> GetAllAsync(CancellationToken token)
+        {
+            await using var context = await CreateContextAsync(token);
+
+            // Reads without tracking, so it's faster; nothing read here is saved back.
+            return await context.Set<TDatabaseModel>()
+                .AsNoTracking()
+                .ToListAsync(token);
+        }
     }
 
     /// <summary>

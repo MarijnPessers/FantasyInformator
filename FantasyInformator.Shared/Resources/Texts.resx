@@ -12,6 +12,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ExternalCallCancelledHeader" xml:space="preserve">
+    <value>External call cancelled</value>
+    <comment>Header of the warning when an external call times out or is cancelled. --- TimeoutHandler.cs</comment>
+  </data>
+  <data name="ExternalCallCancelledMessage" xml:space="preserve">
+    <value>{0} took too long or was cancelled. No data was received or saved.</value>
+    <comment>Message of the warning when an external call times out or is cancelled; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- TimeoutHandler.cs</comment>
+  </data>
   <data name="ExternalCallFailedStatusHeader" xml:space="preserve">
     <value>External call failed</value>
     <comment>Header of the error when an external call gets an answer outside the 200 range. --- ExternalDataService.cs</comment>

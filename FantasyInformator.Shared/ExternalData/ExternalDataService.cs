@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using FantasyInformator.Shared.CustomExceptions;
+using FantasyInformator.Shared.Extensions;
+using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.Notices;
 
@@ -33,22 +35,27 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         var callerName = DefineCallerName(methodName);
         var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
 
-        return ConvertRawData(rawData, convertRawData, callerName) is { } importedData
+        return rawData is not null && ConvertRawData(rawData, convertRawData, callerName) is { } importedData
             ? MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: null)
             : null;
     }
 
     /// <summary>
-    /// Returns the answer text of <paramref name="externalCall"/> as <see cref="ImportedData{T}"/>; none on non-200.
+    /// Returns the answer text of <paramref name="externalCall"/> as <see cref="ImportedData{T}"/>; none on non-200,
+    /// <see langword="null"/> on a timeout or cancel.
     /// </summary>
-    protected async Task<ImportedData<string>> GetRawDataAsync(
+    protected async Task<ImportedData<string>?> GetRawDataAsync(
         Func<CancellationToken, Task<string>> externalCall,
         string callerName,
         CancellationToken cancellationToken)
     {
         try
         {
-            return new([await externalCall(cancellationToken)], DateTime.UtcNow, CallerName: null);
+            return await TimeoutHandler.GetAsync(
+                async token => new ImportedData<string>([await externalCall(token)], DateTime.UtcNow, CallerName: null),
+                callerName,
+                noticeBoard,
+                cancellationToken);
         }
         catch (HttpRequestException exception) when (exception.StatusCode is { } statusCode)
         {
@@ -133,16 +140,8 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     protected void PinNotice(Notice notice) => noticeBoard.Pin(notice);
 
     /// <summary>
-    /// Creates the caller name of a method of <paramref name="serviceType"/>: the full name of the class, a dot and the
-    /// method name. Every caller name is made here, so the same method always gets the same caller name.
+    /// Creates the caller name of a method of this service with <see cref="TypeExtensions.CreateCallerName"/>.
     /// </summary>
     /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
-    public static string DefineCallerName(Type serviceType, string methodName) =>
-        $"{serviceType.FullName}.{methodName}";
-
-    /// <summary>
-    /// Creates the caller name of a method of this service with <see cref="DefineCallerName(Type, string)"/>.
-    /// </summary>
-    /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
-    protected string DefineCallerName(string methodName) => DefineCallerName(GetType(), methodName);
+    protected string DefineCallerName(string methodName) => GetType().CreateCallerName(methodName);
 }

@@ -1,8 +1,10 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace FantasyInformator.Database.Tests.Services;
 
@@ -18,6 +20,7 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
 
     private ServiceProvider _services = null!;
     private IDbContextFactory<FantasyInformatorDbContext> _contextFactory = null!;
+    private INoticeBoard _noticeBoard = null!;
     private DatabaseReadService _service = null!;
 
     /// <summary>
@@ -32,7 +35,8 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
             .AddDbContextFactory<FantasyInformatorDbContext>(options => options.UseInMemoryDatabase(databaseName))
             .BuildServiceProvider();
         _contextFactory = _services.GetRequiredService<IDbContextFactory<FantasyInformatorDbContext>>();
-        _service = new DatabaseReadService(_contextFactory);
+        _noticeBoard = Substitute.For<INoticeBoard>();
+        _service = new DatabaseReadService(_contextFactory, _noticeBoard);
     }
 
     /// <summary>
@@ -52,6 +56,7 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
 
         var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
 
+        Assert.IsNotNull(players);
         Assert.AreSequenceEqual(
             [FirstPlayerName, SecondPlayerName, ThirdPlayerName],
             players.Select(player => player.Name).Order().ToList());
@@ -65,7 +70,22 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     {
         var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
 
+        Assert.IsNotNull(players);
         Assert.IsEmpty(players);
+    }
+
+    /// <summary>
+    /// Checks that a timeout or cancel gives null and pins one warning.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAll_ShouldReturnNullAndPinWarning_WhenTheReadIsCancelled()
+    {
+        var service = new DatabaseReadService(new CancellingContextFactory(), _noticeBoard);
+
+        var players = await service.GetAll<PlayerDb>(testContext.CancellationToken);
+
+        Assert.IsNull(players);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
 
     private async Task AddPlayersAsync(params string[] names)
@@ -80,5 +100,14 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
         }));
 
         _ = await context.SaveChangesAsync(testContext.CancellationToken);
+    }
+
+    private sealed class CancellingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
+    {
+        public FantasyInformatorDbContext CreateDbContext() =>
+            throw new NotSupportedException();
+
+        public Task<FantasyInformatorDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
+            throw new OperationCanceledException();
     }
 }

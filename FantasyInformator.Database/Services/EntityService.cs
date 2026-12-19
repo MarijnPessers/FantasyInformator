@@ -11,15 +11,16 @@ public interface IEntityService<TModel>
     where TModel : BaseEntity
 {
     /// <summary>
-    /// Gets every <typeparamref name="TModel"/>, with its links to other models left null.
+    /// Gets every <typeparamref name="TModel"/>, with its links to other models left null, or <see langword="null"/> when
+    /// the read fails.
     /// </summary>
-    Task<IEnumerable<TModel>> GetAll(CancellationToken cancellationToken);
+    Task<IEnumerable<TModel>?> GetAll(CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves <paramref name="models"/> in one transaction by their tracking state: New is added, Pending updated, Deleted
-    /// removed and Unchanged skipped.
+    /// removed and Unchanged skipped. Returns false when the save fails.
     /// </summary>
-    Task SaveAll(IEnumerable<TModel> models, CancellationToken cancellationToken);
+    Task<bool> SaveAll(IEnumerable<TModel> models, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -33,11 +34,13 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     where TDatabaseModel : class
 {
     /// <inheritdoc/>
-    public virtual async Task<IEnumerable<TModel>> GetAll(CancellationToken cancellationToken) =>
-        CreateModels(await databaseReadService.GetAll<TDatabaseModel>(cancellationToken));
+    public virtual async Task<IEnumerable<TModel>?> GetAll(CancellationToken cancellationToken) =>
+        await databaseReadService.GetAll<TDatabaseModel>(cancellationToken) is { } databaseModels
+            ? CreateModels(databaseModels)
+            : null;
 
     /// <inheritdoc/>
-    public virtual Task SaveAll(IEnumerable<TModel> models, CancellationToken cancellationToken)
+    public virtual Task<bool> SaveAll(IEnumerable<TModel> models, CancellationToken cancellationToken)
     {
         // Leaves out the models that are skipped, so they're never mapped.
         var changes = models

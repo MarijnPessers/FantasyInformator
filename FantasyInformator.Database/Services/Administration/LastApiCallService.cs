@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Resources;
+using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +17,7 @@ public interface ILastApiCallService
 {
     /// <summary>
     /// Loads the last-call time of <paramref name="callerName"/> from the database into the limited-call register, and
-    /// returns false with a notice pinned when the database gives an error.
+    /// returns false with a notice pinned when the database gives an error, times out or is cancelled.
     /// </summary>
     Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken);
 }
@@ -33,29 +34,34 @@ internal class LastApiCallService(
         CompositeFormat.Parse(Texts.LastApiCallNotLoadedMessage);
 
     /// <inheritdoc/>
-    public async Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
+    public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
     {
-        DateTime lastCallUtc;
+        return TimeoutHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
 
-        try
+        async Task<bool> LoadAsync(CancellationToken token)
         {
-            lastCallUtc = await GetLastCallTimeAsync(callerName, cancellationToken);
+            DateTime lastCallUtc;
+
+            try
+            {
+                lastCallUtc = await GetLastCallTimeAsync(callerName, token);
+            }
+            catch (DbException exception)
+            {
+                noticeBoard.Pin(new Notice(
+                    NoticeLevel.Critical,
+                    Texts.LastApiCallNotLoadedHeader,
+                    string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, callerName),
+                    ShowToUser: true,
+                    exception));
+
+                return false;
+            }
+
+            limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
+
+            return true;
         }
-        catch (DbException exception)
-        {
-            noticeBoard.Pin(new Notice(
-                NoticeLevel.Critical,
-                Texts.LastApiCallNotLoadedHeader,
-                string.Format(CultureInfo.CurrentCulture, LastApiCallNotLoadedFormat, callerName),
-                ShowToUser: true,
-                exception));
-
-            return false;
-        }
-
-        limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
-
-        return true;
     }
 
     /// <summary>

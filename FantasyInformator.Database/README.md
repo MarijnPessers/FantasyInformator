@@ -29,6 +29,10 @@ The Azure SQL database pauses itself when nobody uses it, so the first call afte
 
 At startup the app wakes the database once. An error, or no answer within `WakeUpTimeout` (2 minutes, in the `Database` section), means the database is unavailable.
 
+## Timeouts and cancels
+
+Every database call runs through `TimeoutHandler` from Shared: the public method hands a local function to `TimeoutHandler.GetAsync` or `TimeoutHandler.RunCommandAsync` and gives `this`. A timeout or cancel then pins a Warning notice and gives back `null` or `false`. `LastApiCallService.LoadLastCallTimeAsync` does it this way, and so do `GetAll` and `SaveAll` of the Shared base classes. See "Timeout fallback" in the [Shared README](../FantasyInformator.Shared/README.md).
+
 ## Models and mappers
 
 - The database models are currently a copy of every application model, with the same folders and fields. The one difference: they have no state, and every model holds two dates, `CreatedUtc` and `UpdatedUtc`. The dates are for database administration only and are not mapped to the application models.
@@ -476,7 +480,7 @@ sequenceDiagram
 
 #### Cancelled call
 
-A cancel is passed on to the SQL database and to the file operations. The call acknowledges it by ending as cancelled (`OperationCanceledException`). This is the one case where an error is thrown to the caller, because a cancel is not a failure.
+A cancel is passed on to the SQL database and to the file operations. The call doesn't throw: a Warning notice is pinned, and a read returns `null`, a save `false`. See "Timeouts and cancels".
 
 #### Timeout
 

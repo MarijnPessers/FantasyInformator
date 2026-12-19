@@ -19,5 +19,5 @@ public class OwnerLogic(IDatabaseOwnerService databaseOwnerService) : IOwnerLogi
     // Unused: kept as an example.
     /// <inheritdoc/>
     public async Task<List<Owner>?> GetAllOwnersAsync(CancellationToken cancellationToken) =>
-        [.. await databaseOwnerService.GetAll(cancellationToken)];
+        await databaseOwnerService.GetAll(cancellationToken) is { } owners ? [.. owners] : null;
 }

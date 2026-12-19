@@ -132,6 +132,20 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
     }
 
+    /// <summary>
+    /// Checks that a timeout or cancel gives false and pins one warning.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadLastCallTimeAsync_ShouldReturnFalseAndPinWarning_WhenTheDatabaseCallIsCancelled()
+    {
+        var service = CreateService(new CancellingContextFactory());
+
+        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
+    }
+
     private LastApiCallService CreateService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) =>
         new(contextFactory, _limitedCallRegister, _noticeBoard);
 
@@ -149,6 +163,15 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         public Task<FantasyInformatorDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
             throw new TestDbException();
+    }
+
+    private sealed class CancellingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
+    {
+        public FantasyInformatorDbContext CreateDbContext() =>
+            throw new NotSupportedException();
+
+        public Task<FantasyInformatorDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default) =>
+            throw new OperationCanceledException();
     }
 
     private sealed class TestDbException : DbException

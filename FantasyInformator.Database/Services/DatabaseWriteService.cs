@@ -1,6 +1,7 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -9,8 +10,9 @@ namespace FantasyInformator.Database.Services;
 /// <summary>
 /// Saves any database model to this database by its save action, and sets the created and updated time.
 /// </summary>
-internal sealed class DatabaseWriteService(IDbContextFactory<FantasyInformatorDbContext> contextFactory)
-    : BaseDatabaseWriteService
+internal sealed class DatabaseWriteService(
+    IDbContextFactory<FantasyInformatorDbContext> contextFactory,
+    INoticeBoard noticeBoard) : BaseDatabaseWriteService(noticeBoard)
 {
     /// <inheritdoc/>
     protected override async Task<DbContext> CreateContextAsync(CancellationToken cancellationToken) =>

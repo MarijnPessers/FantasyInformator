@@ -41,11 +41,26 @@ public sealed class EntityServiceTests(TestContext testContext)
             new() { Id = Guid.NewGuid(), ExternalId = "TestExternalId", Name = "TestPlayer" },
         };
         _ = _databaseReadService.GetAll<PlayerDb>(testContext.CancellationToken)
-            .Returns(Task.FromResult<IEnumerable<PlayerDb>>(playerDbs));
+            .Returns(Task.FromResult<IEnumerable<PlayerDb>?>(playerDbs));
 
         var result = await _service.GetAll(testContext.CancellationToken);
 
+        Assert.IsNotNull(result);
         Assert.AreSequenceEqual(["TestPlayer"], result.Select(player => player.Name).ToList());
+    }
+
+    /// <summary>
+    /// Checks that the service returns null when the read service gives null.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAll_ShouldReturnNull_WhenTheReadFails()
+    {
+        _ = _databaseReadService.GetAll<PlayerDb>(testContext.CancellationToken)
+            .Returns(Task.FromResult<IEnumerable<PlayerDb>?>(null));
+
+        var result = await _service.GetAll(testContext.CancellationToken);
+
+        Assert.IsNull(result);
     }
 
     /// <summary>
@@ -67,7 +82,7 @@ public sealed class EntityServiceTests(TestContext testContext)
             CreatePlayer("TestUnchangedPlayer", TrackingState.Unchanged),
         ];
 
-        await _service.SaveAll(players, testContext.CancellationToken);
+        _ = await _service.SaveAll(players, testContext.CancellationToken);
 
         Assert.AreSequenceEqual(
             [SaveAction.Add, SaveAction.Update, SaveAction.Delete],
