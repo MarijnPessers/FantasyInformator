@@ -1,10 +1,8 @@
 # implementing the limited-call logic
 
-## To do first
+The design was agreed with Marijn in one planning session. It replaces the earlier design in `WIP_2.spec.md` (waiting files saved by the Database, `PlayerWriteService`, `WaitingFileService`, which only throw `NotImplementedException`). Marijn wants one planning session per area, steps one at a time; ask when something is unclear.
 
-- ✅ `Map` returns its result instead of using `out`: `var mappedPlayers = playersWithPlayerId.Map();` instead of `playersWithPlayerId.Map(out var mappedPlayers);` (`FantasyInformator.Service.Sleeper/Services/PlayerService.cs`).
-
-The design was agreed with Marijn in one planning session. Nothing of it is implemented yet. It replaces the earlier design in `WIP_2.spec.md` (waiting files saved by the Database, `PlayerWriteService`, `WaitingFileService`, which only throw `NotImplementedException`). Marijn wants one planning session per area, steps one at a time; ask when something is unclear.
+Work through "Work, in order" from top to bottom. The first item without ✅ is the next one. A step's sub-items say where and how it was built.
 
 ## Words
 
@@ -33,124 +31,132 @@ The design was agreed with Marijn in one planning session. Nothing of it is impl
 - No limited-call section: `[LimitedCall]` replaces it.
 - No locking section: `[RunParallel(false)]` replaces it.
 
-## Steps of a fetch (`ImportAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
+## Work, in order
 
-### Start
+### A. Groundwork
 
-1. A state handler calls `ImportAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
-2. Logic calls a method on a service, here the Sleeper player service. It gets `ImportedData<T>` or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
-3. A service based on `ExternalDataService` goes to step 12 (the external call). A service based on `LimitedCallService` checks whether its method has `[LimitedCall]`. No: a Critical notice and `null` back. Yes: step 25, then step 4.
-
-### Getting limited-call data
-
-4. The service reads the last-call time of its caller name from the Shared object. Found: go on to step 10. Not found: step 5.
-5. The service throws `LimitedCallException` with its caller name.
-6. The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that caller name.
-7. The Database reads the caller name's `LastApiCall` record. `CallerName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
-8. The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see line 16) with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
-9. Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
-
-### Fetching data
-
-10. The service reads the `Timeout` of its method's `[LimitedCall]` and compares it with the time since the cached last-call time.
-11. Smaller than the timeout: the service pins a Warning notice saying how long is left before an attempt can be made, and returns `null`.
-12. Otherwise: the external service call. It returns the answer text unchanged; nothing reads it yet. 12alt: an answer outside the 200 range gives an Error notice, and the service returns an empty list with a timestamp; everything goes on as normal from step 13. An empty list is never an error.
-
-### Securing data
-
-13. Right after the answer, before reading or mapping it, the service writes `<caller name>.json`, minified: an `ImportedData<string>` with `Data` (the answer text exactly as received, every field included), `Timestamp` (the time of the answer) and `CallerName` `null`. It adds the caller name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
-
-### Creating usable data
-
-14. The service reads the answer text (such as JSON into the Sleeper models) and maps it to models. When reading or mapping fails: an Error notice, `null` back, the file stays.
-15. The service returns `ImportedData<T>`: the list, the timestamp and its caller name.
-
-### Saving the data
-
-16. Logic passes the `ImportedData<T>` to a save on the Database.
-17. The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
-18. It reads all existing records of that model.
-19. It compares by `ExternalId` and sets the status on the received list: new, updated (mismatching data) or unchanged. The existing list is not needed after this; only new and updated records go to the database.
-20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
-21. After the commit it puts the timestamp in the Shared object. When that fails: a Critical notice, so no limited call is made again.
-22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
-
-### Cleanup
-
-23. Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the outcome stays `true`.
-24. Logic returns `true`.
-
-### Waiting data
-
-25. (Limited-call only, between steps 3 and 4.) The service looks for `<caller name>.json` in `LimitedCallDataFolder`.
-
-- Found: a Warning notice that waiting data is going to be saved, with how old the data is, so we can tell if a new fetch is needed afterwards. Read the file and go on to step 14 with its data and `Timestamp`. The cache check and the interval check are skipped.
-- Not found: step 4.
-- Found but unreadable (broken JSON): an Error notice with the file content in `Data`, `null` back, the file stays. Every fetch fails the same way until someone fixes the file. This is on purpose.
-
-## Startup
-
-- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`), and returns the caller names that have a file.
-- Those caller names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
-- A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
-- When the database wake-up fails the app is killed; do nothing special.
-
-## Locking
-
-- Two fetches of the same method must not run at the same time (the second could find the file the first is still saving).
-- Each Logic class inherits a base class that holds `LockAsync`. The first line of each Logic method is `using var _ = await LockAsync(cancellationToken);`. The method name comes by itself (`CallerMemberName`). It locks only when the method has `[RunParallel(false)]` (in `FantasyInformator.Shared/Attributes`, next to `[LimitedCall]`); otherwise nothing is locked or released. Use a `SemaphoreSlim(1, 1)` per method name.
-- Loads (reads from the database) don't lock.
-- A test with reflection checks that every public Logic method has that line (read the `MoveNext` IL of the async state machine). Write it after everything is implemented.
-
-## Done in this session
-
-- The App background is Sleeper's dark base color. The Error page shows a `Notice` (header, message, request ID, time, action name, exception, stack trace) and `MainLayout` shows it when `ApplicationState.IsBroken`. `Notice.ActivityName` was renamed `ActionName`.
-- How the Sleeper pages were saved and screenshotted: `Specs/persistent/style.spec.md`.
-
-## Open work
-
+- ✅ `Map` returns its result instead of using `out`: `var mappedPlayers = playersWithPlayerId.Map();` instead of `playersWithPlayerId.Map(out var mappedPlayers);` (`FantasyInformator.Service.Sleeper/Services/PlayerService.cs`).
 - ✅ Remove the old stubs that this design replaces (each only throws `NotImplementedException`):
   - `PlayerWriteService.cs` in `Services/Players/` (the `IPlayerWriteService.SaveAllAsync`, players and time in one transaction)
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
 - ✅ `[LimitedCall]` with `Timeout` replaces the limited-call settings section.
 - ✅ `[RunParallel(false)]` on the Logic methods that lock (replaces the `LockingMethods` setting).
-- The limited-call register; State copies into `ApplicationState`:
+- ✅ The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting caller names
 - ✅ `LimitedCallException` in Shared.
 - ✅ The generic try wrapper for external calls: `ExternalCallHandler` in `Shared/ExternalCalls`, used by the API calls and every database call (`GetAll`, `SaveAll`, `LoadLastCallTimeAsync`). It catches only specific exceptions: a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`) gives a Warning notice, a `DbException` a Critical notice, each with `null` or `false`. Any other exception throws on to `UncaughtExceptionBehavior`.
-- The generic database handling:
-  - ✅ The generic database failure handling (Critical notice): the `DbException` catch in `ExternalCallHandler`
-  - The read-1 rule
-  - The transaction wrapper
-  - The context overload of the normal saves
-- `UncaughtExceptionBehavior` (State): its `catch (Exception)` still gives CA1031. Marijn turns S2221 and CA1031 off for that one file in `.editorconfig` (both stay on everywhere else); the `[SuppressMessage]` for S2221 on `Handle` then goes.
-- The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
+- ✅ The generic database failure handling (Critical notice): the `DbException` catch in `ExternalCallHandler`.
 - ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
 - ✅ Replace the tuple with `ImportedData<T>`: the services, Logic and `SaveAllAsync` on the Database `IPlayerService`.
-- Services:
-  - ✅ The generic tuple method, steps 3, 4 and 5
-  - ✅ Step 10, with the `Timeout` of `[LimitedCall]`
-  - ✅ Step 11, with Shared's `Texts.resx`
-  - ✅ Step 12, with the HTTP client and the `Sleeper` setting `BaseUrl`
-  - ✅ Step 12alt
-  - ✅ Step 13
-  - ✅ Step 14
-  - ✅ Step 15
-  - Step 25 (after step 13 writes the file), step 23, the startup file check
-- Logic:
-  - ✅ `ImportAllPlayersAsync` steps 1 and 2
-  - ✅ Steps 6, 8 and 9: `LimitedCallProxy`
-  - ✅ `ImportAllPlayersAsync` step 16, with `SaveAllAsync` on the Database `IPlayerService`
-  - The base class with `LockAsync`, `ImportAllPlayersAsync` steps 23 and 24, and `WakeUpAsync` extended
-- Database:
-  - ✅ The `LastApiCall` read and caching command (steps 6 to 8): `LastApiCallService.LoadLastCallTimeAsync`
-  - The custom save (steps 17 to 22); `SaveAllAsync` on the Database `IPlayerService` throws until then
-- Tests: the lock test and a whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
+
+### B. Steps of a fetch (`ImportAllPlayersAsync`; "players" is a placeholder, any limited-call data works the same, so make it generic)
+
+#### Start
+
+1. ✅ A state handler calls `ImportAllPlayersAsync` in Logic (`FantasyInformator.Logic/Services/Players/PlayerLogic.cs`). It returns `true` or `false`, never a list. On `false` the handler does nothing; a notice has already been pinned.
+2. ✅ Logic calls a method on a service, here the Sleeper player service. It gets `ImportedData<T>` or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
+3. ✅ A service based on `ExternalDataService` goes to step 12 (the external call). A service based on `LimitedCallService` checks whether its method has `[LimitedCall]`. No: a Critical notice and `null` back. Yes: step 25, then step 4.
+   - ✅ The generic tuple method, steps 3, 4 and 5 (Services)
+   - The call to step 25 comes with step 25.
+
+#### Getting limited-call data
+
+4. ✅ The service reads the last-call time of its caller name from the Shared object. Found: go on to step 10. Not found: step 5.
+5. ✅ The service throws `LimitedCallException` with its caller name.
+6. ✅ The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that caller name.
+   - ✅ Steps 6, 8 and 9: `LimitedCallProxy` (Logic)
+7. ✅ The Database reads the caller name's `LastApiCall` record. `CallerName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
+   - ✅ Steps 6 to 8: `LastApiCallService.LoadLastCallTimeAsync` (Database)
+8. ✅ The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see "Rules that apply everywhere") with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
+9. ✅ Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
+
+#### Fetching data
+
+10. ✅ The service reads the `Timeout` of its method's `[LimitedCall]` and compares it with the time since the cached last-call time.
+11. ✅ Smaller than the timeout: the service pins a Warning notice saying how long is left before an attempt can be made, and returns `null`.
+    - ✅ The text is in Shared's `Texts.resx`.
+12. ✅ Otherwise: the external service call. It returns the answer text unchanged; nothing reads it yet. 12alt: an answer outside the 200 range gives an Error notice, and the service returns an empty list with a timestamp; everything goes on as normal from step 13. An empty list is never an error.
+    - ✅ With the HTTP client and the `Sleeper` setting `BaseUrl`
+    - ✅ Step 12alt
+
+#### Securing data
+
+13. ✅ Right after the answer, before reading or mapping it, the service writes `<caller name>.json`, minified: an `ImportedData<string>` with `Data` (the answer text exactly as received, every field included), `Timestamp` (the time of the answer) and `CallerName` `null`. It adds the caller name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
+
+#### Creating usable data
+
+14. ✅ The service reads the answer text (such as JSON into the Sleeper models) and maps it to models. When reading or mapping fails: an Error notice, `null` back, the file stays.
+15. ✅ The service returns `ImportedData<T>`: the list, the timestamp and its caller name.
+
+#### Saving the data
+
+16. ✅ Logic passes the `ImportedData<T>` to a save on the Database.
+    - ✅ Logic calls `SaveAllAsync` on the Database `IPlayerService`.
+17. The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
+18. It reads all existing records of that model.
+19. It compares by `ExternalId` and sets the status on the received list: new, updated (mismatching data) or unchanged. The existing list is not needed after this; only new and updated records go to the database.
+20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
+    - The transaction wrapper
+    - The context overload of the normal saves
+21. After the commit it puts the timestamp in the Shared object. When that fails: a Critical notice, so no limited call is made again.
+22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
+
+#### Cleanup
+
+23. Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the outcome stays `true`.
+    - The cleanup on the service
+    - The call in `ImportAllPlayersAsync`
+24. Logic returns `true`.
+
+#### Waiting data
+
+25. (Limited-call only, between steps 3 and 4.) The service looks for `<caller name>.json` in `LimitedCallDataFolder`.
+    - Found: a Warning notice that waiting data is going to be saved, with how old the data is, so we can tell if a new fetch is needed afterwards. Read the file and go on to step 14 with its data and `Timestamp`. The cache check and the interval check are skipped.
+    - Not found: step 4.
+    - Found but unreadable (broken JSON): an Error notice with the file content in `Data`, `null` back, the file stays. Every fetch fails the same way until someone fixes the file. This is on purpose.
+
+### C. Startup
+
+- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`), and returns the caller names that have a file.
+- Those caller names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
+- A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
+- When the database wake-up fails the app is killed; do nothing special.
+
+To build:
+
+- The startup file check (Services)
+- `WakeUpAsync` extended (Logic)
+
+### D. Locking
+
+- Two fetches of the same method must not run at the same time (the second could find the file the first is still saving).
+- Each Logic class inherits a base class that holds `LockAsync`. The first line of each Logic method is `using var _ = await LockAsync(cancellationToken);`. The method name comes by itself (`CallerMemberName`). It locks only when the method has `[RunParallel(false)]` (in `FantasyInformator.Shared/Attributes`, next to `[LimitedCall]`); otherwise nothing is locked or released. Use a `SemaphoreSlim(1, 1)` per method name.
+- Loads (reads from the database) don't lock.
+
+To build:
+
+- The base class with `LockAsync` (Logic)
+
+### E. Tests
+
+- The lock test: a test with reflection checks that every public Logic method has the `LockAsync` line (read the `MoveNext` IL of the async state machine). Write it after everything is implemented.
+- A whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
+
+### F. Other work
+
+- The read-1 rule (see "Rules that apply everywhere").
+- `UncaughtExceptionBehavior` (State): its `catch (Exception)` still gives CA1031. Marijn turns S2221 and CA1031 off for that one file in `.editorconfig` (both stay on everywhere else); the `[SuppressMessage]` for S2221 on `Handle` then goes.
+- The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
 - READMEs: describe how uncaught exceptions are handled: `FrontEndError` (Blazor's error bar, with the circuit ID to search the server log for) and `UncaughtExceptionBehavior` (a Critical notice for an action's uncaught exception).
 - A screen that shows the waiting data. Later.
+
+## Done in an earlier session
+
+- The App background is Sleeper's dark base color. The Error page shows a `Notice` (header, message, request ID, time, action name, exception, stack trace) and `MainLayout` shows it when `ApplicationState.IsBroken`. `Notice.ActivityName` was renamed `ActionName`.
+- How the Sleeper pages were saved and screenshotted: `Specs/persistent/style.spec.md`.
 
 ## Suggested skills
 
