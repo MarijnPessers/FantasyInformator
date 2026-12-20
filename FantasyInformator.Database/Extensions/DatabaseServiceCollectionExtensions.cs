@@ -44,6 +44,7 @@ public static class DatabaseServiceCollectionExtensions
                     serviceProvider.GetRequiredService<IOptions<DatabaseSettings>>().Value.ConnectionStringApp));
             _ = services.AddScoped<IDatabaseWriteService, DatabaseWriteService>();
             _ = services.AddScoped<IDatabaseReadService, DatabaseReadService>();
+            _ = services.AddScoped<IDatabaseModelComparer, DatabaseModelComparer>();
             _ = services.AddScoped<IDatabaseWakeUpService, DatabaseWakeUpService>();
             _ = services.AddScoped<ILastApiCallService, LastApiCallService>();
             _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();

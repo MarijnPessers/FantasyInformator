@@ -9,8 +9,11 @@ namespace FantasyInformator.Database.Services.Players;
 /// </summary>
 public interface IPlayerService : IEntityService<Player>;
 
-internal class PlayerService(IDatabaseReadService databaseReadService, IDatabaseWriteService databaseWriteService)
-    : EntityService<Player, PlayerDb>(databaseReadService, databaseWriteService), IPlayerService
+internal class PlayerService(
+    IDatabaseReadService databaseReadService,
+    IDatabaseWriteService databaseWriteService,
+    IDatabaseModelComparer databaseModelComparer)
+    : EntityService<Player, PlayerDb>(databaseReadService, databaseWriteService, databaseModelComparer), IPlayerService
 {
     /// <inheritdoc/>
     protected override IEnumerable<Player> Map(IEnumerable<PlayerDb> databaseModels) =>

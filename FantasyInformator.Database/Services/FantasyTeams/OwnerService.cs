@@ -9,8 +9,11 @@ namespace FantasyInformator.Database.Services.FantasyTeams;
 /// </summary>
 public interface IOwnerService : IEntityService<Owner>;
 
-internal class OwnerService(IDatabaseReadService databaseReadService, IDatabaseWriteService databaseWriteService)
-    : EntityService<Owner, OwnerDb>(databaseReadService, databaseWriteService), IOwnerService
+internal class OwnerService(
+    IDatabaseReadService databaseReadService,
+    IDatabaseWriteService databaseWriteService,
+    IDatabaseModelComparer databaseModelComparer)
+    : EntityService<Owner, OwnerDb>(databaseReadService, databaseWriteService, databaseModelComparer), IOwnerService
 {
     /// <inheritdoc/>
     protected override IEnumerable<Owner> Map(IEnumerable<OwnerDb> databaseModels) =>

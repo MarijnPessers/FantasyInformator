@@ -27,7 +27,10 @@ public sealed class EntityServiceTests(TestContext testContext)
     {
         _databaseReadService = Substitute.For<IDatabaseReadService>();
         _databaseWriteService = Substitute.For<IDatabaseWriteService>();
-        _service = new PlayerService(_databaseReadService, _databaseWriteService);
+        _service = new PlayerService(
+            _databaseReadService,
+            _databaseWriteService,
+            Substitute.For<IDatabaseModelComparer>());
     }
 
     /// <summary>

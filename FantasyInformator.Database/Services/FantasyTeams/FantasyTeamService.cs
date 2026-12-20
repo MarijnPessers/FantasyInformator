@@ -9,8 +9,12 @@ namespace FantasyInformator.Database.Services.FantasyTeams;
 /// </summary>
 public interface IFantasyTeamService : IEntityService<FantasyTeam>;
 
-internal class FantasyTeamService(IDatabaseReadService databaseReadService, IDatabaseWriteService databaseWriteService)
-    : EntityService<FantasyTeam, FantasyTeamDb>(databaseReadService, databaseWriteService), IFantasyTeamService
+internal class FantasyTeamService(
+    IDatabaseReadService databaseReadService,
+    IDatabaseWriteService databaseWriteService,
+    IDatabaseModelComparer databaseModelComparer)
+    : EntityService<FantasyTeam, FantasyTeamDb>(databaseReadService, databaseWriteService, databaseModelComparer),
+        IFantasyTeamService
 {
     /// <inheritdoc/>
     protected override IEnumerable<FantasyTeam> Map(IEnumerable<FantasyTeamDb> databaseModels) =>

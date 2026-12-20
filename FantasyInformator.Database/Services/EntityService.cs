@@ -1,3 +1,4 @@
+using FantasyInformator.Database.Models;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
@@ -35,22 +36,34 @@ public interface IEntityService<TModel>
 /// </summary>
 internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseReadService databaseReadService,
-    IDatabaseWriteService databaseWriteService) : IEntityService<TModel>
+    IDatabaseWriteService databaseWriteService,
+    IDatabaseModelComparer databaseModelComparer) : IEntityService<TModel>
     where TModel : BaseEntity
-    where TDatabaseModel : class
+    where TDatabaseModel : BaseEntityDb
 {
     /// <inheritdoc/>
     public virtual async Task<IEnumerable<TModel>?> GetAllAsync(CancellationToken cancellationToken) =>
-        await databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken) is { } databaseModels
-            ? Map(databaseModels)
-            : null;
+        await GetAllStoredAsync(cancellationToken) is { } databaseModels ? Map(databaseModels) : null;
 
     /// <inheritdoc/>
-    public Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken) =>
-        importedData.CallerName is null
-            ? SaveAllAsync(importedData.Data, cancellationToken)
-            : throw new NotImplementedException(
-                $"Steps 18 to 22: save {importedData.Data.Count} models from {importedData.Timestamp:O}.");
+    public async Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken)
+    {
+        if (importedData.CallerName is null)
+        {
+            return await SaveAllAsync(importedData.Data, cancellationToken);
+        }
+
+        if (await GetAllStoredAsync(cancellationToken) is not { } existingDatabaseModels)
+        {
+            return false;
+        }
+
+        SetTrackingStates(importedData.Data, existingDatabaseModels);
+
+        throw new NotImplementedException(
+            $"Steps 20 to 22: save {importedData.Data.Count(model => model.State is not TrackingState.Unchanged)} "
+            + $"new and changed models from {importedData.Timestamp:O}.");
+    }
 
     /// <inheritdoc/>
     public Task<bool> SaveAllAsync(IEnumerable<TModel> models, CancellationToken cancellationToken)
@@ -78,4 +91,38 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     /// Returns the database models copied from <paramref name="models"/>, in the same order.
     /// </summary>
     protected abstract IEnumerable<TDatabaseModel> Map(IEnumerable<TModel> models);
+
+    private Task<IEnumerable<TDatabaseModel>?> GetAllStoredAsync(CancellationToken cancellationToken) =>
+        databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken);
+
+    /// <summary>
+    /// Sets each of <paramref name="importedModels"/> to New, Pending or Unchanged by comparing it with the existing
+    /// database model that has the same unique key; a Pending one gets that database model's Id.
+    /// </summary>
+    private void SetTrackingStates(
+        IReadOnlyList<TModel> importedModels,
+        IEnumerable<TDatabaseModel> existingDatabaseModels)
+    {
+        List<TDatabaseModel> importedDatabaseModels = [.. Map(importedModels)];
+        var matchingDatabaseModels =
+            databaseModelComparer.FindExistingDatabaseModels(importedDatabaseModels, existingDatabaseModels);
+
+        for (var index = 0; index < importedModels.Count; index++)
+        {
+            var importedModel = importedModels[index];
+            var existingDatabaseModel = matchingDatabaseModels[index];
+
+            if (existingDatabaseModel is null)
+            {
+                importedModel.State = TrackingState.New;
+                continue;
+            }
+
+            importedModel.Id = existingDatabaseModel.Id;
+            importedModel.State =
+                databaseModelComparer.HasSameValues(importedDatabaseModels[index], existingDatabaseModel)
+                    ? TrackingState.Unchanged
+                    : TrackingState.Pending;
+        }
+    }
 }
