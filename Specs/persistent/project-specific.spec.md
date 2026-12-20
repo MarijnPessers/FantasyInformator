@@ -79,4 +79,4 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 ## Words
 
 - The project's words: model (a Domain class, such as `Player`), database model (its Database class, such as `PlayerDb`), table and Map method.
-- Never say "row", "type", "kind", "items", "converter", "table version", "stored version" or "general form" for them.
+- Never say "row", "kind", "items", "converter", "table version", "stored version" or "general form" for them.

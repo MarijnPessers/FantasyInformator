@@ -13,10 +13,10 @@ internal class FantasyTeamService(IDatabaseReadService databaseReadService, IDat
     : EntityService<FantasyTeam, FantasyTeamDb>(databaseReadService, databaseWriteService), IFantasyTeamService
 {
     /// <inheritdoc/>
-    protected override IEnumerable<FantasyTeam> CreateModels(IEnumerable<FantasyTeamDb> databaseModels) =>
+    protected override IEnumerable<FantasyTeam> Map(IEnumerable<FantasyTeamDb> databaseModels) =>
         databaseModels.Map();
 
     /// <inheritdoc/>
-    protected override IEnumerable<FantasyTeamDb> CreateDatabaseModels(IEnumerable<FantasyTeam> models) =>
+    protected override IEnumerable<FantasyTeamDb> Map(IEnumerable<FantasyTeam> models) =>
         models.Map();
 }

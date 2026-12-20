@@ -10,19 +10,19 @@ namespace FantasyInformator.Shared.Database;
 public interface IDatabaseWriteService
 {
     /// <summary>
-    /// Saves the database models of <paramref name="changes"/> in one transaction, each by its <see cref="SaveAction"/>,
-    /// and updates a database model to add when it's already in the table. Returns false with a notice pinned when the
-    /// save gives a database error, times out or is cancelled.
+    /// Adds, updates and deletes the given database models; returns false when that fails.
     /// </summary>
-    Task<bool> SaveAll<TDatabaseModel>(
-        IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
+    Task<bool> SaveAllAsync<TDatabaseModel>(
+        IReadOnlyList<TDatabaseModel> databaseModelsToAdd,
+        IReadOnlyList<TDatabaseModel> databaseModelsToUpdate,
+        IReadOnlyList<TDatabaseModel> databaseModelsToDelete,
         CancellationToken cancellationToken)
         where TDatabaseModel : class;
 }
 
 /// <summary>
-/// Saves any database model to its table with <see cref="SaveAll{TDatabaseModel}"/>, so no database model needs its own
-/// save method.
+/// Saves any database model to its table with <see cref="SaveAllAsync{TDatabaseModel}"/>, so no database model needs its
+/// own save method.
 /// </summary>
 public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IDatabaseWriteService
 {
@@ -33,8 +33,10 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
         .GetMethod(nameof(CreateInListFilter), BindingFlags.Static | BindingFlags.Public)!;
 
     /// <inheritdoc/>
-    public Task<bool> SaveAll<TDatabaseModel>(
-        IReadOnlyList<(SaveAction Action, TDatabaseModel DatabaseModel)> changes,
+    public Task<bool> SaveAllAsync<TDatabaseModel>(
+        IReadOnlyList<TDatabaseModel> databaseModelsToAdd,
+        IReadOnlyList<TDatabaseModel> databaseModelsToUpdate,
+        IReadOnlyList<TDatabaseModel> databaseModelsToDelete,
         CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
@@ -50,28 +52,11 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
             context.ChangeTracker.AutoDetectChangesEnabled = false;
 
             var primaryKeyProperties = FindPrimaryKeyProperties(context, typeof(TDatabaseModel));
-            var databaseKeys = await FindDatabaseKeysAsync(
-                context,
-                [.. changes.Where(x => x.Action is SaveAction.Add).Select(x => x.DatabaseModel)],
-                primaryKeyProperties,
-                token);
+            var databaseKeys = await FindDatabaseKeysAsync(context, databaseModelsToAdd, primaryKeyProperties, token);
 
-            foreach (var (action, databaseModel) in changes)
-            {
-                // A database model to add that's already in the table gets that entry's primary key and is updated.
-                if (databaseKeys.TryGetValue(databaseModel, out var databaseKey))
-                {
-                    foreach (var (property, value) in primaryKeyProperties.Zip(databaseKey))
-                    {
-                        property.SetValue(databaseModel, value);
-                    }
-
-                    Stage(context, SaveAction.Update, databaseModel, savedUtc);
-                    continue;
-                }
-
-                Stage(context, action, databaseModel, savedUtc);
-            }
+            StageAdds(context, databaseModelsToAdd, databaseKeys, primaryKeyProperties, savedUtc);
+            StageAll(context, SaveAction.Update, databaseModelsToUpdate, savedUtc);
+            StageAll(context, SaveAction.Delete, databaseModelsToDelete, savedUtc);
 
             _ = await context.SaveChangesAsync(token);
 
@@ -142,7 +127,7 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
     /// </summary>
     private static async Task<Dictionary<TDatabaseModel, object?[]>> FindDatabaseKeysAsync<TDatabaseModel>(
         DbContext context,
-        List<TDatabaseModel> newDatabaseModels,
+        IReadOnlyList<TDatabaseModel> newDatabaseModels,
         List<PropertyInfo> primaryKeyProperties,
         CancellationToken cancellationToken)
         where TDatabaseModel : class
@@ -195,6 +180,46 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
     /// </summary>
     private static object?[] GetPropertyValues(object databaseModel, List<PropertyInfo> properties) =>
         [.. properties.Select(x => x.GetValue(databaseModel))];
+
+    /// <summary>
+    /// Stages each of <paramref name="databaseModelsToAdd"/> as added; one that's already in the table gets that entry's
+    /// primary key and is updated.
+    /// </summary>
+    private void StageAdds<TDatabaseModel>(
+        DbContext context,
+        IReadOnlyList<TDatabaseModel> databaseModelsToAdd,
+        Dictionary<TDatabaseModel, object?[]> databaseKeys,
+        List<PropertyInfo> primaryKeyProperties,
+        DateTime savedUtc)
+        where TDatabaseModel : class
+    {
+        foreach (var databaseModel in databaseModelsToAdd)
+        {
+            if (databaseKeys.TryGetValue(databaseModel, out var databaseKey))
+            {
+                foreach (var (property, value) in primaryKeyProperties.Zip(databaseKey))
+                {
+                    property.SetValue(databaseModel, value);
+                }
+
+                Stage(context, SaveAction.Update, databaseModel, savedUtc);
+                continue;
+            }
+
+            Stage(context, SaveAction.Add, databaseModel, savedUtc);
+        }
+    }
+
+    /// <summary>
+    /// Stages each of <paramref name="databaseModels"/> with <paramref name="action"/>.
+    /// </summary>
+    private void StageAll(DbContext context, SaveAction action, IEnumerable<object> databaseModels, DateTime savedUtc)
+    {
+        foreach (var databaseModel in databaseModels)
+        {
+            Stage(context, action, databaseModel, savedUtc);
+        }
+    }
 
     private void Stage(DbContext context, SaveAction action, object databaseModel, DateTime savedUtc)
     {

@@ -13,10 +13,10 @@ internal class OwnerService(IDatabaseReadService databaseReadService, IDatabaseW
     : EntityService<Owner, OwnerDb>(databaseReadService, databaseWriteService), IOwnerService
 {
     /// <inheritdoc/>
-    protected override IEnumerable<Owner> CreateModels(IEnumerable<OwnerDb> databaseModels) =>
+    protected override IEnumerable<Owner> Map(IEnumerable<OwnerDb> databaseModels) =>
         databaseModels.Map();
 
     /// <inheritdoc/>
-    protected override IEnumerable<OwnerDb> CreateDatabaseModels(IEnumerable<Owner> models) =>
+    protected override IEnumerable<OwnerDb> Map(IEnumerable<Owner> models) =>
         models.Map();
 }

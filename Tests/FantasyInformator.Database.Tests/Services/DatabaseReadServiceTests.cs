@@ -50,11 +50,11 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     /// Checks that every player in the database is returned.
     /// </summary>
     [TestMethod]
-    public async Task GetAll_ShouldReturnEveryPlayer_WhenTheDatabaseHasPlayers()
+    public async Task GetAllAsync_ShouldReturnEveryPlayer_WhenTheDatabaseHasPlayers()
     {
         await AddPlayersAsync(FirstPlayerName, SecondPlayerName, ThirdPlayerName);
 
-        var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
+        var players = await _service.GetAllAsync<PlayerDb>(testContext.CancellationToken);
 
         Assert.IsNotNull(players);
         Assert.AreSequenceEqual(
@@ -66,9 +66,9 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     /// Checks that no players are returned when the database has none.
     /// </summary>
     [TestMethod]
-    public async Task GetAll_ShouldReturnNoPlayers_WhenTheDatabaseHasNone()
+    public async Task GetAllAsync_ShouldReturnNoPlayers_WhenTheDatabaseHasNone()
     {
-        var players = await _service.GetAll<PlayerDb>(testContext.CancellationToken);
+        var players = await _service.GetAllAsync<PlayerDb>(testContext.CancellationToken);
 
         Assert.IsNotNull(players);
         Assert.IsEmpty(players);
@@ -78,11 +78,11 @@ public sealed class DatabaseReadServiceTests(TestContext testContext)
     /// Checks that a timeout or cancel gives null and pins one warning.
     /// </summary>
     [TestMethod]
-    public async Task GetAll_ShouldReturnNullAndPinWarning_WhenTheReadIsCancelled()
+    public async Task GetAllAsync_ShouldReturnNullAndPinWarning_WhenTheReadIsCancelled()
     {
         var service = new DatabaseReadService(new CancellingContextFactory(), _noticeBoard);
 
-        var players = await service.GetAll<PlayerDb>(testContext.CancellationToken);
+        var players = await service.GetAllAsync<PlayerDb>(testContext.CancellationToken);
 
         Assert.IsNull(players);
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));

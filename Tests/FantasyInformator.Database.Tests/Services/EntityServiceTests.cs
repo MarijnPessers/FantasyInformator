@@ -34,16 +34,16 @@ public sealed class EntityServiceTests(TestContext testContext)
     /// Checks that the service returns the database models the read service gives, as models.
     /// </summary>
     [TestMethod]
-    public async Task GetAll_ShouldReturnTheDatabaseModelsAsModels_WhenCalledAsync()
+    public async Task GetAllAsync_ShouldReturnTheDatabaseModelsAsModels_WhenCalledAsync()
     {
         var playerDbs = new List<PlayerDb>
         {
             new() { Id = Guid.NewGuid(), ExternalId = "TestExternalId", Name = "TestPlayer" },
         };
-        _ = _databaseReadService.GetAll<PlayerDb>(testContext.CancellationToken)
+        _ = _databaseReadService.GetAllAsync<PlayerDb>(testContext.CancellationToken)
             .Returns(Task.FromResult<IEnumerable<PlayerDb>?>(playerDbs));
 
-        var result = await _service.GetAll(testContext.CancellationToken);
+        var result = await _service.GetAllAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.AreSequenceEqual(["TestPlayer"], result.Select(player => player.Name).ToList());
@@ -53,27 +53,23 @@ public sealed class EntityServiceTests(TestContext testContext)
     /// Checks that the service returns null when the read service gives null.
     /// </summary>
     [TestMethod]
-    public async Task GetAll_ShouldReturnNull_WhenTheReadFails()
+    public async Task GetAllAsync_ShouldReturnNull_WhenTheReadFails()
     {
-        _ = _databaseReadService.GetAll<PlayerDb>(testContext.CancellationToken)
+        _ = _databaseReadService.GetAllAsync<PlayerDb>(testContext.CancellationToken)
             .Returns(Task.FromResult<IEnumerable<PlayerDb>?>(null));
 
-        var result = await _service.GetAll(testContext.CancellationToken);
+        var result = await _service.GetAllAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
 
     /// <summary>
-    /// Checks that the service gives the write service each model that isn't skipped as a database model with the save
-    /// action of its tracking state.
+    /// Checks that the service gives the write service each model as a database model in the list of its tracking state,
+    /// and leaves out the unchanged ones.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldGiveTheWriteServiceTheSaveActionOfEachState_WhenModelsHaveDifferentStates()
+    public async Task SaveAllAsync_ShouldGiveTheWriteServiceTheListOfEachState_WhenModelsHaveDifferentStates()
     {
-        IReadOnlyList<(SaveAction Action, PlayerDb DatabaseModel)> changes = [];
-        _ = _databaseWriteService.SaveAll(
-            Arg.Do<IReadOnlyList<(SaveAction Action, PlayerDb DatabaseModel)>>(x => changes = x),
-            testContext.CancellationToken);
         List<Player> players =
         [
             CreatePlayer("TestNewPlayer", TrackingState.New),
@@ -82,14 +78,13 @@ public sealed class EntityServiceTests(TestContext testContext)
             CreatePlayer("TestUnchangedPlayer", TrackingState.Unchanged),
         ];
 
-        _ = await _service.SaveAll(players, testContext.CancellationToken);
+        _ = await _service.SaveAllAsync(players, testContext.CancellationToken);
 
-        Assert.AreSequenceEqual(
-            [SaveAction.Add, SaveAction.Update, SaveAction.Delete],
-            changes.Select(change => change.Action).ToList());
-        Assert.AreSequenceEqual(
-            ["TestNewPlayer", "TestPendingPlayer", "TestDeletedPlayer"],
-            changes.Select(change => change.DatabaseModel.Name).ToList());
+        _ = await _databaseWriteService.Received(1).SaveAllAsync(
+            Arg.Is<IReadOnlyList<PlayerDb>>(toAdd => toAdd.Count == 1 && toAdd[0].Name == "TestNewPlayer"),
+            Arg.Is<IReadOnlyList<PlayerDb>>(toUpdate => toUpdate.Count == 1 && toUpdate[0].Name == "TestPendingPlayer"),
+            Arg.Is<IReadOnlyList<PlayerDb>>(toDelete => toDelete.Count == 1 && toDelete[0].Name == "TestDeletedPlayer"),
+            testContext.CancellationToken);
     }
 
     private static Player CreatePlayer(string name, TrackingState state) =>

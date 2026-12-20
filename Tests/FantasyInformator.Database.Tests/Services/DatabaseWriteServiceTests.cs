@@ -1,7 +1,6 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
-using FantasyInformator.Shared.Database;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +9,7 @@ using NSubstitute;
 namespace FantasyInformator.Database.Tests.Services;
 
 /// <summary>
-/// Tests <see cref="DatabaseWriteService"/> by saving one player with one save action and checking the database.
+/// Tests <see cref="DatabaseWriteService"/> by saving one player in one of its lists and checking the database.
 /// </summary>
 [TestClass]
 public sealed class DatabaseWriteServiceTests(TestContext testContext)
@@ -46,14 +45,14 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         _services.Dispose();
 
     /// <summary>
-    /// Checks that a player with <see cref="SaveAction.Add"/> is added, with the same created and updated time.
+    /// Checks that a player to add is added, with the same created and updated time.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldAddPlayer_WhenActionIsAdd()
+    public async Task SaveAllAsync_ShouldAddPlayer_WhenToAdd()
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        _ = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        _ = await _service.SaveAllAsync([player], [], [], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(player.Id);
         Assert.IsNotNull(saved);
@@ -62,16 +61,16 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a player with <see cref="SaveAction.Update"/> is updated and keeps its created time.
+    /// Checks that a player to update is updated and keeps its created time.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldUpdatePlayerAndKeepCreatedUtc_WhenActionIsUpdate()
+    public async Task SaveAllAsync_ShouldUpdatePlayerAndKeepCreatedUtc_WhenToUpdate()
     {
         var id = Guid.NewGuid();
         await AddPlayerAsync(id, "Old name");
         var player = CreatePlayer(id);
 
-        _ = await _service.SaveAll([(SaveAction.Update, player)], testContext.CancellationToken);
+        _ = await _service.SaveAllAsync([], [player], [], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(id);
         Assert.IsNotNull(saved);
@@ -81,32 +80,31 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a player with <see cref="SaveAction.Delete"/> is removed.
+    /// Checks that a player to delete is removed.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldRemovePlayer_WhenActionIsDelete()
+    public async Task SaveAllAsync_ShouldRemovePlayer_WhenToDelete()
     {
         var id = Guid.NewGuid();
         await AddPlayerAsync(id, "Saquon Barkley");
         var player = CreatePlayer(id);
 
-        _ = await _service.SaveAll([(SaveAction.Delete, player)], testContext.CancellationToken);
+        _ = await _service.SaveAllAsync([], [], [player], testContext.CancellationToken);
 
         Assert.IsNull(await FindPlayerAsync(id));
     }
 
     /// <summary>
-    /// Checks that a player with <see cref="SaveAction.Add"/> whose external id is in the database updates that player
-    /// instead of adding one.
+    /// Checks that a player to add whose external id is in the database updates that player instead of adding one.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldUpdateDatabaseEntry_WhenAddedPlayerHasExternalIdInDatabase()
+    public async Task SaveAllAsync_ShouldUpdateDatabaseEntry_WhenPlayerToAddHasExternalIdInDatabase()
     {
         var databaseId = Guid.NewGuid();
         await AddPlayerAsync(databaseId, "Old name");
         var player = CreatePlayer(Guid.Empty);
 
-        _ = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        _ = await _service.SaveAllAsync([player], [], [], testContext.CancellationToken);
 
         var saved = await FindPlayerAsync(databaseId);
         Assert.IsNotNull(saved);
@@ -116,27 +114,14 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a player with <see cref="SaveAction.Skip"/> is not saved.
-    /// </summary>
-    [TestMethod]
-    public async Task SaveAll_ShouldSkipPlayer_WhenActionIsSkip()
-    {
-        var player = CreatePlayer(Guid.NewGuid());
-
-        _ = await _service.SaveAll([(SaveAction.Skip, player)], testContext.CancellationToken);
-
-        Assert.IsNull(await FindPlayerAsync(player.Id));
-    }
-
-    /// <summary>
     /// Checks that a finished save gives true.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldReturnTrue_WhenTheSaveEnds()
+    public async Task SaveAllAsync_ShouldReturnTrue_WhenTheSaveEnds()
     {
         var player = CreatePlayer(Guid.NewGuid());
 
-        var result = await _service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        var result = await _service.SaveAllAsync([player], [], [], testContext.CancellationToken);
 
         Assert.IsTrue(result);
     }
@@ -145,12 +130,12 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
     /// Checks that a timeout or cancel gives false and pins one warning.
     /// </summary>
     [TestMethod]
-    public async Task SaveAll_ShouldReturnFalseAndPinWarning_WhenTheSaveIsCancelled()
+    public async Task SaveAllAsync_ShouldReturnFalseAndPinWarning_WhenTheSaveIsCancelled()
     {
         var service = new DatabaseWriteService(new CancellingContextFactory(), _noticeBoard);
         var player = CreatePlayer(Guid.NewGuid());
 
-        var result = await service.SaveAll([(SaveAction.Add, player)], testContext.CancellationToken);
+        var result = await service.SaveAllAsync([player], [], [], testContext.CancellationToken);
 
         Assert.IsFalse(result);
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));

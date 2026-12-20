@@ -94,7 +94,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 16. ✅ Logic passes the `ImportedData<T>` to a save on the Database.
     - ✅ Logic calls `SaveAllAsync` on the Database `IPlayerService`.
-17. The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
+17. ✅ The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
 18. It reads all existing records of that model.
 19. It compares by `ExternalId` and sets the status on the received list: new, updated (mismatching data) or unchanged. The existing list is not needed after this; only new and updated records go to the database.
 20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).

@@ -36,7 +36,7 @@ public sealed class OwnerLogicTests(TestContext testContext)
     public async Task GetAllOwnersAsync_ShouldReturnAllOwners_WhenDatabaseHasOwners()
     {
         var owners = _fixture.Build<Owner>().Without(x => x.FantasyTeams).CreateMany(OwnerCount).ToList();
-        _ = _ownerService.GetAll(testContext.CancellationToken).Returns(owners);
+        _ = _ownerService.GetAllAsync(testContext.CancellationToken).Returns(owners);
 
         var result = await _logic.GetAllOwnersAsync(testContext.CancellationToken);
 
@@ -50,7 +50,7 @@ public sealed class OwnerLogicTests(TestContext testContext)
     [TestMethod]
     public async Task GetAllOwnersAsync_ShouldReturnNull_WhenTheReadFails()
     {
-        _ = _ownerService.GetAll(testContext.CancellationToken).Returns((IEnumerable<Owner>?)null);
+        _ = _ownerService.GetAllAsync(testContext.CancellationToken).Returns((IEnumerable<Owner>?)null);
 
         var result = await _logic.GetAllOwnersAsync(testContext.CancellationToken);
 

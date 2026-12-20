@@ -10,18 +10,18 @@ public interface IDatabaseReadService
     /// Gets every <typeparamref name="TDatabaseModel"/> from its table, without the database models it links to, or
     /// <see langword="null"/> with a notice pinned when the read gives a database error, times out or is cancelled.
     /// </summary>
-    Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
+    Task<IEnumerable<TDatabaseModel>?> GetAllAsync<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class;
 }
 
 /// <summary>
-/// Gets any database model from its table with <see cref="GetAll{TDatabaseModel}"/>, so no database model needs its own
-/// get method.
+/// Gets any database model from its table with <see cref="GetAllAsync{TDatabaseModel}"/>, so no database model needs its
+/// own get method.
 /// </summary>
 public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatabaseReadService
 {
     /// <inheritdoc/>
-    public Task<IEnumerable<TDatabaseModel>?> GetAll<TDatabaseModel>(CancellationToken cancellationToken)
+    public Task<IEnumerable<TDatabaseModel>?> GetAllAsync<TDatabaseModel>(CancellationToken cancellationToken)
         where TDatabaseModel : class
     {
         return ExternalCallHandler.GetAsync(GetAllAsync, this, noticeBoard, cancellationToken);
