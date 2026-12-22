@@ -14,7 +14,7 @@ public class StateCycleAnalyzerTests
     private const string SendFromAToB = "await sender.Send(new BState.CallAction(), cancellationToken);";
     private const string SendFromBToA = "await sender.Send(new AState.CallAction(), cancellationToken);";
     private const string SendFromAToA = "await sender.Send(new AState.CallAction(), cancellationToken);";
-    private const string SendFromBToAWithoutWaiting = "_ = sender.Send(new AState.CallAction(), cancellationToken);";
+    private const string SendFromBToAWithoutWaiting = "_ = sender.Send(new AState.CallAction(), cancellationToken).AsTask();";
     private const string NoSend = "await Task.CompletedTask;";
 
     private const string NoMember = "";

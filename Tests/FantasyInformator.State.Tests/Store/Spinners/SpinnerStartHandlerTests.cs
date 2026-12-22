@@ -1,6 +1,8 @@
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.SpinnerState;
 
@@ -72,6 +74,8 @@ public class SpinnerStartHandlerTests
             x.Assemblies = [typeof(SpinnerState).Assembly];
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
 
         return services.BuildServiceProvider();
     }

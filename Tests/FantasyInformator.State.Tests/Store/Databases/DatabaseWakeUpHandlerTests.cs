@@ -1,9 +1,11 @@
 using FantasyInformator.Logic.Services.Databases;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Enums;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.DatabaseState;
 
@@ -83,9 +85,11 @@ public class DatabaseWakeUpHandlerTests
         {
             x.Assemblies = [typeof(DatabaseState).Assembly];
 
-            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
+            // Skips the state copy before each action, as in the application.
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_databaseWakeUpLogic);
 
         return services.BuildServiceProvider();

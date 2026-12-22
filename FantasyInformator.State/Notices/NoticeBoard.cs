@@ -12,5 +12,5 @@ public class NoticeBoard(ISender<ClientPipeline> sender) : INoticeBoard
 {
     /// <inheritdoc/>
     public void Pin(Notice notice) =>
-        _ = sender.Send(new NoticeState.PinNoticeAction(notice), CancellationToken.None);
+        _ = sender.Send(new NoticeState.PinNoticeAction(notice), CancellationToken.None).AsTask();
 }

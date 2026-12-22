@@ -4,16 +4,42 @@ How TimeWarp.State and its mediator, TimeWarp.Mediator, work, and how we use the
 
 ## Version
 
-- We use `TimeWarp.State` 12.0.0-beta.8. 11.x depends on MediatR, which is banned; 12 uses TimeWarp.Mediator instead.
-- Every project that references the package does so with `ExcludeAssets="contentFiles"`. The package holds `contentFiles/any/net10.0/tsconfig.json`, which NuGet otherwise links into the project, so it shows in Solution Explorer. Verified 16 Nov 2026: the file is in the package folder and showed in the IDE.
+- We use `TimeWarp.State` and `TimeWarp.State.Blazor` 12.0.0-beta.25 with `TimeWarp.Mediator.Generators` 15.0.0-beta.13, since 23 Dec 2026; before that `TimeWarp.State` 12.0.0-beta.8. Our code is adapted to it. Everything that doesn't name beta.25 was read at beta.8, so check it against beta.25 before relying on it. 11.x depends on MediatR, which is banned; 12 uses TimeWarp.Mediator instead.
+- FantasyInformator.State references both packages: its generator only finds `RenderSubscriptionsPostProcessor`, which re-renders the components, when State references `TimeWarp.State.Blazor`. The App references both as well. The test projects reference only `TimeWarp.State`.
+- Every project that references `TimeWarp.State.Blazor` does so with `ExcludeAssets="contentFiles"`. The package holds `contentFiles/any/net11.0/tsconfig.json`, which NuGet otherwise links into the project, so it shows in Solution Explorer. Up to beta.8 that file was in `TimeWarp.State`. Verified 23 Dec 2026 in the packages.
 - 12.0.0-beta.8 depends on `TimeWarp.Mediator.Contracts` 14.0.0-beta.1, `AnyClone` 1.1.6, `JetBrains.Annotations`, `Microsoft.AspNetCore.Components.Web` 10.0.12, `Microsoft.CodeAnalysis.CSharp` 4.14.0, `Microsoft.Extensions.Logging.Abstractions` 10.0.12 and `TypeSupport` 1.2.0. Verified in a referencing project's `obj/project.assets.json`.
+- 12.0.0-beta.8 brings `Microsoft.Extensions.Validation` 10.0.12, through `Microsoft.AspNetCore.Components.Web` and `Microsoft.AspNetCore.Components.Forms` 10.0.12. Versions 10.0.0 up to and including 10.0.15 have a known high severity vulnerability (NU1903); 10.0.16 fixes it, and 11.0.1 isn't in the advisory. Marijn wants no direct reference to a newer version to get around it (an override), so none of our projects has one since 23 Dec 2026; beta.25 brings 11.0.1 itself. Source: https://github.com/advisories/GHSA-rqwp-67g9-2w53
 - The package holds `lib/net10.0/TimeWarp.State.dll`, the analyzers `timewarp-state-analyzer.dll` and `timewarp-state-source-generator.dll`, and `build`, `buildTransitive` and `buildMultiTargeting` copies of `TimeWarp.State.props`. Verified in `project.assets.json`.
 - The only change in beta.8 (PR #615): "allow-list JavaScript-dispatchable actions".
-- An earlier session noted 12.0.0-beta.17 (6 Nov 2026) as the newest beta and said it targets `net11.0` only. Not rechecked.
+- 12.0.0-beta.25 (21 Dec 2026) is the newest beta. There is no stable 12. Every beta from 9 on targets `net11.0` only. Source: api.nuget.org and the GitHub releases, read 22 Dec 2026.
+
+### Newer betas
+
+Read 22 Dec 2026 in the packages themselves (nuspec, readme and decompiled dll), unless stated otherwise.
+
+- From beta.10 on, `TimeWarp.State` has no Blazor dependency and brings no `Microsoft.Extensions.Validation`. The components, `RenderSubscriptionsPostProcessor` and the JavaScript interop are in `TimeWarp.State.Blazor`, registered with `AddTimeWarpStateBlazor()`.
+- `TimeWarp.State.Blazor` asks for this version of `Microsoft.AspNetCore.Components.Web`: beta.10 to 15: 11.0.0-rc.1; beta.16 and 17: 11.0.0-rc.3; beta.19 to 21: 11.0.0; beta.22 to 25: 11.0.1. NuGet marks `Microsoft.Extensions.Validation` 11.0.0-rc.1, rc.2 and rc.3 as vulnerable with moderate severity; 11.0.0 and 11.0.1 have no mark. Source: https://www.nuget.org/packages/Microsoft.Extensions.Validation
+- beta.10 to 15 use `TimeWarp.Mediator.Contracts` 14.0.0-beta.4 or beta.5. From beta.16 on it is `TimeWarp.Mediator` 15: beta.16 asks for 15.0.0-beta.2, beta.17 for beta.5, beta.19 and 20 for beta.10, beta.25 for beta.13.
+- `TimeWarp.Mediator.Generators` 15.0.0-beta.10 and beta.13 are built for `net11.0`; 15.0.0-beta.8 and older for `netstandard2.0`. The readme of beta.13: "Visual Studio and .NET Framework MSBuild are not supported", build with `dotnet build`; `net11.0` only since 15.0.0-beta.9. A generator runs inside the compiler, so that compiler must itself run on .NET 11 (`documentation/architecture.md` in the Mediator repository, `master`). It was a deliberate choice (PR #132, merged 15 Nov 2026), and the notes for the final 15.0.0 list it as a breaking change (`documentation/release-notes/15.0.0.md`). Neither https://timewarp.software nor the State docs home page mentions Visual Studio. ❌ Not found: any plan to bring Visual Studio back, or a date for a stable State 12.
+- What that means in Visual Studio 18 with .NET SDK 11.0.101, read 23 Dec 2026, not tried:
+  - A build in Visual Studio uses the compiler of the .NET SDK, which runs on .NET 11, so the generator can load. Source: "Use Roslyn deployed with SDK for builds of SDK-style projects (regardless of whether the initiator is `dotnet` or `msbuild`)" in the SDK's `Microsoft.NET.Sdk.BeforeCommon.targets`, `Roslyn/bincore/csc.runtimeconfig.json` (11.0.1), and https://github.com/dotnet/sdk/blob/main/documentation/general/decouple-vs-and-net-sdk.md
+  - The editor uses Visual Studio's own compiler and its own .NET 10 (`dotnet/net10.0` in its folder), so it can't load the generator. It would underline what the generator writes, such as `AddGeneratedMediator`, as an error, while the build passes.
+- Changed for our code in beta.25, and what we did about it on 23 Dec 2026:
+  - `IStore.GetSemaphore` is gone (also in beta.15): `StateLockBehavior` uses our own `StateLocks`.
+  - `UseReduxDevTools` is gone: we no longer call it.
+  - A behavior is `ValueTask<TResponse> Handle(TRequest request, MessageHandlerDelegate<TRequest, TResponse> next, CancellationToken cancellationToken)` and calls `next(request, cancellationToken)`.
+  - `Send` returns a `ValueTask`. A send we don't wait for is `_ = sender.Send(...).AsTask();`, because CA2012 warns about a `ValueTask` that nothing awaits. `Unit.Task` is now `Unit.ValueTask`. `ActionHandler<TAction>` keeps its `Handle`.
+  - `IActionHandler<TAction>` is gone: `ActionHandler<TAction>` implements `IRequestHandler<TAction>`, and our `StateCycleAnalyzer` looks that one up by name.
+  - `AddGeneratedMediator<TScope>()` is in the namespace `TimeWarp.Mediator.Generated`.
+  - A generator writes the code that copies each state, also when `UseStateTransactionBehavior` is off. TWSG002 (Error) stops the build for a member it can't copy; `[CloneShared]` (namespace `TimeWarp.State`) on that member copies it by reference. Source: `documentation/topics/analyzers.md` at the tag `v12.0.0-beta.25`.
+    - It accepts a class from another project only when that class has nothing but auto-properties. So it refuses `Notice` (holds an `Exception`), `Player` (`IsIrEligible` is computed) and `Owner` (leads to `Player`).
+    - We put `[CloneShared]` on `ApplicationState.BreakingNotice`, `NoticeState.Notices`, `OwnerState.Owners`, `OwnerState.FocusOwner` and `PlayerState.Players`.
+    - It also refuses a private state that isn't abstract. So the sample states in our behavior tests are `private abstract`. An action in a private state needs no handler; an accessible one without a handler gives TWM001 (Error).
 
 ## Where to look
 
-- Source: https://github.com/TimeWarpEngineering/timewarp-state/tree/v12.0.0-beta.8, called "the State tag" below. Always read this tag: `master` differs from it. For example, `UseReduxDevTools` was removed in 12.0.0-beta.11, and 12.0.0-beta.16 moved to TimeWarp.Mediator 15.0.0-beta.1, which isn't a drop-in for 14.0.
+- Source of the version we use: https://github.com/TimeWarpEngineering/timewarp-state/tree/v12.0.0-beta.25. Look up new facts there.
+- "The State tag" below is https://github.com/TimeWarpEngineering/timewarp-state/tree/v12.0.0-beta.8, the version used until 23 Dec 2026.
 - README: https://www.nuget.org/packages/TimeWarp.State/12.0.0-beta.8. `README.md` at the State tag gives a 404.
 - The docs site (https://timewarpengineering.github.io/timewarp-state/) is out of date: it still describes MediatR and .NET 8.
 - TimeWarp's own examples at the State tag: `samples/00-state-action-handler/server/sample-00-server/` (`program.cs`, `mediator-scope.cs`, `global-usings.cs`, `.csproj`) and `tests/timewarp-state-tests/`.
@@ -44,8 +70,9 @@ Source, unless stated otherwise: the sample's `program.cs`, `mediator-scope.cs` 
 
 ### How we register
 
-- A test project that sends actions references the generator, holds `MediatorScope.cs`, calls `AddGeneratedMediator<ClientPipeline>()` before `AddTimeWarpState`, and sends through `ISender<ClientPipeline>`.
-- The project that holds the states and handlers holds `MediatorAssembly.cs` with `[assembly: MediatorAssembly]` and `[assembly: MediatorScope(typeof(ClientPipeline))]`, so the generator finds its handlers and puts them in the client pipeline.
+- State references the generator, holds `MediatorAssembly.cs` with `[assembly: MediatorAssembly]` and `[assembly: MediatorScope(typeof(ClientPipeline))]`, and registers everything in `AddStateServices`: `AddGeneratedMediator<ClientPipeline>()`, `AddTimeWarpState(...)`, `AddTimeWarpStateBlazor()` and `AddScoped<StateLocks>()`. The App only calls `AddStateServices`.
+- `AddTimeWarpStateBlazor()` registers the `RenderSubscriptionContext` that `RenderSubscriptionsPostProcessor` needs. Without it, every action fails.
+- A test project that sends actions references the generator, holds `MediatorScope.cs`, makes the same four calls, and sends through `ISender<ClientPipeline>`.
 
 ## Pipelines
 
@@ -118,23 +145,26 @@ Source: `source/timewarp-mediator-analyzers/membership.cs`, `message-graph-build
   - Behaviors are read from every member assembly and apply to every request in the graph with the same scope, also to handlers in the assembly that declares them.
   - An `IAction` gets `Unit` as its response, so a behavior `IPipelineBehavior<TRequest, TResponse>` (or one with `where TRequest : IAction`) wraps actions too.
   - The `Aot` profile drops all behaviors.
-- The behaviors around an action, by order:
+- The behaviors around an action in beta.25, by order (TimeWarp's read 23 Dec 2026 in the packages):
+  - 0 `TraceBehavior`, ours: gives each action its trace
   - 50 `UncaughtExceptionBehavior`, ours: pins a Critical notice for an exception nothing caught
-  - 100 `ReduxDevToolsBehavior`, in TimeWarp.State
+  - 200 `StateInitializationPreProcessor`, in TimeWarp.State
   - 250 `StateLockBehavior`, ours
   - 300 `StateTransactionBehavior`, in TimeWarp.State
-  - 350 `TelemetryBehavior`, in the opt-in package `TimeWarp.State.Telemetry`, which we don't use
-  - 400 `RenderSubscriptionsPostProcessor`, in TimeWarp.State (see Blazor)
-- ❌ Not known: the fourth `MediatorBehavior` line in TimeWarp.State's `assembly-marker.cs`, and the order of our `TraceBehavior`.
+  - 350 `TelemetryBehavior`, in the opt-in package `TimeWarp.State.Telemetry`, which we don't use (order read at beta.8)
+  - 400 `RenderSubscriptionsPostProcessor`, in TimeWarp.State.Blazor (see Blazor)
+  - 500 `SpinnerBehavior`, ours: shows a spinner while a spinner action runs
 
 ## Copying and locking states
 
 - `StateTransactionBehavior` (order 300) copies the state before each action and puts the original back when the handler throws. In order: it gets the current state from the store, clones it, calls `Store.SetState(clone)` before the `try`, runs the handler, and on an exception calls `Store.SetState(original)`. It takes no lock. `TimeWarpStateOptions.UseStateTransactionBehavior` (`bool`, default `true`) switches it off; it then goes straight to `next`, without copying. Source: `source/timewarp-state/extensions/timewarp-state-options.cs` and `source/timewarp-state/features/pipeline/state-transaction-behavior.cs` at the State tag, read 27 Nov 2026.
-- The copy is made with AnyClone 1.1.6. AnyClone keeps a `static` `Dictionary` (`_memberUpdaterCache` in `CloneProvider.cs`) without a lock, filled the first time it copies an `init`-only field. Two copies at once can break it: "Operations that change non-concurrent collections must have exclusive access". Verified 16 Nov 2026 in tests running in parallel. Source: AnyClone `master`; GitHub has no tag for 1.1.6.
-- So our state tests and the app switch `UseStateTransactionBehavior` off. A handler that throws halfway leaves its changes in the state.
+- Up to beta.8 the copy was made with AnyClone 1.1.6, which could break when two copies ran at once ("Operations that change non-concurrent collections must have exclusive access"; verified 16 Nov 2026 in tests running in parallel). In beta.25 AnyClone is gone and generated code makes the copy.
+- Our state tests and the app switch `UseStateTransactionBehavior` off: the copy would share everything marked `[CloneShared]`, such as the players, so changes inside a player would stay anyway. A handler that throws halfway leaves its changes in the state.
 - Nothing in TimeWarp.State runs one action at a time. `Store` locks only while it creates or removes a state (`StateInitializationLocks`); `SetState` writes `PreviousStates` and `States` without a lock. So two actions on the same state that run at the same time on different threads can lose a change: each clones the same old state, and the last `SetState` wins. Source: `source/timewarp-state/store/store.cs` at the State tag, read 27 Nov 2026.
-- `IStore.GetSemaphore(Type stateType)` returns a `SemaphoreSlim(1, 1)` per state class (`null` when the state doesn't exist yet); `RemoveState` disposes it. No caller that waits on it was found in `store.cs`, `i-store.cs`, `state-transaction-behavior.cs` or `base/state-action-handler.cs`. Not checked: the rest of the repository (GitHub code search needs a sign-in).
-- Our `StateLockBehavior` (order 250, so before `StateTransactionBehavior`) holds the semaphore of the state the action is nested in while the action runs, and releases it in a `finally`. A second action on the same state waits. So a handler never sends an action to its own state: it would wait forever.
+  - The same in beta.25, on purpose: "Actions are not serialized: a per-state lock can deadlock a handler that waits on work which re-enters that state". `Store` still locks only while it creates, resets or removes a state. Source: the comments in `source/timewarp-state/features/pipeline/state-transaction-behavior.cs` and `store/store.cs` at the tag `v12.0.0-beta.25`, read 23 Dec 2026.
+- `IStore.GetSemaphore(Type stateType)` gave a `SemaphoreSlim(1, 1)` per state class. It's gone in beta.25.
+- Our `StateLockBehavior` (order 250, so before `StateTransactionBehavior`) holds the lock of the state the action is nested in while the action runs, and releases it in a `finally`. A second action on the same state waits. So a handler never sends an action to its own state: it would wait forever.
+- `StateLocks` holds those locks: one `SemaphoreSlim(1, 1)` per state class, made at the first action on that state. It is registered as scoped, like the store, so each user session has its own locks.
 - What TimeWarp says itself, from GitHub (read 2 Dec 2026; the pages aren't in the State tag, they are on `master` and newer):
   - PR #631 (StevenTCramer, merged 10 Oct 2026): "Actions are not serialized, and the behavior does not take a blocking wait." "Per-state serialization is deferred because a lock around `Handle` deadlocks a re-entrant wait on the same state." "`GetSemaphore` is unchanged." "Not in scope: deleting `IStore.GetSemaphore` and per-state serialization." So TimeWarp knows about the lost change, left it open on purpose, and the deadlock is the same one our `StateLockBehavior` has. https://github.com/TimeWarpEngineering/timewarp-state/pull/631
   - The same PR changes `StateTransactionBehavior`: it puts the original back after a failure only when the store still holds the clone that action made, so a failing action no longer throws away a concurrent action's committed clone. Not in beta.8; which release has it is ❌ not known.
@@ -160,6 +190,7 @@ Source: `source/timewarp-state-analyzer/` at the State tag, read 22 Nov 2026.
   - The reason, in the analyzer's description: "A State is an isolated feature boundary. Its action handlers do their own work and may publish a notification; they never send an action. Orchestration lives outside the state." So TimeWarp's own answer to "a handler that triggers several loads" is that the caller (a page or component) sends them. Source: `source/timewarp-state-analyzer/readme.md` and `documentation/topics/analyzers.md` at the State tag.
   - It checks handler classes only, so our `SpinnerBehavior` and `NoticeBoard` (not handlers) aren't flagged.
   - We turn it off in `.editorconfig` (4 Dec 2026): our handlers may send actions, and our own `StateCycleAnalyzer` (error `FIS0001`) stops circular sends. Source: Marijn.
+  - Our `StateCycleAnalyzer` doesn't count a send that isn't waited for: `sender.Send(...)` on its own, `_ = sender.Send(...)`, and both with `.AsTask()` behind it.
 - TWS0004–TWS0008 (`CatalogActionAnalyzer` and others): not read.
 
 ## Tracing
@@ -171,7 +202,7 @@ Source: `source/timewarp-state-analyzer/` at the State tag, read 22 Nov 2026.
 
 ## Blazor
 
-- An earlier session said the Blazor parts are in a separate package, `TimeWarp.State.Blazor`, and that a Blazor host calls `AddTimeWarpStateBlazor()` besides `AddTimeWarpState()`. Not rechecked at beta.8; the component base class and the render post-processor below are in TimeWarp.State itself.
+- In beta.25 the Blazor parts below are in the package `TimeWarp.State.Blazor`; up to beta.8 they were in TimeWarp.State itself.
 - The store is registered as scoped: `serviceCollection.TryAddScoped<IStore, Store>();`. In Blazor Server a scope lives as long as one circuit (an ASP.NET Core fact, not checked in TimeWarp), so each user session has its own store and states. Data loaded in a scope made at app start never reaches the store of a circuit. Source: `service-collection-extensions.add-timewarp-state.cs` at the State tag, read 25 Nov 2026.
 - A state class is registered as transient (`TryAddTransient(type)`, in `EnsureStates`). `Store.GetState(Type)` keeps one instance per state class in its own `ConcurrentDictionary`, creates it with `ServiceProvider.GetRequiredService(stateType)` (so a state class can use constructor injection), sets `Sender` and calls `Initialize()`. Source: `source/timewarp-state/store/store.cs` at the State tag, read 25 Nov 2026.
 - The component base class is `TimeWarpStateComponent` (namespace `TimeWarp.State`). It gets `IStore`, `Subscriptions` and `ISender<ClientPipeline>` through `[Inject]` properties. `GetState<TState>()` subscribes the component to that state and returns it; `GetState<TState>(false)` doesn't subscribe. Verified: it's in `TimeWarp.State.dll` 12.0.0-beta.8. Source: `source/timewarp-state/components/timewarp-state-component.cs` at the State tag, read 26 Nov 2026.
@@ -183,6 +214,8 @@ Source: `source/timewarp-state-analyzer/` at the State tag, read 22 Nov 2026.
 - Action catalog (beta.8 README): opt-in. The source generator writes a registry per assembly, registered with `builder.Services.AddActionCatalog(typeof(AssemblyMarker).Assembly);`.
 
 ## Redux DevTools
+
+Gone in beta.25: neither package holds any Redux DevTools code (verified 23 Dec 2026). Everything below is about beta.8.
 
 Source: `source/timewarp-state/features/redux-dev-tools/` (`requests/commit/commit-handler.cs`, `redux-dev-tools-interop.cs`, `redux-dev-tools-behavior.cs`), `extensions/service-collection-extensions.use-redux-dev-tools.cs`, `extensions/timewarp-state-options.cs`, `extensions/service-collection-extensions.add-timewarp-state.cs` and `store/store.redux-dev-tools.cs` at the State tag, read 26 Nov 2026.
 

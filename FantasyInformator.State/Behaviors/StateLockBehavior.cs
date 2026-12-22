@@ -6,29 +6,26 @@ namespace FantasyInformator.State.Behaviors;
 /// <summary>
 /// Makes actions on the same state wait for each other, so simultaneous actions don't lose changes.
 /// </summary>
-public sealed class StateLockBehavior<TAction, TResponse>(IStore store) : IPipelineBehavior<TAction, TResponse>
+public sealed class StateLockBehavior<TAction, TResponse>(StateLocks stateLocks) : IPipelineBehavior<TAction, TResponse>
     where TAction : IAction
 {
     /// <inheritdoc/>
-    public async Task<TResponse> Handle(
+    public async ValueTask<TResponse> Handle(
         TAction request,
-        RequestHandlerDelegate<TResponse> next,
+        MessageHandlerDelegate<TAction, TResponse> next,
         CancellationToken cancellationToken)
     {
-        var stateType = FindStateType();
-        _ = store.GetState(stateType);
-        var semaphore = store.GetSemaphore(stateType)
-            ?? throw new InvalidOperationException($"The store has no semaphore for {stateType.Name}.");
+        var stateLock = stateLocks.LockByStateType.GetOrAdd(FindStateType(), _ => new SemaphoreSlim(1, 1));
 
-        await semaphore.WaitAsync(cancellationToken);
+        await stateLock.WaitAsync(cancellationToken);
 
         try
         {
-            return await next(cancellationToken);
+            return await next(request, cancellationToken);
         }
         finally
         {
-            _ = semaphore.Release();
+            _ = stateLock.Release();
         }
     }
 

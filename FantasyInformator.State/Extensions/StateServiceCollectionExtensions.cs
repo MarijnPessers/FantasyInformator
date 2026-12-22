@@ -2,11 +2,13 @@ using System.Reflection;
 using FantasyInformator.Logic.Extensions;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.LimitedCalls;
 using FantasyInformator.State.Notices;
 using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 
 namespace FantasyInformator.State.Extensions;
@@ -27,10 +29,11 @@ public static class StateServiceCollectionExtensions
             _ = services.AddTimeWarpState(x =>
             {
                 x.Assemblies = [Assembly.GetExecutingAssembly()];
-                // Turns off the copy of the state before each action, so a big state isn't copied each time.
+                // Turns off the copy of the state before each action, since changes inside a player would stay anyway.
                 x.UseStateTransactionBehavior = false;
-                _ = x.UseReduxDevTools();
             });
+            _ = services.AddTimeWarpStateBlazor();
+            _ = services.AddScoped<StateLocks>();
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();
             _ = services.AddScoped<ILimitedCallRegister, LimitedCallRegister>();
             _ = services.AddOptions<StateLoggingSettings>()

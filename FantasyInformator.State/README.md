@@ -12,14 +12,13 @@ The settings are in the `StateLogging` section of `appsettings.json`.
 
 ## The state lock
 
-Every action passes through TimeWarp's pipeline steps. We add one, `StateLockBehavior`, at order 250. It asks the store for the semaphore of the action's state, which lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.
+Every action passes through TimeWarp's pipeline steps. One of ours is `StateLockBehavior`, at order 250. It takes the semaphore of the action's state from `StateLocks`. That semaphore lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.
 
 ## No copy before each action
 
 By default, TimeWarp copies the action's state before each action, lets the handler change the copy, and puts the original back when the handler throws. `AddStateServices` turns that off with `UseStateTransactionBehavior = false`, because:
 
-- Copying `PlayerState` copies every player, on every action.
-- The copy is made with AnyClone, which can throw when two copies run at once.
+- The copy would share everything marked `[CloneShared]`, such as the players, so changes inside a player would stay anyway.
 
 So a handler that throws halfway leaves its changes in the state.
 
@@ -27,7 +26,7 @@ So a handler that throws halfway leaves its changes in the state.
 
 `StateLockBehavior` locks a state while one of its actions runs. A handler that sends an action and waits for it keeps its own state locked meanwhile. So states must never wait for each other in a cycle of any length: if a handler of state A waits for an action on state B, while a handler of state B waits for an action on state A, both hang. The same goes for A, B and C in a row, and for a handler that waits for an action on its own state.
 
-The build checks this: `StateCycleAnalyzer` fails the build with error `FIS0001` on each `Send` that is part of such a cycle. A `Send` that is not waited for (`_ = sender.Send(...)`) doesn't count. What it checks, and its limits, are in the [README of the analyzer project](../FantasyInformator.State.Analyzers/README.md).
+The build checks this: `StateCycleAnalyzer` fails the build with error `FIS0001` on each `Send` that is part of such a cycle. A `Send` that is not waited for (`_ = sender.Send(...).AsTask()`) doesn't count. What it checks, and its limits, are in the [README of the analyzer project](../FantasyInformator.State.Analyzers/README.md).
 
 To see the build fail, see the [README of the test project](../Tests/FantasyInformator.State.Tests/README.md).
 

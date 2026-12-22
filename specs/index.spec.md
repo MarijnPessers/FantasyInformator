@@ -9,7 +9,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | File | Content | Read when |
 |------|---------|-----------|
 | `persistent/nflverse.spec.md` | The Nflverse data: per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Nflverse's data, its calls or its fields; read all of it. |
-| `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer stable version. | At the start of each session. |
+| `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer version, stable or prerelease. | At the start of each session. |
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
@@ -35,7 +35,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 ## NuGet check
 
-- If `persistent/nugetcheck.spec.md` is missing, or its last-check date is 14 or more days ago, look up every prerelease NuGet package (a version with a suffix like `-beta`, `-preview` or `-rc`). Suggest an update for each one that has a newer stable version. Then write today's date in the file; that needs no "implement".
+- If `persistent/nugetcheck.spec.md` is missing, or its last-check date is 14 or more days ago, look up every prerelease NuGet package (a version with a suffix like `-beta`, `-preview` or `-rc`). Suggest an update for each one that has a newer version, stable or prerelease. Then write today's date in the file; that needs no "implement".
 
 ## Terminology
 

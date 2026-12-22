@@ -23,6 +23,7 @@ public sealed partial class ApplicationState : State<ApplicationState>
     /// <summary>
     /// The critical notice that broke the application, or <see langword="null"/> while it isn't broken.
     /// </summary>
+    [CloneShared]
     public Notice? BreakingNotice { get; private set; }
 
     /// <inheritdoc/>

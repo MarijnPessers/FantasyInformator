@@ -48,7 +48,7 @@ public class SpinnerBehaviorTests
     {
         var behavior = new SpinnerBehavior<SampleState.SpinnerSampleAction, Unit>(_sender);
 
-        _ = await behavior.Handle(new SampleState.SpinnerSampleAction(Message), _ => Unit.Task,
+        _ = await behavior.Handle(new SampleState.SpinnerSampleAction(Message), (_, _) => Unit.ValueTask,
             TestContext.CancellationToken);
 
         await _sender.Received(1).Send(
@@ -66,8 +66,8 @@ public class SpinnerBehaviorTests
 
         _ = await Assert.ThrowsAsync<InvalidOperationException>(() => behavior.Handle(
             new SampleState.SpinnerSampleAction(Message),
-            _ => throw new InvalidOperationException(),
-            TestContext.CancellationToken));
+            (_, _) => throw new InvalidOperationException(),
+            TestContext.CancellationToken).AsTask());
 
         await _sender.Received(1).Send(Arg.Any<SpinnerState.SpinnerEndAction>(), Arg.Any<CancellationToken>());
     }
@@ -80,15 +80,13 @@ public class SpinnerBehaviorTests
     {
         var behavior = new SpinnerBehavior<SampleState.PlainSampleAction, Unit>(_sender);
 
-        _ = await behavior.Handle(new SampleState.PlainSampleAction(), _ => Unit.Task, TestContext.CancellationToken);
+        _ = await behavior.Handle(new SampleState.PlainSampleAction(), (_, _) => Unit.ValueTask, TestContext.CancellationToken);
 
         Assert.IsEmpty(_sender.ReceivedCalls());
     }
 
-    private sealed class SampleState : State<SampleState>
+    private abstract class SampleState : State<SampleState>
     {
-        public override void Initialize() { }
-
         public sealed record SpinnerSampleAction(string? SpinnerMessage) : ISpinnerAction;
 
         public sealed record PlainSampleAction : IAction;

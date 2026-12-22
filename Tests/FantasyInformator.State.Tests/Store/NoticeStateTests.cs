@@ -1,4 +1,5 @@
 using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Settings;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Microsoft.Extensions.Options;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.NoticeState;
 
@@ -65,6 +67,8 @@ public class NoticeStateTests
             x.Assemblies = [typeof(NoticeState).Assembly];
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton<ILogger<PinNoticeHandler>>(new FakeLogger<PinNoticeHandler>());
         _ = services.AddSingleton(Options.Create(new StateLoggingSettings()));
 

@@ -13,14 +13,14 @@ public sealed class SpinnerBehavior<TAction, TResponse>(ISender<ClientPipeline> 
     where TAction : IAction
 {
     /// <inheritdoc/>
-    public async Task<TResponse> Handle(
+    public async ValueTask<TResponse> Handle(
         TAction request,
-        RequestHandlerDelegate<TResponse> next,
+        MessageHandlerDelegate<TAction, TResponse> next,
         CancellationToken cancellationToken)
     {
         if (request is not ISpinnerAction spinnerAction)
         {
-            return await next(cancellationToken);
+            return await next(request, cancellationToken);
         }
 
         var spinnerId = Guid.NewGuid();
@@ -30,7 +30,7 @@ public sealed class SpinnerBehavior<TAction, TResponse>(ISender<ClientPipeline> 
 
         try
         {
-            return await next(cancellationToken);
+            return await next(request, cancellationToken);
         }
         finally
         {

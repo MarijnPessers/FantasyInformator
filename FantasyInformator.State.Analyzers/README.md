@@ -8,7 +8,7 @@ A check that runs on every build of the projects that use it, and fails the buil
 
 - A handler is a class that derives from `ActionHandler<>`. Its state is the state class it is nested in.
 - A `Send` counts when it sits in a handler and sends an action that is nested in a state class. That draws an arrow from the handler's state to the action's state.
-- A `Send` that is not waited for does not count: `sender.Send(...)` as a statement on its own, and `_ = sender.Send(...)`. Every other use counts, `await` and `Task.WhenAll` included.
+- A `Send` that is not waited for does not count: `sender.Send(...)` as a statement on its own, and `_ = sender.Send(...)`, both also with `.AsTask()` behind it. Every other use counts, `await` and `Task.WhenAll` included.
 - A state that sends to itself is a cycle of one state.
 - An action sent by a class that is not a handler, such as `NoticeBoard` or a behavior, does not count.
 

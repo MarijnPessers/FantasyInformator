@@ -21,14 +21,14 @@ public sealed class UncaughtExceptionBehavior<TAction, TResponse>(ISender<Client
 
     /// <inheritdoc/>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2221:\"Exception\" should not be caught", Justification = "<Pending>")]
-    public async Task<TResponse> Handle(
+    public async ValueTask<TResponse> Handle(
         TAction request,
-        RequestHandlerDelegate<TResponse> next,
+        MessageHandlerDelegate<TAction, TResponse> next,
         CancellationToken cancellationToken)
     {
         try
         {
-            return await next(cancellationToken);
+            return await next(request, cancellationToken);
         }
 
         // Lets an exception of the actions that pin the notice through, so a failing pin doesn't pin again forever.

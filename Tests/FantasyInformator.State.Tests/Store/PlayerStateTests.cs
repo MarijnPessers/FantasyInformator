@@ -1,9 +1,11 @@
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Logic.Services.Players;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.PlayerState;
 
@@ -66,6 +68,8 @@ public class PlayerStateTests
             x.Assemblies = [typeof(PlayerState).Assembly];
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_playerLogic);
 
         return services.BuildServiceProvider();

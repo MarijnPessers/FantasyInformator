@@ -8,11 +8,13 @@ namespace FantasyInformator.State.Store;
 /// </summary>
 public sealed partial class OwnerState : State<OwnerState>
 {
+    [CloneShared]
     public List<Owner> Owners { get; private set; } = [];
 
     /// <summary>
     /// The owner with the focus owner name of the settings, or null when no owner has that name.
     /// </summary>
+    [CloneShared]
     public Owner? FocusOwner { get; private set; }
 
     /// <inheritdoc/>

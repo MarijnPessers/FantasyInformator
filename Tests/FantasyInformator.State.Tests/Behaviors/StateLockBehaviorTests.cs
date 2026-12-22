@@ -1,6 +1,5 @@
 using System.Reflection;
 using FantasyInformator.State.Behaviors;
-using NSubstitute;
 using TimeWarp.Mediator;
 using TimeWarp.State;
 
@@ -18,15 +17,15 @@ public class StateLockBehaviorTests
     public TestContext TestContext { get; set; } = null!;
 
     /// <summary>
-    /// Makes the behavior with a stand-in store that gives one semaphore for the sample state.
+    /// Makes the behavior with one semaphore as the lock of the sample state.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         _semaphore = new SemaphoreSlim(1, 1);
-        var store = Substitute.For<IStore>();
-        _ = store.GetSemaphore(typeof(SampleState)).Returns(_semaphore);
-        _behavior = new StateLockBehavior<SampleState.SampleAction, Unit>(store);
+        var stateLocks = new StateLocks();
+        stateLocks.LockByStateType[typeof(SampleState)] = _semaphore;
+        _behavior = new StateLockBehavior<SampleState.SampleAction, Unit>(stateLocks);
     }
 
     /// <summary>
@@ -60,20 +59,20 @@ public class StateLockBehaviorTests
 
         var first = _behavior.Handle(
             new SampleState.SampleAction(),
-            async _ =>
+            async (_, _) =>
             {
                 await firstMayFinish.Task;
                 return Unit.Value;
             },
-            TestContext.CancellationToken);
+            TestContext.CancellationToken).AsTask();
         var second = _behavior.Handle(
             new SampleState.SampleAction(),
-            _ =>
+            (_, _) =>
             {
                 secondHasRun = true;
-                return Unit.Task;
+                return Unit.ValueTask;
             },
-            TestContext.CancellationToken);
+            TestContext.CancellationToken).AsTask();
         var secondHasRunWhileFirstRan = secondHasRun;
         firstMayFinish.SetResult();
         _ = await Task.WhenAll(first, second);
@@ -90,16 +89,14 @@ public class StateLockBehaviorTests
     {
         _ = await Assert.ThrowsAsync<InvalidOperationException>(() => _behavior.Handle(
             new SampleState.SampleAction(),
-            _ => throw new InvalidOperationException(),
-            TestContext.CancellationToken));
+            (_, _) => throw new InvalidOperationException(),
+            TestContext.CancellationToken).AsTask());
 
         Assert.AreEqual(1, _semaphore.CurrentCount);
     }
 
-    private sealed class SampleState : State<SampleState>
+    private abstract class SampleState : State<SampleState>
     {
-        public override void Initialize() { }
-
         public sealed record SampleAction : IAction;
     }
 }

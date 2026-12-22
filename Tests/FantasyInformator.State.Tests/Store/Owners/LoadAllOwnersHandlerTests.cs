@@ -2,11 +2,13 @@ using AutoFixture;
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Shared.Settings;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.OwnerState;
 
@@ -119,9 +121,11 @@ public class LoadAllOwnersHandlerTests
         {
             x.Assemblies = [typeof(OwnerState).Assembly];
 
-            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
+            // Skips the state copy before each action, as in the application.
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_ownerLogic);
         _ = services.AddSingleton(Options.Create(new SharedSettings { SleeperUsername = SleeperUsername }));
 

@@ -46,7 +46,7 @@ public class UncaughtExceptionBehaviorTests
     {
         var behavior = new UncaughtExceptionBehavior<SampleState.SampleAction, Unit>(_sender);
 
-        _ = await behavior.Handle(new SampleState.SampleAction(), _ => Unit.Task, TestContext.CancellationToken);
+        _ = await behavior.Handle(new SampleState.SampleAction(), (_, _) => Unit.ValueTask, TestContext.CancellationToken);
 
         Assert.IsEmpty(_sender.ReceivedCalls());
     }
@@ -61,7 +61,7 @@ public class UncaughtExceptionBehaviorTests
 
         _ = await behavior.Handle(
             new SampleState.SampleAction(),
-            _ => throw new InvalidOperationException("TestMessage"),
+            (_, _) => throw new InvalidOperationException("TestMessage"),
             TestContext.CancellationToken);
 
         await _sender.Received(1).Send(
@@ -83,16 +83,14 @@ public class UncaughtExceptionBehaviorTests
 
         _ = await Assert.ThrowsAsync<InvalidOperationException>(() => behavior.Handle(
             new NoticeState.PinNoticeAction(notice),
-            _ => throw new InvalidOperationException("TestMessage"),
-            TestContext.CancellationToken));
+            (_, _) => throw new InvalidOperationException("TestMessage"),
+            TestContext.CancellationToken).AsTask());
 
         Assert.IsEmpty(_sender.ReceivedCalls());
     }
 
-    private sealed class SampleState : State<SampleState>
+    private abstract class SampleState : State<SampleState>
     {
-        public override void Initialize() { }
-
         public sealed record SampleAction : IAction;
     }
 }

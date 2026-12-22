@@ -11,9 +11,9 @@ public sealed class TraceBehavior<TAction, TResponse> : IPipelineBehavior<TActio
     where TAction : IAction
 {
     /// <inheritdoc/>
-    public async Task<TResponse> Handle(
+    public async ValueTask<TResponse> Handle(
         TAction request,
-        RequestHandlerDelegate<TResponse> next,
+        MessageHandlerDelegate<TAction, TResponse> next,
         CancellationToken cancellationToken)
     {
         // Drops an activity that isn't from an action, such as the Blazor connection's, so it doesn't become the parent.
@@ -26,6 +26,6 @@ public sealed class TraceBehavior<TAction, TResponse> : IPipelineBehavior<TActio
         activity.SetCustomProperty(ActionMarker.Key, true);
         _ = activity.Start();
 
-        return await next(cancellationToken);
+        return await next(request, cancellationToken);
     }
 }

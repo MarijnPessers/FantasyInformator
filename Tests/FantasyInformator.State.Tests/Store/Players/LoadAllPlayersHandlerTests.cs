@@ -1,10 +1,12 @@
 using AutoFixture;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Logic.Services.Players;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.PlayerState;
 using AppPlayer = FantasyInformator.Domain.Players;
@@ -118,9 +120,11 @@ public class LoadAllPlayersHandlerTests
         {
             x.Assemblies = [typeof(PlayerState).Assembly];
 
-            // Skips the state copy before each action, so parallel tests don't break AnyClone's shared table.
+            // Skips the state copy before each action, as in the application.
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_playerLogic);
 
         return services.BuildServiceProvider();

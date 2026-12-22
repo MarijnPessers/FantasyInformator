@@ -9,6 +9,7 @@ namespace FantasyInformator.State.Store;
 /// </summary>
 public sealed partial class PlayerState : State<PlayerState>
 {
+    [CloneShared]
     public List<Player> Players { get; private set; } = [];
 
     /// <inheritdoc/>

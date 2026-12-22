@@ -1,7 +1,9 @@
 using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using TimeWarp.Mediator;
+using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.ApplicationState;
 
@@ -75,6 +77,8 @@ public class ApplicationStateTests
             x.Assemblies = [typeof(ApplicationState).Assembly];
             x.UseStateTransactionBehavior = false;
         });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
 
         return services.BuildServiceProvider();
     }

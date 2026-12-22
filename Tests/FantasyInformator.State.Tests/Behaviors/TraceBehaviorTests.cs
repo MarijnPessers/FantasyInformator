@@ -51,10 +51,10 @@ public class TraceBehaviorTests
 
         _ = await _behavior.Handle(
             CreateAction(),
-            _ =>
+            (_, _) =>
             {
                 running = Activity.Current;
-                return Unit.Task;
+                return Unit.ValueTask;
             },
             TestContext.CancellationToken);
 
@@ -72,10 +72,10 @@ public class TraceBehaviorTests
 
         _ = await _behavior.Handle(
             CreateAction(),
-            _ =>
+            (_, _) =>
             {
                 running = Activity.Current;
-                return Unit.Task;
+                return Unit.ValueTask;
             },
             TestContext.CancellationToken);
 
@@ -94,7 +94,7 @@ public class TraceBehaviorTests
         var traceIds = new ActivityTraceId?[2];
 
         // Returns a handler that waits until both actions have started, so they run at the same time.
-        RequestHandlerDelegate<Unit> HoldUntilBothStarted(int index) => async _ =>
+        MessageHandlerDelegate<SampleState.SampleAction, Unit> HoldUntilBothStarted(int index) => async (_, _) =>
         {
             traceIds[index] = Activity.Current?.TraceId;
             if (Interlocked.Increment(ref started) == 2)
@@ -107,8 +107,8 @@ public class TraceBehaviorTests
         };
 
         _ = await Task.WhenAll(
-            _behavior.Handle(CreateAction(), HoldUntilBothStarted(0), TestContext.CancellationToken),
-            _behavior.Handle(CreateAction(), HoldUntilBothStarted(1), TestContext.CancellationToken));
+            _behavior.Handle(CreateAction(), HoldUntilBothStarted(0), TestContext.CancellationToken).AsTask(),
+            _behavior.Handle(CreateAction(), HoldUntilBothStarted(1), TestContext.CancellationToken).AsTask());
 
         Assert.AreNotEqual(traceIds[0], traceIds[1]);
     }
@@ -124,15 +124,15 @@ public class TraceBehaviorTests
 
         _ = await _behavior.Handle(
             CreateAction(),
-            async _ =>
+            async (_, _) =>
             {
                 outer = Activity.Current;
                 return await _behavior.Handle(
                     CreateAction(),
-                    _ =>
+                    (_, _) =>
                     {
                         inner = Activity.Current;
-                        return Unit.Task;
+                        return Unit.ValueTask;
                     },
                     TestContext.CancellationToken);
             },
@@ -144,11 +144,8 @@ public class TraceBehaviorTests
     private static SampleState.SampleAction CreateAction() => new();
 
     // A stand-in state with one action, since TimeWarp only accepts an action nested in a state.
-    private sealed class SampleState : State<SampleState>
+    private abstract class SampleState : State<SampleState>
     {
-        // Holds no data, so there is nothing to reset.
-        public override void Initialize() { }
-
         public sealed record SampleAction : IAction;
     }
 }

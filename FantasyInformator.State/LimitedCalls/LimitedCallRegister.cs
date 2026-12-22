@@ -40,7 +40,7 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
         _lastCallTimes[callerName] = lastCallUtc;
         _ = sender.Send(
             new ApplicationState.UpdateLastApiCallsAction(_lastCallTimes.ToImmutableDictionary()),
-            CancellationToken.None);
+            CancellationToken.None).AsTask();
 
         return true;
     }
@@ -57,7 +57,7 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
 
         _ = sender.Send(
             new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(limitedCallsWithUnsavedData),
-            CancellationToken.None);
+            CancellationToken.None).AsTask();
     }
 
     /// <summary>
@@ -71,5 +71,5 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
                 Texts.LastCallTimeNotSetMessage,
                 ShowToUser: true,
                 null)),
-            CancellationToken.None);
+            CancellationToken.None).AsTask();
 }

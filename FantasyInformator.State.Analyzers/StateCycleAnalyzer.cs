@@ -25,7 +25,7 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
         "Design",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
-        description: "A handler that sends an action and waits for it keeps its own state locked meanwhile, so states must never wait for each other in a cycle of any length. A send that is not waited for, such as '_ = sender.Send(...)', is not counted.",
+        description: "A handler that sends an action and waits for it keeps its own state locked meanwhile, so states must never wait for each other in a cycle of any length. A send that is not waited for, such as '_ = sender.Send(...).AsTask()', is not counted.",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
 
     /// <inheritdoc/>
@@ -43,7 +43,7 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
     {
         var actionInterface = context.Compilation.GetTypeByMetadataName("TimeWarp.Mediator.IAction")
             ?? context.Compilation.GetTypeByMetadataName("TimeWarp.State.IAction");
-        var handlerInterface = context.Compilation.GetTypeByMetadataName("TimeWarp.Mediator.IActionHandler`1");
+        var handlerInterface = context.Compilation.GetTypeByMetadataName("TimeWarp.Mediator.IRequestHandler`1");
         var stateInterface = context.Compilation.GetTypeByMetadataName("TimeWarp.State.IState");
 
         if (actionInterface is null || handlerInterface is null || stateInterface is null)
@@ -119,9 +119,13 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
     private static bool IsSender(INamedTypeSymbol type) =>
         IsSenderType(type) || type.AllInterfaces.Any(IsSenderType);
 
-    private static bool IsSentWithoutWaiting(IInvocationOperation invocation) =>
-        invocation.Parent is IExpressionStatementOperation
-        or ISimpleAssignmentOperation { Target: IDiscardOperation, Parent: IExpressionStatementOperation };
+    private static bool IsSentWithoutWaiting(IInvocationOperation invocation)
+    {
+        var send = invocation.Parent is IInvocationOperation { TargetMethod.Name: "AsTask" } asTask ? asTask : invocation;
+
+        return send.Parent is IExpressionStatementOperation
+            or ISimpleAssignmentOperation { Target: IDiscardOperation, Parent: IExpressionStatementOperation };
+    }
 
     private static INamedTypeSymbol? FindSentActionType(IInvocationOperation invocation, INamedTypeSymbol actionInterface) =>
         invocation.Arguments
