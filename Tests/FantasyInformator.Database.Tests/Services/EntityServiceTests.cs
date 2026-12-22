@@ -5,35 +5,47 @@ using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using NSubstitute;
 
 namespace FantasyInformator.Database.Tests.Services;
 
 /// <summary>
-/// Tests <see cref="EntityService{TModel, TDatabaseModel}"/> through <see cref="PlayerService"/>, with stand-ins for the
-/// read and write service.
+/// Tests <see cref="EntityService{TModel, TDatabaseModel}"/> through <see cref="PlayerService"/>, with a stand-in for
+/// each service it uses.
 /// </summary>
 [TestClass]
 public sealed class EntityServiceTests(TestContext testContext)
 {
+    private const string CallerName = "TestCallerName";
+
     private IDatabaseReadService _databaseReadService = null!;
     private IDatabaseWriteService _databaseWriteService = null!;
+    private IDatabaseModelComparer _databaseModelComparer = null!;
+    private ILastApiCallService _lastApiCallService = null!;
+    private ILimitedCallRegister _limitedCallRegister = null!;
     private PlayerService _service = null!;
 
     /// <summary>
-    /// Makes the service with stand-ins for the read and write service.
+    /// Makes the service with a stand-in for each service it uses.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         _databaseReadService = Substitute.For<IDatabaseReadService>();
         _databaseWriteService = Substitute.For<IDatabaseWriteService>();
+        _databaseModelComparer = Substitute.For<IDatabaseModelComparer>();
+        _lastApiCallService = Substitute.For<ILastApiCallService>();
+        _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
+        _ = _limitedCallRegister.SetLastCallTime(default!, default).ReturnsForAnyArgs(true);
         _service = new PlayerService(
             _databaseReadService,
             _databaseWriteService,
-            Substitute.For<IDatabaseModelComparer>(),
-            Substitute.For<ILastApiCallService>(),
+            _databaseModelComparer,
+            _lastApiCallService,
+            _limitedCallRegister,
             Substitute.For<INoticeBoard>());
     }
 
@@ -94,6 +106,68 @@ public sealed class EntityServiceTests(TestContext testContext)
             testContext.CancellationToken);
     }
 
+    /// <summary>
+    /// Checks that a successful save puts the timestamp of the imported data in the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAllAsync_ShouldSetTheLastCallTime_WhenEverythingIsSaved()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        SetSaveResults(areModelsSaved: true, isLastCallTimeSaved: true);
+
+        var result = await _service.SaveAllAsync(
+            new ImportedData<Player>([], timestamp, CallerName),
+            testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+        _ = _limitedCallRegister.Received(1).SetLastCallTime(CallerName, timestamp);
+    }
+
+    /// <summary>
+    /// Checks that a failed save leaves the limited-call register unchanged.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    public async Task SaveAllAsync_ShouldNotSetTheLastCallTime_WhenASaveFails(
+        bool areModelsSaved,
+        bool isLastCallTimeSaved)
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        SetSaveResults(areModelsSaved, isLastCallTimeSaved);
+
+        var result = await _service.SaveAllAsync(
+            new ImportedData<Player>([], timestamp, CallerName),
+            testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _ = _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
+    }
+
     private static Player CreatePlayer(string name, TrackingState state) =>
         new() { Id = Guid.NewGuid(), ExternalId = $"{name}ExternalId", Name = name, State = state };
+
+    /// <summary>
+    /// Sets what the stand-ins return for an empty database and for both saves.
+    /// </summary>
+    private void SetSaveResults(bool areModelsSaved, bool isLastCallTimeSaved)
+    {
+        _ = _databaseReadService.GetAllAsync<PlayerDb>(testContext.CancellationToken)
+            .Returns(Task.FromResult<IEnumerable<PlayerDb>?>([]));
+        _ = _databaseReadService.GetKeyMappingsAsync<PlayerDb>(testContext.CancellationToken)
+            .Returns(Task.FromResult<IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>>?>(
+                new Dictionary<Type, IReadOnlyDictionary<string, Guid>>()));
+        _ = _databaseModelComparer.GetMissingUniqueKeysByReferencedTable(
+                Arg.Any<IEnumerable<PlayerDb>>(),
+                Arg.Any<IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>>>())
+            .Returns([]);
+        _ = _databaseWriteService.SaveAllAsync(
+                Arg.Any<IReadOnlyList<PlayerDb>>(),
+                Arg.Any<IReadOnlyList<PlayerDb>>(),
+                Arg.Any<IReadOnlyList<PlayerDb>>(),
+                testContext.CancellationToken)
+            .Returns(areModelsSaved);
+        _ = _lastApiCallService.SaveAsync(CallerName, Arg.Any<DateTime>(), testContext.CancellationToken)
+            .Returns(isLastCallTimeSaved);
+    }
 }

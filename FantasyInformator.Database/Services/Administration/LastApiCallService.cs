@@ -41,9 +41,7 @@ internal class LastApiCallService(
         {
             var lastCallUtc = await GetLastCallTimeAsync(callerName, token);
 
-            limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
-
-            return true;
+            return limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
         }
     }
 

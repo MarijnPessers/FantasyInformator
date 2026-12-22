@@ -9,6 +9,7 @@ using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
 using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services;
@@ -46,6 +47,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseWriteService databaseWriteService,
     IDatabaseModelComparer databaseModelComparer,
     ILastApiCallService lastApiCallService,
+    ILimitedCallRegister limitedCallRegister,
     INoticeBoard noticeBoard) : IEntityService<TModel>
     where TModel : BaseEntity
     where TDatabaseModel : BaseEntityDb
@@ -178,7 +180,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     }
 
     /// <summary>
-    /// Saves the records and the last-call time in one transaction.
+    /// Saves the records and the last-call time, also in the limited-call register, in one transaction.
     /// </summary>
     private async Task<bool> SaveInTransactionAsync(
         List<TDatabaseModel> databaseModelsToAdd,
@@ -197,7 +199,8 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
                 databaseModelsToUpdate,
                 [],
                 cancellationToken)
-            && await lastApiCallService.SaveAsync(callerName, calledAtUtc, cancellationToken);
+            && await lastApiCallService.SaveAsync(callerName, calledAtUtc, cancellationToken)
+            && limitedCallRegister.SetLastCallTime(callerName, calledAtUtc);
 
         if (isSaved)
         {

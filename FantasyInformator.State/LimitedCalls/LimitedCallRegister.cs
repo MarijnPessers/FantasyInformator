@@ -26,12 +26,14 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
         _lastCallTimes.TryGetValue(callerName, out lastCallUtc);
 
     /// <inheritdoc/>
-    public void SetLastCallTime(string callerName, DateTime lastCallUtc)
+    public bool SetLastCallTime(string callerName, DateTime lastCallUtc)
     {
         _lastCallTimes[callerName] = lastCallUtc;
         _ = sender.Send(
             new ApplicationState.UpdateLastApiCallsAction(_lastCallTimes.ToImmutableDictionary()),
             CancellationToken.None);
+
+        return true;
     }
 
     /// <inheritdoc/>

@@ -48,7 +48,7 @@ public class LimitedCallRegisterTests
     [TestMethod]
     public void TryGetLastCallTime_ShouldReturnTheTime_WhenTheCallerNameIsSet()
     {
-        _register.SetLastCallTime(FirstCallerName, FirstTime);
+        _ = _register.SetLastCallTime(FirstCallerName, FirstTime);
 
         var result = _register.TryGetLastCallTime(FirstCallerName, out var lastCallUtc);
 
@@ -62,8 +62,8 @@ public class LimitedCallRegisterTests
     [TestMethod]
     public async Task SetLastCallTime_ShouldSendTheTimesOfAllCallerNames_WhenCalledAsync()
     {
-        _register.SetLastCallTime(FirstCallerName, FirstTime);
-        _register.SetLastCallTime(SecondCallerName, SecondTime);
+        _ = _register.SetLastCallTime(FirstCallerName, FirstTime);
+        _ = _register.SetLastCallTime(SecondCallerName, SecondTime);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLastApiCallsAction>(action =>

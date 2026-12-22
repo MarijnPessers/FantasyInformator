@@ -38,6 +38,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
             .BuildServiceProvider();
         _contextFactory = _services.GetRequiredService<IDbContextFactory<FantasyInformatorDbContext>>();
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
+        _ = _limitedCallRegister.SetLastCallTime(default!, default).ReturnsForAnyArgs(true);
         _noticeBoard = Substitute.For<INoticeBoard>();
     }
 
@@ -59,7 +60,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
-        _limitedCallRegister.Received(1).SetLastCallTime(CallerName, MondayUtc);
+        _ = _limitedCallRegister.Received(1).SetLastCallTime(CallerName, MondayUtc);
     }
 
     /// <summary>
@@ -74,7 +75,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         var afterUtc = DateTime.UtcNow;
-        _limitedCallRegister.Received(1).SetLastCallTime(
+        _ = _limitedCallRegister.Received(1).SetLastCallTime(
             CallerName,
             Arg.Is<DateTime>(lastCallUtc =>
                 lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)));
@@ -129,7 +130,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
-        _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
+        _ = _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
     }
 
     /// <summary>

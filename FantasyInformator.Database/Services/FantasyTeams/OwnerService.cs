@@ -3,6 +3,7 @@ using FantasyInformator.Database.Models.FantasyTeams;
 using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services.FantasyTeams;
@@ -17,12 +18,14 @@ internal class OwnerService(
     IDatabaseWriteService databaseWriteService,
     IDatabaseModelComparer databaseModelComparer,
     ILastApiCallService lastApiCallService,
+    ILimitedCallRegister limitedCallRegister,
     INoticeBoard noticeBoard)
     : EntityService<Owner, OwnerDb>(
         databaseReadService,
         databaseWriteService,
         databaseModelComparer,
         lastApiCallService,
+        limitedCallRegister,
         noticeBoard),
     IOwnerService
 {

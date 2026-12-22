@@ -111,7 +111,8 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ The transaction: `EntityService.SaveInTransactionAsync` (Database)
     - ✅ The method returns `true`: commit
     - ✅ The method returns `false` or throws: revert everything
-21. After the commit it puts the timestamp in the Shared object. When that fails: a Critical notice, so no limited call is made again.
+21. ✅ Just before the commit, inside the transaction, it puts the timestamp in the Shared object. When that fails: everything is reverted, and a Critical notice, so no limited call is made again. When the commit itself fails, the Shared object keeps the new timestamp.
+    - ✅ `EntityService.SaveInTransactionAsync` (Database); `UncaughtExceptionBehavior` pins the Critical notice
 22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
 
 #### Cleanup

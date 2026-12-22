@@ -55,7 +55,7 @@ noticeBoard.Pin(new Notice(
 
 - `ExternalCallHandler.GetAsync` runs a get and gives back its data, or `null` on a timeout, cancel or database error.
 - `ExternalCallHandler.RunCommandAsync` runs a command and gives back its `true` or `false`, or `false` on a timeout, cancel or database error.
-- Both pin a notice that names the method, such as `FantasyInformator.Database.Services.Administration.LastApiCallService.LoadLastCallTimeAsync`:
+- Both pin a notice that names the method, such as `FantasyInformator.Database.Services.Administration.LastApiCallService.LoadAsync`:
   - a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`): a Warning notice
   - a database error (`DbException`): a Critical notice, which marks the application as broken
 - Every other error still throws.
@@ -66,18 +66,17 @@ Write the call as a local function: a small method inside the public method, nam
 Example, from `LastApiCallService` in Database:
 
 ```csharp
-public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
+public Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken)
 {
     return ExternalCallHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
 
     async Task<bool> LoadAsync(CancellationToken token)
     {
         var lastCallUtc = await GetLastCallTimeAsync(callerName, token);
-        limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
 
-        return true;
+        return limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
     }
 }
 ```
 
-`LoadAsync` already knows `callerName` from `LoadLastCallTimeAsync`, so only the token is passed in.
+The local function `LoadAsync` already knows `callerName` from the public method `LoadAsync`, so only the token is passed in.
