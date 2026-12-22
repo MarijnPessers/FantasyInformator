@@ -77,6 +77,24 @@ public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatab
     protected abstract Task<DbContext> CreateContextAsync(CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns the table definition that belongs to a class, and throws when there is none.
+    /// </summary>
+    private static IEntityType GetTableDefinition(DbContext context, Type databaseModelType) =>
+        context.Model.FindEntityType(databaseModelType)
+            ?? throw new InvalidOperationException(
+                $"{databaseModelType.Name} is not a table of {context.GetType().Name}.");
+
+    /// <summary>
+    /// Returns the definitions of the tables that foreign keys refer to, and of those needed for their unique keys.
+    /// </summary>
+    private static IEnumerable<IEntityType> GetReferencedTableDefinitions(IEnumerable<IForeignKey> foreignKeys) =>
+        foreignKeys
+            .Select(foreignKey => foreignKey.PrincipalEntityType)
+            .SelectMany(tableDefinition =>
+                GetReferencedTableDefinitions(GetForeignKeysInUniqueKey(tableDefinition)).Prepend(tableDefinition))
+            .Distinct();
+
+    /// <summary>
     /// Returns the Id of every entry in a table by its unique key.
     /// </summary>
     private static async Task<IReadOnlyDictionary<string, Guid>> GetKeyMappingForTableAsync(
@@ -100,17 +118,10 @@ public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatab
     }
 
     /// <summary>
-    /// Returns the unique key of a database model as one text.
+    /// Returns the foreign keys in a table's unique key.
     /// </summary>
-    private static string GetUniqueKey(object databaseModel, IReadOnlyList<IProperty> uniqueKeyProperties) =>
-        UniqueKeyHelper.ConcatenateFields(
-            uniqueKeyProperties.Select(property => property.PropertyInfo!.GetValue(databaseModel)));
-
-    /// <summary>
-    /// Returns the Id of a database model.
-    /// </summary>
-    private static Guid GetPrimaryKey(object databaseModel, IProperty primaryKeyProperty) =>
-        (Guid)primaryKeyProperty.PropertyInfo!.GetValue(databaseModel)!;
+    private static IEnumerable<IForeignKey> GetForeignKeysInUniqueKey(IEntityType tableDefinition) =>
+        GetUniqueKeyProperties(tableDefinition).SelectMany(property => property.GetContainingForeignKeys());
 
     /// <summary>
     /// Returns the properties that make up the unique key of a table.
@@ -125,26 +136,15 @@ public abstract class BaseDatabaseReadService(INoticeBoard noticeBoard) : IDatab
         tableDefinition.FindPrimaryKey()!.Properties.Single();
 
     /// <summary>
-    /// Returns the table definition that belongs to a class, and throws when there is none.
+    /// Returns the unique key of a database model as one text.
     /// </summary>
-    private static IEntityType GetTableDefinition(DbContext context, Type databaseModelType) =>
-        context.Model.FindEntityType(databaseModelType)
-            ?? throw new InvalidOperationException(
-                $"{databaseModelType.Name} is not a table of {context.GetType().Name}.");
+    private static string GetUniqueKey(object databaseModel, IReadOnlyList<IProperty> uniqueKeyProperties) =>
+        UniqueKeyHelper.ConcatenateFields(
+            uniqueKeyProperties.Select(property => property.PropertyInfo!.GetValue(databaseModel)));
 
     /// <summary>
-    /// Returns the definitions of the tables that foreign keys refer to, and of those needed for their unique keys.
+    /// Returns the Id of a database model.
     /// </summary>
-    private static IEnumerable<IEntityType> GetReferencedTableDefinitions(IEnumerable<IForeignKey> foreignKeys) =>
-        foreignKeys
-            .Select(foreignKey => foreignKey.PrincipalEntityType)
-            .SelectMany(tableDefinition =>
-                GetReferencedTableDefinitions(GetForeignKeysInUniqueKey(tableDefinition)).Prepend(tableDefinition))
-            .Distinct();
-
-    /// <summary>
-    /// Returns the foreign keys in a table's unique key.
-    /// </summary>
-    private static IEnumerable<IForeignKey> GetForeignKeysInUniqueKey(IEntityType tableDefinition) =>
-        GetUniqueKeyProperties(tableDefinition).SelectMany(property => property.GetContainingForeignKeys());
+    private static Guid GetPrimaryKey(object databaseModel, IProperty primaryKeyProperty) =>
+        (Guid)primaryKeyProperty.PropertyInfo!.GetValue(databaseModel)!;
 }

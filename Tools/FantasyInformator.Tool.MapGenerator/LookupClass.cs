@@ -64,25 +64,6 @@ public sealed record LookupClass(
             : throw new MapGeneratorException(
                 $"{property.Identifier.Text} is not a {OneWayMapperName}<TInput, TModel>.");
 
-    private static GenericNameSyntax? FindGenericName(TypeSyntax type) => type switch
-    {
-        GenericNameSyntax genericName => genericName,
-        QualifiedNameSyntax { Right: GenericNameSyntax genericName } => genericName,
-        AliasQualifiedNameSyntax { Name: GenericNameSyntax genericName } => genericName,
-        _ => null,
-    };
-
-    private static string CreateInputName(TypeSyntax input) => input switch
-    {
-        TupleTypeSyntax tuple => string.Concat(tuple.Elements.Select(x =>
-            x.Identifier.Text is { Length: > 0 } elementName ? elementName : CreateInputName(x.Type))),
-        NullableTypeSyntax nullable => CreateInputName(nullable.ElementType),
-        QualifiedNameSyntax qualifiedName => CreateInputName(qualifiedName.Right),
-        AliasQualifiedNameSyntax aliasQualifiedName => CreateInputName(aliasQualifiedName.Name),
-        SimpleNameSyntax simpleName => simpleName.Identifier.Text,
-        _ => throw new MapGeneratorException($"The input {input} can't be named; put it in a tuple with a name."),
-    };
-
     private static void ThrowWhenMapMethodsClash(List<LookupMapMethod> mapMethods)
     {
         var repeatedInputNames = mapMethods
@@ -110,6 +91,25 @@ public sealed record LookupClass(
                 $"More than one property maps the same input into the same model: {string.Join("; ", repeatedPairs)}.");
         }
     }
+
+    private static GenericNameSyntax? FindGenericName(TypeSyntax type) => type switch
+    {
+        GenericNameSyntax genericName => genericName,
+        QualifiedNameSyntax { Right: GenericNameSyntax genericName } => genericName,
+        AliasQualifiedNameSyntax { Name: GenericNameSyntax genericName } => genericName,
+        _ => null,
+    };
+
+    private static string CreateInputName(TypeSyntax input) => input switch
+    {
+        TupleTypeSyntax tuple => string.Concat(tuple.Elements.Select(x =>
+            x.Identifier.Text is { Length: > 0 } elementName ? elementName : CreateInputName(x.Type))),
+        NullableTypeSyntax nullable => CreateInputName(nullable.ElementType),
+        QualifiedNameSyntax qualifiedName => CreateInputName(qualifiedName.Right),
+        AliasQualifiedNameSyntax aliasQualifiedName => CreateInputName(aliasQualifiedName.Name),
+        SimpleNameSyntax simpleName => simpleName.Identifier.Text,
+        _ => throw new MapGeneratorException($"The input {input} can't be named; put it in a tuple with a name."),
+    };
 }
 
 /// <summary>

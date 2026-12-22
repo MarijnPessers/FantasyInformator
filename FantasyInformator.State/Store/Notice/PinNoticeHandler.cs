@@ -67,15 +67,6 @@ public partial class NoticeState
             }
         }
 
-        [LoggerMessage(Message = "{Header}: {Message} (trace {TraceId}, action {ActionName})")]
-        private partial void LogNotice(
-            LogLevel logLevel,
-            Exception? exception,
-            string header,
-            string message,
-            ActivityTraceId? traceId,
-            string? actionName);
-
         [LoggerMessage(Message = "{Header}: {Message} (trace {TraceId}, action {ActionName})\n{StackTrace}")]
         private partial void LogNoticeWithStackTrace(
             LogLevel logLevel,
@@ -85,5 +76,14 @@ public partial class NoticeState
             ActivityTraceId? traceId,
             string? actionName,
             string stackTrace);
+
+        [LoggerMessage(Message = "{Header}: {Message} (trace {TraceId}, action {ActionName})")]
+        private partial void LogNotice(
+            LogLevel logLevel,
+            Exception? exception,
+            string header,
+            string message,
+            ActivityTraceId? traceId,
+            string? actionName);
     }
 }

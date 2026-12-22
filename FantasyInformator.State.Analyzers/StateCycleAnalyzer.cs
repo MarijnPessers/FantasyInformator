@@ -116,6 +116,35 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static bool IsSender(INamedTypeSymbol type) =>
+        IsSenderType(type) || type.AllInterfaces.Any(IsSenderType);
+
+    private static bool IsSentWithoutWaiting(IInvocationOperation invocation) =>
+        invocation.Parent is IExpressionStatementOperation
+        or ISimpleAssignmentOperation { Target: IDiscardOperation, Parent: IExpressionStatementOperation };
+
+    private static INamedTypeSymbol? FindSentActionType(IInvocationOperation invocation, INamedTypeSymbol actionInterface) =>
+        invocation.Arguments
+            .Select(argument => FindValueBeforeConversion(argument.Value).Type)
+            .OfType<INamedTypeSymbol>()
+            .FirstOrDefault(type => Implements(type, actionInterface));
+
+    private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol interfaceType) =>
+        type.AllInterfaces.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, interfaceType));
+
+    private static INamedTypeSymbol? FindState(INamedTypeSymbol type, INamedTypeSymbol stateInterface)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            if (Implements(current, stateInterface))
+            {
+                return current;
+            }
+        }
+
+        return null;
+    }
+
     private static bool CanReach(
         Dictionary<INamedTypeSymbol, HashSet<INamedTypeSymbol>> awaitedStatesByWaitingState,
         INamedTypeSymbol startState,
@@ -146,22 +175,9 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool IsSender(INamedTypeSymbol type) =>
-        IsSenderType(type) || type.AllInterfaces.Any(IsSenderType);
-
     private static bool IsSenderType(INamedTypeSymbol type) =>
         type.ContainingNamespace?.ToDisplayString() == "TimeWarp.Mediator"
         && type.Name is "ISender" or "IMediator";
-
-    private static bool IsSentWithoutWaiting(IInvocationOperation invocation) =>
-        invocation.Parent is IExpressionStatementOperation
-        or ISimpleAssignmentOperation { Target: IDiscardOperation, Parent: IExpressionStatementOperation };
-
-    private static INamedTypeSymbol? FindSentActionType(IInvocationOperation invocation, INamedTypeSymbol actionInterface) =>
-        invocation.Arguments
-            .Select(argument => FindValueBeforeConversion(argument.Value).Type)
-            .OfType<INamedTypeSymbol>()
-            .FirstOrDefault(type => Implements(type, actionInterface));
 
     private static IOperation FindValueBeforeConversion(IOperation value)
     {
@@ -172,20 +188,4 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
 
         return value;
     }
-
-    private static INamedTypeSymbol? FindState(INamedTypeSymbol type, INamedTypeSymbol stateInterface)
-    {
-        for (var current = type; current is not null; current = current.ContainingType)
-        {
-            if (Implements(current, stateInterface))
-            {
-                return current;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol interfaceType) =>
-        type.AllInterfaces.Any(candidate => SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, interfaceType));
 }

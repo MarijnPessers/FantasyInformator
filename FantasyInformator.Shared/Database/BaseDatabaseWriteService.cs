@@ -176,12 +176,6 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
     }
 
     /// <summary>
-    /// Returns the values of <paramref name="properties"/> in <paramref name="databaseModel"/>, in the same order.
-    /// </summary>
-    private static object?[] GetPropertyValues(object databaseModel, List<PropertyInfo> properties) =>
-        [.. properties.Select(x => x.GetValue(databaseModel))];
-
-    /// <summary>
     /// Stages each of <paramref name="databaseModelsToAdd"/> as added; one that's already in the table gets that entry's
     /// primary key and is updated.
     /// </summary>
@@ -220,6 +214,12 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
             Stage(context, action, databaseModel, savedUtc);
         }
     }
+
+    /// <summary>
+    /// Returns the values of <paramref name="properties"/> in <paramref name="databaseModel"/>, in the same order.
+    /// </summary>
+    private static object?[] GetPropertyValues(object databaseModel, List<PropertyInfo> properties) =>
+        [.. properties.Select(x => x.GetValue(databaseModel))];
 
     private void Stage(DbContext context, SaveAction action, object databaseModel, DateTime savedUtc)
     {

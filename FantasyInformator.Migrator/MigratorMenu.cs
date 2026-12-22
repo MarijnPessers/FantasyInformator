@@ -94,12 +94,6 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
         }
     }
 
-    private static void PrintFailure(Exception exception) =>
-        Console.WriteLine(Format(Texts.Failed, exception.Message));
-
-    private static string Format(string text, params object[] arguments) =>
-        string.Format(CultureInfo.CurrentCulture, text, arguments);
-
     private static void PrintMenu()
     {
         Console.WriteLine();
@@ -133,6 +127,12 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             MenuChoice.Exit => throw new NotImplementedException(),
             _ => throw new ArgumentOutOfRangeException(nameof(choice), choice, Texts.NoChoiceAction)
         };
+
+    private static void PrintFailure(Exception exception) =>
+        Console.WriteLine(Format(Texts.Failed, exception.Message));
+
+    private static string Format(string text, params object[] arguments) =>
+        string.Format(CultureInfo.CurrentCulture, text, arguments);
 
     private async Task CreateMigrationAsync()
     {
@@ -267,6 +267,55 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
         Console.WriteLine(Format(doneText, Label(targetMigration)));
     }
 
+    // Returns the ids of the migration files, so migrations made after the program was built are found too.
+    private IEnumerable<string> ReadMigrationIdsFromFiles()
+    {
+        var migrationsFolder = Path.Combine(dotnetEfRunner.ResolveDatabaseProjectPath(), MigrationsFolderName);
+
+        if (!Directory.Exists(migrationsFolder))
+        {
+            return [];
+        }
+
+        // The model snapshot is in the same folder, but its name has no timestamp, so it is not a migration.
+        return Directory.EnumerateFiles(migrationsFolder, MigrationFilePattern)
+            .Select(Path.GetFileNameWithoutExtension)
+            .OfType<string>()
+            .Where(s => !s.EndsWith(DesignerFileSuffix, StringComparison.Ordinal))
+            .Where(s => TryReadCreated(s, out _));
+    }
+
+    private async Task UpdateDatabaseWithEfAsync(string? targetMigrationId)
+    {
+        var updateResult = await dotnetEfRunner.RunDatabaseUpdateAsync(targetMigrationId);
+
+        if (updateResult.ExitCode != 0)
+        {
+            throw new InvalidOperationException(
+                Format(Texts.DatabaseUpdateFailed, Environment.NewLine, updateResult.Output));
+        }
+    }
+
+    // Lists the empty database first, then the migrations from old to new.
+    private List<ListedMigration> ListMigrations(List<string> allMigrationIds, List<string> appliedMigrationIds)
+    {
+        var builtMigrations = allMigrationIds
+            .Select(x => new ListedMigration(x, GetStatus(x, appliedMigrationIds)));
+
+        var notBuiltMigrations = ReadMigrationIdsFromFiles()
+            .Except(allMigrationIds)
+            .Select(x => new ListedMigration(x, MigrationStatus.NotBuiltYet));
+
+        var emptyDatabaseStatus = appliedMigrationIds.Count == 0
+            ? MigrationStatus.Applied
+            : MigrationStatus.Pending;
+
+        return [.. builtMigrations
+            .Concat(notBuiltMigrations)
+            .OrderBy(x => x.Id, StringComparer.Ordinal)
+            .Prepend(new ListedMigration(Migration.InitialDatabase, emptyDatabaseStatus))];
+    }
+
     /// <summary>
     /// Shows the migrations in pages of <see cref="PageSize"/>, newest page first, and returns the one the developer
     /// picks, or null when the developer goes back to the menu.
@@ -332,6 +381,43 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
         }
     }
 
+    private static string Label(ListedMigration listedMigration) =>
+        listedMigration.IsEmptyDatabase
+            ? Texts.EmptyDatabase
+            : listedMigration.Id;
+
+    private static bool ConfirmRollback(int rolledBackCount)
+    {
+        Console.WriteLine(Format(Texts.RollbackWarning, rolledBackCount));
+        Console.Write(Format(Texts.RollbackConfirmPrompt, ConfirmRollbackAnswer));
+
+        if (string.Equals(Console.ReadLine()?.Trim(), ConfirmRollbackAnswer, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        Console.WriteLine(Texts.NothingChanged);
+        return false;
+    }
+
+    private static bool TryReadCreated(string migrationId, out DateTime created)
+    {
+        created = default;
+
+        return migrationId.Length >= MigrationIdTimestampFormat.Length
+            && DateTime.TryParseExact(
+                migrationId[..MigrationIdTimestampFormat.Length],
+                MigrationIdTimestampFormat,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                out created);
+    }
+
+    private static MigrationStatus GetStatus(string migrationId, List<string> appliedMigrationIds) =>
+        appliedMigrationIds.Contains(migrationId)
+            ? MigrationStatus.Applied
+            : MigrationStatus.Pending;
+
     private static string Describe(ListedMigration listedMigration)
     {
         if (listedMigration.IsEmptyDatabase)
@@ -354,91 +440,5 @@ public class MigratorMenu(FantasyInformatorDbContext context, DotnetEfRunner dot
             name,
             listedMigration.Id + MigrationFileExtension,
             status);
-    }
-
-    private static string Label(ListedMigration listedMigration) =>
-        listedMigration.IsEmptyDatabase
-            ? Texts.EmptyDatabase
-            : listedMigration.Id;
-
-    private static bool ConfirmRollback(int rolledBackCount)
-    {
-        Console.WriteLine(Format(Texts.RollbackWarning, rolledBackCount));
-        Console.Write(Format(Texts.RollbackConfirmPrompt, ConfirmRollbackAnswer));
-
-        if (string.Equals(Console.ReadLine()?.Trim(), ConfirmRollbackAnswer, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        Console.WriteLine(Texts.NothingChanged);
-        return false;
-    }
-
-    private async Task UpdateDatabaseWithEfAsync(string? targetMigrationId)
-    {
-        var updateResult = await dotnetEfRunner.RunDatabaseUpdateAsync(targetMigrationId);
-
-        if (updateResult.ExitCode != 0)
-        {
-            throw new InvalidOperationException(
-                Format(Texts.DatabaseUpdateFailed, Environment.NewLine, updateResult.Output));
-        }
-    }
-
-    // Lists the empty database first, then the migrations from old to new.
-    private List<ListedMigration> ListMigrations(List<string> allMigrationIds, List<string> appliedMigrationIds)
-    {
-        var builtMigrations = allMigrationIds
-            .Select(x => new ListedMigration(x, GetStatus(x, appliedMigrationIds)));
-
-        var notBuiltMigrations = ReadMigrationIdsFromFiles()
-            .Except(allMigrationIds)
-            .Select(x => new ListedMigration(x, MigrationStatus.NotBuiltYet));
-
-        var emptyDatabaseStatus = appliedMigrationIds.Count == 0
-            ? MigrationStatus.Applied
-            : MigrationStatus.Pending;
-
-        return [.. builtMigrations
-            .Concat(notBuiltMigrations)
-            .OrderBy(x => x.Id, StringComparer.Ordinal)
-            .Prepend(new ListedMigration(Migration.InitialDatabase, emptyDatabaseStatus))];
-    }
-
-    private static MigrationStatus GetStatus(string migrationId, List<string> appliedMigrationIds) =>
-        appliedMigrationIds.Contains(migrationId)
-            ? MigrationStatus.Applied
-            : MigrationStatus.Pending;
-
-    // Returns the ids of the migration files, so migrations made after the program was built are found too.
-    private IEnumerable<string> ReadMigrationIdsFromFiles()
-    {
-        var migrationsFolder = Path.Combine(dotnetEfRunner.ResolveDatabaseProjectPath(), MigrationsFolderName);
-
-        if (!Directory.Exists(migrationsFolder))
-        {
-            return [];
-        }
-
-        // The model snapshot is in the same folder, but its name has no timestamp, so it is not a migration.
-        return Directory.EnumerateFiles(migrationsFolder, MigrationFilePattern)
-            .Select(Path.GetFileNameWithoutExtension)
-            .OfType<string>()
-            .Where(s => !s.EndsWith(DesignerFileSuffix, StringComparison.Ordinal))
-            .Where(s => TryReadCreated(s, out _));
-    }
-
-    private static bool TryReadCreated(string migrationId, out DateTime created)
-    {
-        created = default;
-
-        return migrationId.Length >= MigrationIdTimestampFormat.Length
-            && DateTime.TryParseExact(
-                migrationId[..MigrationIdTimestampFormat.Length],
-                MigrationIdTimestampFormat,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                out created);
     }
 }

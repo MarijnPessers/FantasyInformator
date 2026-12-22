@@ -226,22 +226,6 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Returns whether <paramref name="json"/> is an <see cref="ImportedData{T}"/> that holds only the answer text.
-    /// </summary>
-    private bool HoldsAnswerText(string json) =>
-        JsonSerializer.Deserialize<ImportedData<string>>(json) is { } importedData
-        && importedData.Data.SequenceEqual([_answerText])
-        && importedData.CallerName is null;
-
-    /// <summary>
-    /// Lets the file writer throw an <see cref="IOException"/>.
-    /// </summary>
-    private void SetWriteToFail() =>
-        _ = _textFileWriter
-            .WriteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new IOException("TestMessage")));
-
-    /// <summary>
     /// Lets the register give a last call of 1 minute ago, within the timeout of 1 day.
     /// </summary>
     private void SetLastCallWithinTimeout() => SetLastCall(TimeSpan.FromMinutes(1));
@@ -258,6 +242,22 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
             return true;
         });
     }
+
+    /// <summary>
+    /// Returns whether <paramref name="json"/> is an <see cref="ImportedData{T}"/> that holds only the answer text.
+    /// </summary>
+    private bool HoldsAnswerText(string json) =>
+        JsonSerializer.Deserialize<ImportedData<string>>(json) is { } importedData
+        && importedData.Data.SequenceEqual([_answerText])
+        && importedData.CallerName is null;
+
+    /// <summary>
+    /// Lets the file writer throw an <see cref="IOException"/>.
+    /// </summary>
+    private void SetWriteToFail() =>
+        _ = _textFileWriter
+            .WriteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new IOException("TestMessage")));
 
     /// <summary>
     /// A limited-call service whose external calls give <paramref name="answerText"/>, converted and mapped unchanged,

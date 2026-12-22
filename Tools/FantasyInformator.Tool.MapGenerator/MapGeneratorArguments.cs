@@ -147,6 +147,11 @@ public sealed record MapGeneratorArguments
         }
     }
 
+    private static string? FindValue(Dictionary<string, string> values, string name) =>
+        values.TryGetValue(name, out var value) && value.Length > 0
+            ? value
+            : null;
+
     private static void ThrowIfModelsAndLookupMissing(string? modelsAssemblyPath, string? lookupPath)
     {
         if (modelsAssemblyPath is null && lookupPath is null)
@@ -157,9 +162,4 @@ public sealed record MapGeneratorArguments
 
     private static string FindRequiredValue(Dictionary<string, string> values, string name) =>
         FindValue(values, name) ?? throw new MapGeneratorException($"{name} is required.");
-
-    private static string? FindValue(Dictionary<string, string> values, string name) =>
-        values.TryGetValue(name, out var value) && value.Length > 0
-            ? value
-            : null;
 }

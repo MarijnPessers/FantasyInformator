@@ -51,17 +51,17 @@ public static class SourceFactory
     public static IEnumerable<PropertyInfo> GetOwnFields(Type modelType) =>
         modelType.GetProperties().Where(x => !IsNavigationProperty(x));
 
-    private static bool IsNavigationProperty(PropertyInfo property) =>
-        IsDatabaseModel(property.PropertyType)
-        || (IsList(property.PropertyType) && IsDatabaseModel(property.PropertyType.GetGenericArguments()[0]));
+    private static object CreateWithOwnFields(Type modelType)
+    {
+        var databaseModel = Activator.CreateInstance(modelType)!;
 
-    private static bool IsList(Type type) =>
-        type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>);
+        foreach (var ownField in GetOwnFields(modelType))
+        {
+            ownField.SetValue(databaseModel, SpecimenContext.Resolve(ownField.PropertyType));
+        }
 
-    private static bool IsDatabaseModel(Type type) =>
-        type.Namespace is not null
-        && type.Namespace.StartsWith(DatabaseModelsNamespace, StringComparison.Ordinal)
-        && type.IsClass;
+        return databaseModel;
+    }
 
     private static object CreateNavigationPropertyValue(Type navigationPropertyType)
     {
@@ -80,15 +80,15 @@ public static class SourceFactory
         return list;
     }
 
-    private static object CreateWithOwnFields(Type modelType)
-    {
-        var databaseModel = Activator.CreateInstance(modelType)!;
+    private static bool IsNavigationProperty(PropertyInfo property) =>
+        IsDatabaseModel(property.PropertyType)
+        || (IsList(property.PropertyType) && IsDatabaseModel(property.PropertyType.GetGenericArguments()[0]));
 
-        foreach (var ownField in GetOwnFields(modelType))
-        {
-            ownField.SetValue(databaseModel, SpecimenContext.Resolve(ownField.PropertyType));
-        }
+    private static bool IsList(Type type) =>
+        type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>);
 
-        return databaseModel;
-    }
+    private static bool IsDatabaseModel(Type type) =>
+        type.Namespace is not null
+        && type.Namespace.StartsWith(DatabaseModelsNamespace, StringComparison.Ordinal)
+        && type.IsClass;
 }

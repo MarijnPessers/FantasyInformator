@@ -77,25 +77,6 @@ public abstract class LimitedCallService(
     }
 
     /// <summary>
-    /// Returns the caller name and timeout of limited call <paramref name="methodName"/>, else <see langword="null"/>.
-    /// </summary>
-    private (string CallerName, TimeSpan Timeout)? FindLimitedCallerInformation(string methodName) =>
-        FindLimitedCallAttribute(methodName) is { } limitedCallAttribute
-            ? (DefineCallerName(methodName), limitedCallAttribute.Timeout)
-            : null;
-
-    /// <summary>
-    /// Returns the <see cref="LimitedCallAttribute"/> of the public method of this service named
-    /// <paramref name="methodName"/>, or <see langword="null"/> when that method has none.
-    /// </summary>
-    private LimitedCallAttribute? FindLimitedCallAttribute(string methodName) =>
-        GetType()
-            .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public)
-            .Where(method => method.Name == methodName)
-            .Select(method => method.GetCustomAttribute<LimitedCallAttribute>(inherit: false))
-            .FirstOrDefault(limitedCallAttribute => limitedCallAttribute is not null);
-
-    /// <summary>
     /// Returns whether <paramref name="limitedCallerInformation"/>'s timeout hasn't passed; throws without a last call.
     /// </summary>
     private bool IsCalledTooSoon((string CallerName, TimeSpan Timeout) limitedCallerInformation)
@@ -160,6 +141,14 @@ public abstract class LimitedCallService(
         return true;
     }
 
+    /// <summary>
+    /// Returns the caller name and timeout of limited call <paramref name="methodName"/>, else <see langword="null"/>.
+    /// </summary>
+    private (string CallerName, TimeSpan Timeout)? FindLimitedCallerInformation(string methodName) =>
+        FindLimitedCallAttribute(methodName) is { } limitedCallAttribute
+            ? (DefineCallerName(methodName), limitedCallAttribute.Timeout)
+            : null;
+
     private void PinDataWriteFailed(string callerName, string path, string json, Exception exception) =>
         PinNotice(new Notice(
             NoticeLevel.Critical,
@@ -170,4 +159,15 @@ public abstract class LimitedCallService(
         {
             Data = json,
         });
+
+    /// <summary>
+    /// Returns the <see cref="LimitedCallAttribute"/> of the public method of this service named
+    /// <paramref name="methodName"/>, or <see langword="null"/> when that method has none.
+    /// </summary>
+    private LimitedCallAttribute? FindLimitedCallAttribute(string methodName) =>
+        GetType()
+            .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public)
+            .Where(method => method.Name == methodName)
+            .Select(method => method.GetCustomAttribute<LimitedCallAttribute>(inherit: false))
+            .FirstOrDefault(limitedCallAttribute => limitedCallAttribute is not null);
 }

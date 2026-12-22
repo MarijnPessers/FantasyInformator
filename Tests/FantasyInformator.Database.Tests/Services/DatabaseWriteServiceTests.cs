@@ -149,6 +149,15 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
             Name = "Saquon Barkley",
         };
 
+    private async Task<PlayerDb?> FindPlayerAsync(Guid id)
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
+
+        return await context.Players
+            .AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == id, testContext.CancellationToken);
+    }
+
     // Adds the player straight into the database, created and updated on Monday.
     private async Task AddPlayerAsync(Guid id, string name)
     {
@@ -171,15 +180,6 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
 
         return await context.Players.CountAsync(testContext.CancellationToken);
-    }
-
-    private async Task<PlayerDb?> FindPlayerAsync(Guid id)
-    {
-        await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
-
-        return await context.Players
-            .AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == id, testContext.CancellationToken);
     }
 
     private sealed class CancellingContextFactory : IDbContextFactory<FantasyInformatorDbContext>

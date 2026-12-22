@@ -20,9 +20,6 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
 
     private NoticeState NoticeState => GetState<NoticeState>();
 
-    protected override void OnInitialized() =>
-        ShowNewNotices();
-
     /// <inheritdoc/>
     public override bool ShouldReRender(Type stateType)
     {
@@ -30,6 +27,9 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
 
         return base.ShouldReRender(stateType);
     }
+
+    protected override void OnInitialized() =>
+        ShowNewNotices();
 
     private void RemoveToast(Toast toast) =>
         _ = _toasts.Remove(toast);

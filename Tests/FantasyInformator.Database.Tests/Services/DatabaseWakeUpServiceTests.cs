@@ -135,16 +135,6 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
         _ = await Assert.ThrowsAsync<OperationCanceledException>(() => service.WakeUpAsync(callerSource.Token));
     }
 
-    private static async Task<FantasyInformatorDbContext> WaitForever(CancellationToken cancellationToken)
-    {
-        await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-
-        return null!;
-    }
-
-    private DatabaseWakeUpService CreateService(Func<CancellationToken, Task<FantasyInformatorDbContext>> create) =>
-        CreateService(create, ShortTimeout);
-
     private DatabaseWakeUpService CreateService(
         Func<CancellationToken, Task<FantasyInformatorDbContext>> create,
         TimeSpan wakeUpTimeout) =>
@@ -153,11 +143,21 @@ public sealed class DatabaseWakeUpServiceTests(TestContext testContext)
             Options.Create(new DatabaseSettings { WakeUpTimeout = wakeUpTimeout }),
             _noticeBoard);
 
+    private DatabaseWakeUpService CreateService(Func<CancellationToken, Task<FantasyInformatorDbContext>> create) =>
+        CreateService(create, ShortTimeout);
+
     private void AssertPinnedUnavailable()
     {
         var notice = Assert.ContainsSingle(_noticeBoard.Notices);
         Assert.AreEqual(NoticeLevel.Error, notice.Severity);
         Assert.IsTrue(notice.ShowToUser);
+    }
+
+    private static async Task<FantasyInformatorDbContext> WaitForever(CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+
+        return null!;
     }
 
     private sealed class RecordingNoticeBoard : INoticeBoard

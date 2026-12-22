@@ -162,6 +162,11 @@ internal sealed class DatabaseModelComparer(IDbContextFactory<FantasyInformatorD
                     .Select(property => property.PropertyInfo!),
             ]);
 
+    private IEntityType FindEntityType(Type databaseModelType) =>
+        _model.Value.FindEntityType(databaseModelType)
+            ?? throw new InvalidOperationException(
+                $"{databaseModelType.Name} is not a table of {nameof(FantasyInformatorDbContext)}.");
+
     /// <summary>
     /// Returns whether <paramref name="property"/> is compared when importing.
     /// </summary>
@@ -169,9 +174,4 @@ internal sealed class DatabaseModelComparer(IDbContextFactory<FantasyInformatorD
         property.PropertyInfo is { } propertyInfo
         && !property.IsPrimaryKey()
         && propertyInfo.GetCustomAttribute<CompareOnImportAttribute>()?.CompareOnImport is not false;
-
-    private IEntityType FindEntityType(Type databaseModelType) =>
-        _model.Value.FindEntityType(databaseModelType)
-            ?? throw new InvalidOperationException(
-                $"{databaseModelType.Name} is not a table of {nameof(FantasyInformatorDbContext)}.");
 }

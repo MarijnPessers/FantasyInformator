@@ -75,6 +75,24 @@ public static class GeneratedFiles
             """;
     }
 
+    private static string CreateGenericMapMethodSource(string extensionsNamespace) =>
+        $$"""
+        {{Header}}
+
+        namespace {{extensionsNamespace}};
+
+        internal static class {{MapExtensionsClassName}}
+        {
+            public static void Map<TSource, TTarget>(this TSource source, out TTarget target)
+                where TSource : class
+                where TTarget : class =>
+                target = {{MappersNamespace}}.MapperLookup
+                    .Find<TSource, TTarget>(typeof({{MapExtensionsClassName}}).Assembly)
+                    .Map(source);
+        }
+
+        """;
+
     private static string CreateLookupMapMethodsSource(
         List<LookupMapMethod> mapMethods,
         LookupClass lookupClass,
@@ -128,22 +146,4 @@ public static class GeneratedFiles
                     models = {{mapper}}.Map(inputs);
             """;
     }
-
-    private static string CreateGenericMapMethodSource(string extensionsNamespace) =>
-        $$"""
-        {{Header}}
-
-        namespace {{extensionsNamespace}};
-
-        internal static class {{MapExtensionsClassName}}
-        {
-            public static void Map<TSource, TTarget>(this TSource source, out TTarget target)
-                where TSource : class
-                where TTarget : class =>
-                target = {{MappersNamespace}}.MapperLookup
-                    .Find<TSource, TTarget>(typeof({{MapExtensionsClassName}}).Assembly)
-                    .Map(source);
-        }
-
-        """;
 }

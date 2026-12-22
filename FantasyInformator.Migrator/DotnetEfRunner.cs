@@ -63,6 +63,12 @@ public class DotnetEfRunner(
             ? RunAsync([DatabaseGroup, UpdateCommand, ConnectionOption, connectionString])
             : RunAsync([DatabaseGroup, UpdateCommand, targetMigrationId, ConnectionOption, connectionString]);
 
+    /// <summary>
+    /// Returns the folder of the Database project, and throws when it is not found.
+    /// </summary>
+    public string ResolveDatabaseProjectPath() =>
+        ResolveProjectPath(databaseProjectPath, DatabaseProjectSetting);
+
     private async Task<DotnetEfResult> RunAsync(string[] efArguments)
     {
         var startInfo = new ProcessStartInfo(ResolveDotnetPath())
@@ -97,12 +103,6 @@ public class DotnetEfRunner(
 
         return new DotnetEfResult(process.ExitCode, output.Trim());
     }
-
-    /// <summary>
-    /// Returns the folder of the Database project, and throws when it is not found.
-    /// </summary>
-    public string ResolveDatabaseProjectPath() =>
-        ResolveProjectPath(databaseProjectPath, DatabaseProjectSetting);
 
     private static string ResolveProjectPath(string projectPath, string settingName)
     {

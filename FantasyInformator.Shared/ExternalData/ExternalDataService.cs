@@ -126,14 +126,6 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         }
     }
 
-    private void PinMappingFailed(string callerName, Exception exception) =>
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.ExternalDataMappingFailedHeader,
-            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, callerName),
-            ShowToUser: true,
-            exception));
-
     /// <summary>
     /// Pins <paramref name="notice"/> on the notice board of this service, so a derived service doesn't need the notice
     /// board again.
@@ -145,4 +137,12 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     /// </summary>
     /// <param name="methodName">The name of the method, such as <c>GetPlayersAsync</c>.</param>
     protected string DefineCallerName(string methodName) => GetType().CreateCallerName(methodName);
+
+    private void PinMappingFailed(string callerName, Exception exception) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ExternalDataMappingFailedHeader,
+            string.Format(CultureInfo.CurrentCulture, ExternalDataMappingFailedFormat, callerName),
+            ShowToUser: true,
+            exception));
 }

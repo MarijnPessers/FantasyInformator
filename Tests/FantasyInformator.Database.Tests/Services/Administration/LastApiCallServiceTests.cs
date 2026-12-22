@@ -146,15 +146,15 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
 
-    private LastApiCallService CreateService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) =>
-        new(contextFactory, _limitedCallRegister, _noticeBoard);
-
     private async Task AddLastApiCallAsync(DateTime calledAtUtc)
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
         _ = context.LastApiCalls.Add(new LastApiCallDb { CallerName = CallerName, CalledAtUtc = calledAtUtc });
         _ = await context.SaveChangesAsync(testContext.CancellationToken);
     }
+
+    private LastApiCallService CreateService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) =>
+        new(contextFactory, _limitedCallRegister, _noticeBoard);
 
     private sealed class ThrowingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
     {

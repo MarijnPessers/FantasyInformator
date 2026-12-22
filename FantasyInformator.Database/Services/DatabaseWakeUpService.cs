@@ -59,14 +59,6 @@ internal class DatabaseWakeUpService(
         }
     }
 
-    private void PinUnavailableNotice(Exception exception) =>
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.DatabaseUnavailableHeader,
-            Texts.DatabaseUnavailableMessage,
-            ShowToUser: true,
-            exception));
-
     private string CreateWakeUpConnectionString() =>
         new SqlConnectionStringBuilder(settings.Value.ConnectionStringApp)
         {
@@ -77,4 +69,12 @@ internal class DatabaseWakeUpService(
                 0,
                 MaxConnectRetryCount),
         }.ConnectionString;
+
+    private void PinUnavailableNotice(Exception exception) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.DatabaseUnavailableHeader,
+            Texts.DatabaseUnavailableMessage,
+            ShowToUser: true,
+            exception));
 }
