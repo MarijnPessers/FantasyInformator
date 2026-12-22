@@ -16,27 +16,27 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204144824_rename-LastSleeperCall-to-LastApiCall";
+    public override string LastMigrationId => "20261222202702_rename callname";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
         modelBuilder.Entity("FantasyInformator.Database.Models.Administration.LastApiCallDb", b =>
             {
-                b.Property<string>("CallName")
+                b.Property<string>("CallerName")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
                 b.Property<DateTime>("CalledAtUtc")
                     .HasColumnType("datetime2");
 
-                b.HasKey("CallName");
+                b.HasKey("CallerName");
 
                 b.ToTable("LastApiCalls");
             });
