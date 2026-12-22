@@ -57,11 +57,11 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     {
         _ = _service.GetDataAsync(testContext.CancellationToken)
             .Returns(CreateLimitedCallFailure(CallerName), Task.FromResult(CreateData()));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
+        _ = _lastApiCallService.LoadAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         _ = await _proxy.GetDataAsync(testContext.CancellationToken);
 
-        _ = await _lastApiCallService.Received(1).LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        _ = await _lastApiCallService.Received(1).LoadAsync(CallerName, testContext.CancellationToken);
     }
 
     /// <summary>
@@ -73,7 +73,7 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
         var data = CreateData();
         _ = _service.GetDataAsync(testContext.CancellationToken)
             .Returns(CreateLimitedCallFailure(CallerName), Task.FromResult(data));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
+        _ = _lastApiCallService.LoadAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         var result = await _proxy.GetDataAsync(testContext.CancellationToken);
 
@@ -87,7 +87,7 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     public async Task GetDataAsync_ShouldReturnNull_WhenTheLastCallTimeIsNotLoaded()
     {
         _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallerName));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(false);
+        _ = _lastApiCallService.LoadAsync(CallerName, testContext.CancellationToken).Returns(false);
 
         var result = await _proxy.GetDataAsync(testContext.CancellationToken);
 
@@ -101,7 +101,7 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
     public async Task GetDataAsync_ShouldThrow_WhenTheServiceThrowsAgainAfterTheLastCallTimeIsLoaded()
     {
         _ = _service.GetDataAsync(testContext.CancellationToken).Returns(CreateLimitedCallFailure(CallerName));
-        _ = _lastApiCallService.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken).Returns(true);
+        _ = _lastApiCallService.LoadAsync(CallerName, testContext.CancellationToken).Returns(true);
 
         _ = await Assert.ThrowsAsync<LimitedCallException>(
             () => _proxy.GetDataAsync(testContext.CancellationToken));

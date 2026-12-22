@@ -57,7 +57,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         await AddLastApiCallAsync(MondayUtc);
         var service = CreateService(_contextFactory);
 
-        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         _limitedCallRegister.Received(1).SetLastCallTime(CallerName, MondayUtc);
     }
@@ -71,7 +71,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         var service = CreateService(_contextFactory);
         var beforeUtc = DateTime.UtcNow;
 
-        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         var afterUtc = DateTime.UtcNow;
         _limitedCallRegister.Received(1).SetLastCallTime(
@@ -88,7 +88,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(_contextFactory);
 
-        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        var result = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         Assert.IsTrue(result);
     }
@@ -101,7 +101,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
     }
@@ -114,7 +114,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        var result = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         Assert.IsFalse(result);
     }
@@ -127,7 +127,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new ThrowingContextFactory());
 
-        _ = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
     }
@@ -140,7 +140,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     {
         var service = CreateService(new CancellingContextFactory());
 
-        var result = await service.LoadLastCallTimeAsync(CallerName, testContext.CancellationToken);
+        var result = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
         Assert.IsFalse(result);
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));

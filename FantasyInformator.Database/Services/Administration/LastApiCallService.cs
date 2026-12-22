@@ -1,4 +1,5 @@
 using FantasyInformator.Database.Context;
+using FantasyInformator.Database.Models.Administration;
 using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -15,11 +16,16 @@ public interface ILastApiCallService
     /// Loads the last-call time of <paramref name="callerName"/> from the database into the limited-call register, and
     /// returns false with a notice pinned when the database gives an error, times out or is cancelled.
     /// </summary>
-    Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken);
+    Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Saves the last-call time of a caller name in the database, and returns true when it's saved.
+    /// </summary>
+    Task<bool> SaveAsync(string callerName, DateTime calledAtUtc, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Loads last-call times from the database into the limited-call register.
+/// Loads last-call times from the database into the limited-call register, and saves them in the database.
 /// </summary>
 internal class LastApiCallService(
     IDbContextFactory<FantasyInformatorDbContext> contextFactory,
@@ -27,7 +33,7 @@ internal class LastApiCallService(
     INoticeBoard noticeBoard) : ILastApiCallService
 {
     /// <inheritdoc/>
-    public Task<bool> LoadLastCallTimeAsync(string callerName, CancellationToken cancellationToken)
+    public Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken)
     {
         return ExternalCallHandler.RunCommandAsync(LoadAsync, this, noticeBoard, cancellationToken);
 
@@ -36,6 +42,35 @@ internal class LastApiCallService(
             var lastCallUtc = await GetLastCallTimeAsync(callerName, token);
 
             limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
+
+            return true;
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> SaveAsync(
+        string callerName,
+        DateTime calledAtUtc,
+        CancellationToken cancellationToken)
+    {
+        return ExternalCallHandler.RunCommandAsync(SaveAsync, this, noticeBoard, cancellationToken);
+
+        async Task<bool> SaveAsync(CancellationToken token)
+        {
+            await using var context = await contextFactory.CreateDbContextAsync(token);
+
+            var lastApiCall = await context.LastApiCalls.FindAsync([callerName], token);
+
+            if (lastApiCall is null)
+            {
+                _ = context.LastApiCalls.Add(new LastApiCallDb { CallerName = callerName, CalledAtUtc = calledAtUtc });
+            }
+            else
+            {
+                lastApiCall.CalledAtUtc = calledAtUtc;
+            }
+
+            _ = await context.SaveChangesAsync(token);
 
             return true;
         }

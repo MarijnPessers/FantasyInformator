@@ -106,9 +106,12 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ `DatabaseModelComparer` finds the stored database model by unique key (replaces `FindExistingDatabaseModels`)
     - ✅ `EntityService` puts each database model in its list (replaces `SetTrackingStates`)
     - ✅ `ValidateForeignKeys` pins an Error notice with the missing unique keys, and the save stops with `false`
-20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction. A generic wrapper starts the transaction, hands out the context, and commits or rolls back by itself at the end, so a transaction can never stay open. The normal saves get an overload that takes that context (today each save creates its own).
-    - The transaction wrapper
-    - The context overload of the normal saves
+20. It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction:
+    - ✅ Saving the `LastApiCall` time: `LastApiCallService.SaveAsync` (Database)
+    - The public save method gets an attribute that runs the whole method in a `TransactionScope`
+    - A later save method needs only the attribute, no transaction code
+    - The method returns `true`: commit
+    - The method returns `false` or throws: revert everything
 21. After the commit it puts the timestamp in the Shared object. When that fails: a Critical notice, so no limited call is made again.
 22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
 
@@ -170,5 +173,5 @@ To build:
 
 ## Suggested skills
 
-- `mattpocock-skills:codebase-design` for the generic parts (the tuple method, the lock base class, the transaction wrapper).
+- `mattpocock-skills:codebase-design` for the generic parts (the tuple method, the lock base class).
 - `mattpocock-skills:tdd` for the whole-flow test.

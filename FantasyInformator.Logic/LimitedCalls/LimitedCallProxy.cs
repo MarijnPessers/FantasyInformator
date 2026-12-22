@@ -53,7 +53,7 @@ public class LimitedCallProxy : DispatchProxy
         }
         catch (LimitedCallException exception)
         {
-            var isLoaded = await _lastApiCallService.LoadLastCallTimeAsync(
+            var isLoaded = await _lastApiCallService.LoadAsync(
                 exception.CallerName,
                 FindCancellationToken(args));
 
