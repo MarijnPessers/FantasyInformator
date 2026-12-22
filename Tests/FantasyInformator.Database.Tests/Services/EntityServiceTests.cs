@@ -1,5 +1,6 @@
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Database.Services;
+using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Domain.Players;
@@ -32,6 +33,7 @@ public sealed class EntityServiceTests(TestContext testContext)
             _databaseReadService,
             _databaseWriteService,
             Substitute.For<IDatabaseModelComparer>(),
+            Substitute.For<ILastApiCallService>(),
             Substitute.For<INoticeBoard>());
     }
 

@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text;
+using System.Transactions;
 using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models;
 using FantasyInformator.Database.Resources;
+using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
@@ -43,6 +45,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
     IDatabaseModelComparer databaseModelComparer,
+    ILastApiCallService lastApiCallService,
     INoticeBoard noticeBoard) : IEntityService<TModel>
     where TModel : BaseEntity
     where TDatabaseModel : BaseEntityDb
@@ -62,26 +65,9 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
             return await SaveAllAsync(importedData.Data, cancellationToken);
         }
 
-        if (await GetAllStoredAsync(cancellationToken) is not { } existingDatabaseModels)
-        {
-            return false;
-        }
-
-        var keyMappings =
-            await databaseReadService.GetKeyMappingsAsync<TDatabaseModel>(cancellationToken);
-
-        if (keyMappings is null)
-        {
-            return false;
-        }
-
-        // map to db model
-        List<TDatabaseModel> importedDatabaseModels =
-        [
-            .. Map(importedData.Data, new EntityMapContext(keyMappings)),
-        ];
-
-        if (!ValidateForeignKeys(importedDatabaseModels, keyMappings))
+        if (await GetAllStoredAsync(cancellationToken) is not { } existingDatabaseModels
+            || await CreateImportedDatabaseModelsAsync(importedData.Data, cancellationToken)
+                is not { } importedDatabaseModels)
         {
             return false;
         }
@@ -92,9 +78,12 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
             out var databaseModelsToAdd,
             out var databaseModelsToUpdate);
 
-        throw new NotImplementedException(
-            $"Steps 20 to 22: add {databaseModelsToAdd.Count} and update "
-            + $"{databaseModelsToUpdate.Count} database models from {importedData.Timestamp:O}.");
+        return await SaveInTransactionAsync(
+            databaseModelsToAdd,
+            databaseModelsToUpdate,
+            importedData.CallerName,
+            importedData.Timestamp,
+            cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -134,33 +123,22 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
         databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken);
 
     /// <summary>
-    /// Pins an Error notice and returns false when a referenced unique key is missing from the database.
+    /// Maps the imported models to database models, or returns null when that fails.
     /// </summary>
-    private bool ValidateForeignKeys(
-        List<TDatabaseModel> importedDatabaseModels,
-        IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
+    private async Task<List<TDatabaseModel>?> CreateImportedDatabaseModelsAsync(
+        IReadOnlyList<TModel> importedModels,
+        CancellationToken cancellationToken)
     {
-        var missingUniqueKeysByReferencedTable = databaseModelComparer.GetMissingUniqueKeysByReferencedTable(
-            importedDatabaseModels,
-            keyMappings);
+        var keyMappings = await databaseReadService.GetKeyMappingsAsync<TDatabaseModel>(cancellationToken);
 
-        if (missingUniqueKeysByReferencedTable.Count == 0)
+        if (keyMappings is null)
         {
-            return true;
+            return null;
         }
 
-        var missingUniqueKeys = string.Join(
-            "; ",
-            missingUniqueKeysByReferencedTable.Select(pair => $"{pair.Key.Name}: {string.Join(", ", pair.Value)}"));
+        List<TDatabaseModel> importedDatabaseModels = [.. Map(importedModels, new EntityMapContext(keyMappings))];
 
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.ForeignKeysMissingHeader,
-            string.Format(CultureInfo.CurrentCulture, ForeignKeysMissingFormat, missingUniqueKeys),
-            ShowToUser: true,
-            null));
-
-        return false;
+        return ValidateForeignKeys(importedDatabaseModels, keyMappings) ? importedDatabaseModels : null;
     }
 
     /// <summary>
@@ -197,5 +175,65 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
                 // A database model with the same values as the stored one isn't saved.
             }
         }
+    }
+
+    /// <summary>
+    /// Saves the records and the last-call time in one transaction.
+    /// </summary>
+    private async Task<bool> SaveInTransactionAsync(
+        List<TDatabaseModel> databaseModelsToAdd,
+        List<TDatabaseModel> databaseModelsToUpdate,
+        string callerName,
+        DateTime calledAtUtc,
+        CancellationToken cancellationToken)
+    {
+        using var transaction = new TransactionScope(
+            TransactionScopeOption.Required,
+            TransactionManager.MaximumTimeout,
+            TransactionScopeAsyncFlowOption.Enabled);
+
+        var isSaved = await databaseWriteService.SaveAllAsync(
+                databaseModelsToAdd,
+                databaseModelsToUpdate,
+                [],
+                cancellationToken)
+            && await lastApiCallService.SaveAsync(callerName, calledAtUtc, cancellationToken);
+
+        if (isSaved)
+        {
+            transaction.Complete();
+        }
+
+        return isSaved;
+    }
+
+    /// <summary>
+    /// Pins an Error notice and returns false when a referenced unique key is missing from the database.
+    /// </summary>
+    private bool ValidateForeignKeys(
+        List<TDatabaseModel> importedDatabaseModels,
+        IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
+    {
+        var missingUniqueKeysByReferencedTable = databaseModelComparer.GetMissingUniqueKeysByReferencedTable(
+            importedDatabaseModels,
+            keyMappings);
+
+        if (missingUniqueKeysByReferencedTable.Count == 0)
+        {
+            return true;
+        }
+
+        var missingUniqueKeys = string.Join(
+            "; ",
+            missingUniqueKeysByReferencedTable.Select(pair => $"{pair.Key.Name}: {string.Join(", ", pair.Value)}"));
+
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ForeignKeysMissingHeader,
+            string.Format(CultureInfo.CurrentCulture, ForeignKeysMissingFormat, missingUniqueKeys),
+            ShowToUser: true,
+            null));
+
+        return false;
     }
 }

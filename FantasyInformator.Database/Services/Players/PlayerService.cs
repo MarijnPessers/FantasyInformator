@@ -1,5 +1,6 @@
 using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models.Players;
+using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.Database;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -15,11 +16,13 @@ internal class PlayerService(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
     IDatabaseModelComparer databaseModelComparer,
+    ILastApiCallService lastApiCallService,
     INoticeBoard noticeBoard)
     : EntityService<Player, PlayerDb>(
         databaseReadService,
         databaseWriteService,
         databaseModelComparer,
+        lastApiCallService,
         noticeBoard),
     IPlayerService
 {
