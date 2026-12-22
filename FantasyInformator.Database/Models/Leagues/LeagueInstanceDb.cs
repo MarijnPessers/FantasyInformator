@@ -6,7 +6,7 @@ using FantasyInformator.Database.Models.Scoring;
 namespace FantasyInformator.Database.Models.Leagues;
 
 /// <summary>
-/// A league in one season, with the Sleeper league id as its <see cref="ExternalId"/>.
+/// A league in one season.
 /// </summary>
 internal class LeagueInstanceDb : BaseEntityDb
 {

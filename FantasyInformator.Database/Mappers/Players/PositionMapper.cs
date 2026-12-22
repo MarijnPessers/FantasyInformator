@@ -6,7 +6,7 @@ namespace FantasyInformator.Database.Mappers.Players;
 
 internal sealed class PositionMapper : EntityMapper<Position, PositionDb>
 {
-    protected override Position CreateCopy(PositionDb source) =>
+    protected override Position Map(PositionDb source, EntityMapContext context) =>
         new()
         {
             Name = source.Name,
@@ -14,7 +14,7 @@ internal sealed class PositionMapper : EntityMapper<Position, PositionDb>
             IsDominant = source.IsDominant,
         };
 
-    protected override PositionDb CreateCopy(Position source) =>
+    protected override PositionDb Map(Position source, EntityMapContext context) =>
         new()
         {
             Name = source.Name,

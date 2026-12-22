@@ -14,4 +14,9 @@ internal static class SeasonMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.SeasonDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.Season> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.SeasonDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.Season> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

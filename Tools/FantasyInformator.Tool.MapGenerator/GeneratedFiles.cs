@@ -65,6 +65,11 @@ public static class GeneratedFiles
                 public static global::System.Collections.Generic.IEnumerable<{{target}}> Map(
                     this global::System.Collections.Generic.IEnumerable<{{source}}> sources) =>
                     Mapper.Map(sources);
+
+                public static global::System.Collections.Generic.IEnumerable<{{target}}> Map(
+                    this global::System.Collections.Generic.IEnumerable<{{source}}> sources,
+                    {{MappersNamespace}}.MapContext context) =>
+                    Mapper.MapWithNavigationProperties(sources, context);
             }
 
             """;

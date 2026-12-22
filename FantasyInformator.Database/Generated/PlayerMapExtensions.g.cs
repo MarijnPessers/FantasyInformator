@@ -14,4 +14,9 @@ internal static class PlayerMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.PlayerDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.Player> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.PlayerDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.Player> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

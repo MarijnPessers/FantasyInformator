@@ -17,17 +17,17 @@ public static class SourceFactory
     private static readonly SpecimenContext SpecimenContext = new(new Fixture());
 
     /// <summary>
-    /// Makes a <typeparamref name="TModel"/> with random own fields, an object with random own fields in each link, and
-    /// <see cref="ListElementCount"/> of them in each list.
+    /// Makes a <typeparamref name="TModel"/> with random own fields, an object with random own fields in each
+    /// navigation property, and <see cref="ListElementCount"/> of them in each list.
     /// </summary>
     public static TModel Create<TModel>()
         where TModel : class
     {
         var databaseModel = CreateWithOwnFields(typeof(TModel));
 
-        foreach (var link in GetLinks(typeof(TModel)))
+        foreach (var navigationProperty in GetNavigationProperties(typeof(TModel)))
         {
-            link.SetValue(databaseModel, CreateLink(link.PropertyType));
+            navigationProperty.SetValue(databaseModel, CreateNavigationPropertyValue(navigationProperty.PropertyType));
         }
 
         return (TModel)databaseModel;
@@ -36,22 +36,22 @@ public static class SourceFactory
     /// <summary>
     /// Returns the fields of <paramref name="modelType"/> that hold a database model or a list of them.
     /// </summary>
-    public static IEnumerable<PropertyInfo> GetLinks(Type modelType) =>
-        modelType.GetProperties().Where(IsLink);
+    public static IEnumerable<PropertyInfo> GetNavigationProperties(Type modelType) =>
+        modelType.GetProperties().Where(IsNavigationProperty);
 
     /// <summary>
     /// Returns the fields of <paramref name="modelType"/> that hold a list of database models.
     /// </summary>
     public static IEnumerable<PropertyInfo> GetChildLists(Type modelType) =>
-        GetLinks(modelType).Where(x => IsList(x.PropertyType));
+        GetNavigationProperties(modelType).Where(x => IsList(x.PropertyType));
 
     /// <summary>
     /// Returns the fields of <paramref name="modelType"/> that hold no database model.
     /// </summary>
     public static IEnumerable<PropertyInfo> GetOwnFields(Type modelType) =>
-        modelType.GetProperties().Where(x => !IsLink(x));
+        modelType.GetProperties().Where(x => !IsNavigationProperty(x));
 
-    private static bool IsLink(PropertyInfo property) =>
+    private static bool IsNavigationProperty(PropertyInfo property) =>
         IsDatabaseModel(property.PropertyType)
         || (IsList(property.PropertyType) && IsDatabaseModel(property.PropertyType.GetGenericArguments()[0]));
 
@@ -63,18 +63,18 @@ public static class SourceFactory
         && type.Namespace.StartsWith(DatabaseModelsNamespace, StringComparison.Ordinal)
         && type.IsClass;
 
-    private static object CreateLink(Type linkType)
+    private static object CreateNavigationPropertyValue(Type navigationPropertyType)
     {
-        if (!IsList(linkType))
+        if (!IsList(navigationPropertyType))
         {
-            return CreateWithOwnFields(linkType);
+            return CreateWithOwnFields(navigationPropertyType);
         }
 
-        var list = (IList)Activator.CreateInstance(linkType)!;
+        var list = (IList)Activator.CreateInstance(navigationPropertyType)!;
 
         for (var elementNumber = 0; elementNumber < ListElementCount; elementNumber++)
         {
-            _ = list.Add(CreateWithOwnFields(linkType.GetGenericArguments()[0]));
+            _ = list.Add(CreateWithOwnFields(navigationPropertyType.GetGenericArguments()[0]));
         }
 
         return list;

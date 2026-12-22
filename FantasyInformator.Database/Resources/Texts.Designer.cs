@@ -77,5 +77,23 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("DatabaseUnavailableMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import.
+        /// </summary>
+        public static string ForeignKeysMissingHeader {
+            get {
+                return ResourceManager.GetString("ForeignKeysMissingHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to These referenced unique keys are missing from the database: {0}.
+        /// </summary>
+        public static string ForeignKeysMissingMessage {
+            get {
+                return ResourceManager.GetString("ForeignKeysMissingMessage", resourceCulture);
+            }
+        }
     }
 }

@@ -14,4 +14,9 @@ internal static class SlotEligibilityDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.SlotEligibility> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.SlotEligibilityDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.SlotEligibility> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.SlotEligibilityDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

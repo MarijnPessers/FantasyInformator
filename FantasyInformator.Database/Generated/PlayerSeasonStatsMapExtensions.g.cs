@@ -14,4 +14,9 @@ internal static class PlayerSeasonStatsMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Scoring.PlayerSeasonStatsDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Scoring.PlayerSeasonStats> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

@@ -1,5 +1,6 @@
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -11,7 +12,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class GameMapper : SleeperMapper<SleeperModels.Game, Game>
 {
-    protected override Game CreateCopy(SleeperModels.Game input)
+    protected override Game Map(SleeperModels.Game input, MapContext context)
     {
         ArgumentException.ThrowIfNullOrEmpty(input.Home);
         ArgumentException.ThrowIfNullOrEmpty(input.Away);

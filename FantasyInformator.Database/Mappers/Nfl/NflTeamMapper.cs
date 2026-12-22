@@ -6,14 +6,14 @@ namespace FantasyInformator.Database.Mappers.Nfl;
 
 internal sealed class NflTeamMapper : EntityMapper<NflTeam, NflTeamDb>
 {
-    protected override NflTeam CreateCopy(NflTeamDb source) =>
+    protected override NflTeam Map(NflTeamDb source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,
             Name = source.Name,
         };
 
-    protected override NflTeamDb CreateCopy(NflTeam source) =>
+    protected override NflTeamDb Map(NflTeam source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,

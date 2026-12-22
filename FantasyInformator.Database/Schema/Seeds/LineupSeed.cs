@@ -3,7 +3,7 @@ using FantasyInformator.Database.Models.Lineups;
 namespace FantasyInformator.Database.Schema.Seeds;
 
 /// <summary>
-/// The Sleeper codes of the seeded slots.
+/// The external ids of the seeded slots.
 /// </summary>
 public static class SlotCodes
 {

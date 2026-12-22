@@ -1,5 +1,5 @@
+using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.Attributes;
-using AppPlayer = FantasyInformator.Domain.Players;
 
 namespace FantasyInformator.Logic.Services.Players;
 
@@ -14,7 +14,7 @@ public interface IPlayerLogic
     /// <summary>
     /// Returns all players from the database without importing, or null when that fails.
     /// </summary>
-    Task<List<AppPlayer.Player>?> GetAllPlayersAsync(CancellationToken cancellationToken);
+    Task<List<Player>?> GetAllPlayersAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -32,6 +32,6 @@ public class PlayerLogic(
 
     // Unused: kept as an example.
     /// <inheritdoc/>
-    public Task<List<AppPlayer.Player>?> GetAllPlayersAsync(CancellationToken cancellationToken) =>
+    public Task<List<Player>?> GetAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

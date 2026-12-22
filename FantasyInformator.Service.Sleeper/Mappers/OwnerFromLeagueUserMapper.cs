@@ -1,5 +1,6 @@
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -9,7 +10,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class OwnerFromLeagueUserMapper : SleeperMapper<SleeperModels.LeagueUser, Owner>
 {
-    protected override Owner CreateCopy(SleeperModels.LeagueUser input)
+    protected override Owner Map(SleeperModels.LeagueUser input, MapContext context)
     {
         ArgumentException.ThrowIfNullOrEmpty(input.UserId);
 

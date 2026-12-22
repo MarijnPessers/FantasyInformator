@@ -15,7 +15,7 @@ The settings are in the `Shared` section. The Sleeper username belongs to a pers
 ## Functionality
 
 - Notice board: how a part of the application tells about errors and progress, instead of stopping with an error. It pins a notice on the board. Shared only holds the notice and the board's interface; State implements the board and stores the notices.
-- Mappers: a base class with the Map methods both ways, for one model and for a list, a context that fills the links, a lookup that finds the mapper between two models, and `MappingException` for every error the mappers find themselves. The console app `FantasyInformator.Tool.MapGenerator` writes `.Map()` on every model into a project before it compiles. See the [Mappers README](Mappers/README.md).
+- Mappers: a base class with the Map methods both ways, for one model and for a list, a context that fills the navigation properties, a lookup that finds the mapper between two models, and `MappingException` for every error the mappers find themselves. The console app `FantasyInformator.Tool.MapGenerator` writes `.Map()` on every model into a project before it compiles. See the [Mappers README](Mappers/README.md).
 - Database: base classes that read and save any model with EF Core. A project derives from them and gives the context, the database model of each model and the action for each model.
 - External call handler: `ExternalCallHandler` runs an API or database call, so a timeout, cancel or database error pins a notice and gives back `null` or `false` instead of throwing.
 

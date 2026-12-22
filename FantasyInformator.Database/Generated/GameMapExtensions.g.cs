@@ -14,4 +14,9 @@ internal static class GameMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.GameDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.Game> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.GameDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.Game> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

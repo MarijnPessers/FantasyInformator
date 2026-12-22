@@ -1,5 +1,6 @@
 using FantasyInformator.Domain.Lineups;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -10,7 +11,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class LeagueSlotsMapper : SleeperMapper<SleeperModels.League, List<LeagueSlot>>
 {
-    protected override List<LeagueSlot> CreateCopy(SleeperModels.League input)
+    protected override List<LeagueSlot> Map(SleeperModels.League input, MapContext context)
     {
         foreach (var slotCode in input.RosterPositions)
         {

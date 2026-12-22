@@ -14,4 +14,9 @@ internal static class RosteredPlayerMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.RosteredPlayerDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.RosteredPlayer> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

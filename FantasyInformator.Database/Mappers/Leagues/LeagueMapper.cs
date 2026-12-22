@@ -6,13 +6,13 @@ namespace FantasyInformator.Database.Mappers.Leagues;
 
 internal sealed class LeagueMapper : EntityMapper<League, LeagueDb>
 {
-    protected override League CreateCopy(LeagueDb source) =>
+    protected override League Map(LeagueDb source, EntityMapContext context) =>
         new()
         {
             Name = source.Name,
         };
 
-    protected override LeagueDb CreateCopy(League source) =>
+    protected override LeagueDb Map(League source, EntityMapContext context) =>
         new()
         {
             Name = source.Name,

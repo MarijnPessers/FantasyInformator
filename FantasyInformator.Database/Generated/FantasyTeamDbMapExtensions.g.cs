@@ -14,4 +14,9 @@ internal static class FantasyTeamDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.FantasyTeam> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.FantasyTeamDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.FantasyTeam> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.FantasyTeamDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

@@ -8,7 +8,7 @@ namespace FantasyInformator.Database.Models.Lineups;
 internal class SlotDb : BaseEntityDb
 {
     /// <summary>
-    /// The Sleeper code of the slot, such as SUPER_FLEX.
+    /// The external id of the slot.
     /// </summary>
     public required string ExternalId { get; set; }
 

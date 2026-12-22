@@ -14,4 +14,9 @@ internal static class PositionDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.Position> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.PositionDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.Position> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.PositionDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

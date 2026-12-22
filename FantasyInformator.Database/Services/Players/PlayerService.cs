@@ -1,6 +1,8 @@
+using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services.Players;
 
@@ -12,8 +14,14 @@ public interface IPlayerService : IEntityService<Player>;
 internal class PlayerService(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
-    IDatabaseModelComparer databaseModelComparer)
-    : EntityService<Player, PlayerDb>(databaseReadService, databaseWriteService, databaseModelComparer), IPlayerService
+    IDatabaseModelComparer databaseModelComparer,
+    INoticeBoard noticeBoard)
+    : EntityService<Player, PlayerDb>(
+        databaseReadService,
+        databaseWriteService,
+        databaseModelComparer,
+        noticeBoard),
+    IPlayerService
 {
     /// <inheritdoc/>
     protected override IEnumerable<Player> Map(IEnumerable<PlayerDb> databaseModels) =>
@@ -22,4 +30,8 @@ internal class PlayerService(
     /// <inheritdoc/>
     protected override IEnumerable<PlayerDb> Map(IEnumerable<Player> models) =>
         models.Map();
+
+    /// <inheritdoc/>
+    protected override IEnumerable<PlayerDb> Map(IEnumerable<Player> models, EntityMapContext context) =>
+        models.Map(context);
 }

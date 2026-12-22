@@ -48,7 +48,7 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
 
             await using var context = await CreateContextAsync(token);
 
-            // Turns off change detection, so EF saves only the listed database models, not the ones they link to.
+            // Turns off change detection, so EF saves only the listed database models, not their navigation properties.
             context.ChangeTracker.AutoDetectChangesEnabled = false;
 
             var primaryKeyProperties = FindPrimaryKeyProperties(context, typeof(TDatabaseModel));

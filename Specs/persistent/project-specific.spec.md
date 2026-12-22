@@ -80,3 +80,4 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 
 - The project's words: model (a Domain class, such as `Player`), database model (its Database class, such as `PlayerDb`), table and Map method.
 - Never say "row", "kind", "items", "converter", "table version", "stored version" or "general form" for them.
+- Navigation property: a property that holds another model or a list of models. Never say "link" for it.

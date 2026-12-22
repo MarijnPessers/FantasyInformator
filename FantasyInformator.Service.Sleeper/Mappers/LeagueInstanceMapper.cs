@@ -2,6 +2,7 @@ using System.Globalization;
 using FantasyInformator.Domain.Leagues;
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -12,7 +13,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class LeagueInstanceMapper : SleeperMapper<SleeperModels.League, LeagueInstance>
 {
-    protected override LeagueInstance CreateCopy(SleeperModels.League input)
+    protected override LeagueInstance Map(SleeperModels.League input, MapContext context)
     {
         ArgumentException.ThrowIfNullOrEmpty(input.LeagueId);
 

@@ -1,6 +1,7 @@
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -12,7 +13,9 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 internal sealed class GameAppearanceMapper
     : SleeperMapper<(SleeperModels.StatLine StatLine, SleeperModels.Game Game), GameAppearance>
 {
-    protected override GameAppearance CreateCopy((SleeperModels.StatLine StatLine, SleeperModels.Game Game) input)
+    protected override GameAppearance Map(
+        (SleeperModels.StatLine StatLine, SleeperModels.Game Game) input,
+        MapContext context)
     {
         var (statLine, game) = input;
 

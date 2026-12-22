@@ -1,8 +1,7 @@
 namespace FantasyInformator.Database.Models.Administration;
 
 /// <summary>
-/// The last time a limited call was made, one record per caller name, such as
-/// <c>FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync</c>.
+/// The last time a limited call was made, one record per caller name.
 /// </summary>
 internal class LastApiCallDb
 {

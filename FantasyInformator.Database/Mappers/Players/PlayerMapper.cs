@@ -1,4 +1,5 @@
 using FantasyInformator.Database.Mappers.Support;
+using FantasyInformator.Database.Models.Nfl;
 using FantasyInformator.Database.Models.Players;
 using FantasyInformator.Domain.Players;
 
@@ -6,7 +7,7 @@ namespace FantasyInformator.Database.Mappers.Players;
 
 internal sealed class PlayerMapper : EntityMapper<Player, PlayerDb>
 {
-    protected override Player CreateCopy(PlayerDb source) =>
+    protected override Player Map(PlayerDb source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,
@@ -15,12 +16,13 @@ internal sealed class PlayerMapper : EntityMapper<Player, PlayerDb>
             InjuryStatus = source.InjuryStatus,
         };
 
-    protected override PlayerDb CreateCopy(Player source) =>
+    protected override PlayerDb Map(Player source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,
             Name = source.Name,
-            CurrentNflTeamId = source.CurrentNflTeamId,
+            // find the id for NflTeamDb belonging to the external id provided
+            CurrentNflTeamId = context.FindId<NflTeamDb>(source.CurrentNflTeam?.ExternalId) ?? source.CurrentNflTeamId,
             InjuryStatus = source.InjuryStatus,
         };
 }

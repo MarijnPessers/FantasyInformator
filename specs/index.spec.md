@@ -26,13 +26,11 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 ## Spec lists
 
 - Work through spec lists one item at a time, group by group. After each item, report what is left: "<total> left (<group>: <n>)".
-- Mark a finished spec item with ✅; never delete it. When every item in a spec is done, offer README additions, then delete the spec.
+- When every item in a spec is done, offer README additions, then delete the spec.
 
 ## WIP files
 
-- Never read a WIP file, except `WIP_<number>.spec.md` after Marijn gives its number.
-- When asked about WIP files, or to load one without a number, list each file as `<filename>: <first line>`, unnumbered. On a number, read `WIP/WIP_<number>.spec.md` and work through its items. Mark each item ✅ in the file as soon as it's done; that needs no "implement". When every item is done, offer to delete the file. Never renumber WIP files.
-- When `/handoff` runs while a WIP file exists, ask whether to write a new WIP file or update the existing one.
+- WIP files are in `Specs/WIP/`.
 
 ## NuGet check
 

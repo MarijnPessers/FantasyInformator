@@ -1,6 +1,7 @@
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Domain.Scoring;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -11,7 +12,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class FantasyScoresMapper : SleeperMapper<SleeperModels.Matchup, List<FantasyScore>>
 {
-    protected override List<FantasyScore> CreateCopy(SleeperModels.Matchup input)
+    protected override List<FantasyScore> Map(SleeperModels.Matchup input, MapContext context)
     {
         foreach (var playerId in input.PlayersPoints.Keys)
         {

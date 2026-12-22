@@ -14,4 +14,9 @@ internal static class NflTeamMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.NflTeamDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.NflTeam> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Nfl.NflTeamDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Nfl.NflTeam> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

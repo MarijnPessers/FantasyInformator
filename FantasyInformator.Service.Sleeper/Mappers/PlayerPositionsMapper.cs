@@ -1,5 +1,6 @@
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -11,7 +12,7 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 /// </summary>
 internal sealed class PlayerPositionsMapper : SleeperMapper<SleeperModels.Player, List<PlayerPosition>>
 {
-    protected override List<PlayerPosition> CreateCopy(SleeperModels.Player input)
+    protected override List<PlayerPosition> Map(SleeperModels.Player input, MapContext context)
     {
         var positionCodes = input.FantasyPositions.AsEnumerable();
 

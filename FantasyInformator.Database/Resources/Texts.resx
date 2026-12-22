@@ -20,4 +20,12 @@
     <value>The database isn't available.</value>
     <comment>Message of the error report when the wake-up call failed or timed out. --- DatabaseWakeUpService.cs</comment>
   </data>
+  <data name="ForeignKeysMissingHeader" xml:space="preserve">
+    <value>Import</value>
+    <comment>Header of the error report when imported data references unique keys that are missing from the database. --- EntityService.cs</comment>
+  </data>
+  <data name="ForeignKeysMissingMessage" xml:space="preserve">
+    <value>These referenced unique keys are missing from the database: {0}</value>
+    <comment>Message of the error report when imported data references unique keys that are missing from the database; {0} is each table with its missing unique keys, such as "NflTeamDb: STL". --- EntityService.cs</comment>
+  </data>
 </root>

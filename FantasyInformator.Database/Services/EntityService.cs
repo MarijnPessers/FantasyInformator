@@ -1,8 +1,13 @@
+using System.Globalization;
+using System.Text;
+using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models;
+using FantasyInformator.Database.Resources;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
 using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services;
 
@@ -13,8 +18,8 @@ public interface IEntityService<TModel>
     where TModel : BaseEntity
 {
     /// <summary>
-    /// Gets every <typeparamref name="TModel"/>, with its links to other models left null, or <see langword="null"/> when
-    /// the read fails.
+    /// Gets every <typeparamref name="TModel"/>, with its navigation properties left null, or <see langword="null"/>
+    /// when the read fails.
     /// </summary>
     Task<IEnumerable<TModel>?> GetAllAsync(CancellationToken cancellationToken);
 
@@ -37,10 +42,14 @@ public interface IEntityService<TModel>
 internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
-    IDatabaseModelComparer databaseModelComparer) : IEntityService<TModel>
+    IDatabaseModelComparer databaseModelComparer,
+    INoticeBoard noticeBoard) : IEntityService<TModel>
     where TModel : BaseEntity
     where TDatabaseModel : BaseEntityDb
 {
+    private static readonly CompositeFormat ForeignKeysMissingFormat =
+        CompositeFormat.Parse(Texts.ForeignKeysMissingMessage);
+
     /// <inheritdoc/>
     public virtual async Task<IEnumerable<TModel>?> GetAllAsync(CancellationToken cancellationToken) =>
         await GetAllStoredAsync(cancellationToken) is { } databaseModels ? Map(databaseModels) : null;
@@ -58,11 +67,34 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
             return false;
         }
 
-        SetTrackingStates(importedData.Data, existingDatabaseModels);
+        var keyMappings =
+            await databaseReadService.GetKeyMappingsAsync<TDatabaseModel>(cancellationToken);
+
+        if (keyMappings is null)
+        {
+            return false;
+        }
+
+        // map to db model
+        List<TDatabaseModel> importedDatabaseModels =
+        [
+            .. Map(importedData.Data, new EntityMapContext(keyMappings)),
+        ];
+
+        if (!ValidateForeignKeys(importedDatabaseModels, keyMappings))
+        {
+            return false;
+        }
+
+        DefineimportedDataToSave(
+            importedDatabaseModels,
+            existingDatabaseModels,
+            out var databaseModelsToAdd,
+            out var databaseModelsToUpdate);
 
         throw new NotImplementedException(
-            $"Steps 20 to 22: save {importedData.Data.Count(model => model.State is not TrackingState.Unchanged)} "
-            + $"new and changed models from {importedData.Timestamp:O}.");
+            $"Steps 20 to 22: add {databaseModelsToAdd.Count} and update "
+            + $"{databaseModelsToUpdate.Count} database models from {importedData.Timestamp:O}.");
     }
 
     /// <inheritdoc/>
@@ -92,37 +124,78 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     /// </summary>
     protected abstract IEnumerable<TDatabaseModel> Map(IEnumerable<TModel> models);
 
+    /// <summary>
+    /// Returns the database models copied from <paramref name="models"/>, with the foreign keys found in
+    /// <paramref name="context"/>.
+    /// </summary>
+    protected abstract IEnumerable<TDatabaseModel> Map(IEnumerable<TModel> models, EntityMapContext context);
+
     private Task<IEnumerable<TDatabaseModel>?> GetAllStoredAsync(CancellationToken cancellationToken) =>
         databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken);
 
     /// <summary>
-    /// Sets each of <paramref name="importedModels"/> to New, Pending or Unchanged by comparing it with the existing
-    /// database model that has the same unique key; a Pending one gets that database model's Id.
+    /// Pins an Error notice and returns false when a referenced unique key is missing from the database.
     /// </summary>
-    private void SetTrackingStates(
-        IReadOnlyList<TModel> importedModels,
-        IEnumerable<TDatabaseModel> existingDatabaseModels)
+    private bool ValidateForeignKeys(
+        List<TDatabaseModel> importedDatabaseModels,
+        IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
     {
-        List<TDatabaseModel> importedDatabaseModels = [.. Map(importedModels)];
-        var matchingDatabaseModels =
-            databaseModelComparer.FindExistingDatabaseModels(importedDatabaseModels, existingDatabaseModels);
+        var missingUniqueKeysByReferencedTable = databaseModelComparer.GetMissingUniqueKeysByReferencedTable(
+            importedDatabaseModels,
+            keyMappings);
 
-        for (var index = 0; index < importedModels.Count; index++)
+        if (missingUniqueKeysByReferencedTable.Count == 0)
         {
-            var importedModel = importedModels[index];
-            var existingDatabaseModel = matchingDatabaseModels[index];
+            return true;
+        }
+
+        var missingUniqueKeys = string.Join(
+            "; ",
+            missingUniqueKeysByReferencedTable.Select(pair => $"{pair.Key.Name}: {string.Join(", ", pair.Value)}"));
+
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ForeignKeysMissingHeader,
+            string.Format(CultureInfo.CurrentCulture, ForeignKeysMissingFormat, missingUniqueKeys),
+            ShowToUser: true,
+            null));
+
+        return false;
+    }
+
+    /// <summary>
+    /// Gives the new imported database models to add and the changed ones to update; unchanged ones are left out.
+    /// </summary>
+    private void DefineimportedDataToSave(
+        List<TDatabaseModel> importedDatabaseModels,
+        IEnumerable<TDatabaseModel> existingDatabaseModels,
+        out List<TDatabaseModel> databaseModelsToAdd,
+        out List<TDatabaseModel> databaseModelsToUpdate)
+    {
+        var existingDatabaseModelsByUniqueKey =
+            databaseModelComparer.CreateExistingDatabaseModelLookup(existingDatabaseModels);
+        databaseModelsToAdd = [];
+        databaseModelsToUpdate = [];
+
+        foreach (var importedDatabaseModel in importedDatabaseModels)
+        {
+            var existingDatabaseModel = databaseModelComparer.FindMatchingDatabaseModel(
+                importedDatabaseModel,
+                existingDatabaseModelsByUniqueKey);
 
             if (existingDatabaseModel is null)
             {
-                importedModel.State = TrackingState.New;
-                continue;
+                databaseModelsToAdd.Add(importedDatabaseModel);
             }
-
-            importedModel.Id = existingDatabaseModel.Id;
-            importedModel.State =
-                databaseModelComparer.HasSameValues(importedDatabaseModels[index], existingDatabaseModel)
-                    ? TrackingState.Unchanged
-                    : TrackingState.Pending;
+            else if (!databaseModelComparer.HasSameValues(importedDatabaseModel, existingDatabaseModel))
+            {
+                importedDatabaseModel.Id = existingDatabaseModel.Id;
+                databaseModelsToUpdate.Add(importedDatabaseModel);
+            }
+            else
+            {
+                // A database model with the same values as the stored one isn't saved.
+            }
         }
     }
 }

@@ -14,4 +14,9 @@ internal static class LeagueSlotDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.LeagueSlot> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.LeagueSlot> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.LeagueSlotDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

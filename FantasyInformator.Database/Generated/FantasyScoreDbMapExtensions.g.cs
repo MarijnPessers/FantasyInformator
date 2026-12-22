@@ -14,4 +14,9 @@ internal static class FantasyScoreDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Scoring.FantasyScore> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Scoring.FantasyScore> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Scoring.FantasyScoreDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

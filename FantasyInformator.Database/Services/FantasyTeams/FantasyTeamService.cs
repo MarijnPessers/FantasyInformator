@@ -1,6 +1,8 @@
+using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models.FantasyTeams;
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services.FantasyTeams;
 
@@ -12,9 +14,14 @@ public interface IFantasyTeamService : IEntityService<FantasyTeam>;
 internal class FantasyTeamService(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
-    IDatabaseModelComparer databaseModelComparer)
-    : EntityService<FantasyTeam, FantasyTeamDb>(databaseReadService, databaseWriteService, databaseModelComparer),
-        IFantasyTeamService
+    IDatabaseModelComparer databaseModelComparer,
+    INoticeBoard noticeBoard)
+    : EntityService<FantasyTeam, FantasyTeamDb>(
+        databaseReadService,
+        databaseWriteService,
+        databaseModelComparer,
+        noticeBoard),
+    IFantasyTeamService
 {
     /// <inheritdoc/>
     protected override IEnumerable<FantasyTeam> Map(IEnumerable<FantasyTeamDb> databaseModels) =>
@@ -23,4 +30,8 @@ internal class FantasyTeamService(
     /// <inheritdoc/>
     protected override IEnumerable<FantasyTeamDb> Map(IEnumerable<FantasyTeam> models) =>
         models.Map();
+
+    /// <inheritdoc/>
+    protected override IEnumerable<FantasyTeamDb> Map(IEnumerable<FantasyTeam> models, EntityMapContext context) =>
+        models.Map(context);
 }

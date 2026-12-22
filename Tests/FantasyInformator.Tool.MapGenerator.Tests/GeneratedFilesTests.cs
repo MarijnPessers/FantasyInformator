@@ -61,6 +61,21 @@ public class GeneratedFilesTests
     }
 
     /// <summary>
+    /// Checks that PlayerMapExtensions.g.cs has a Map method for a list of players inside a running mapping.
+    /// </summary>
+    [TestMethod]
+    public void Create_ShouldWriteMapMethodForListWithContext_WhenMapMethodIsGiven()
+    {
+        var result = GeneratedFiles.Create([_mapMethod], ExtensionsNamespace)["PlayerMapExtensions.g.cs"];
+
+        Assert.Contains(
+            "this global::System.Collections.Generic.IEnumerable<global::Shop.Domain.Players.Player> sources,",
+            result);
+        Assert.Contains("global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>", result);
+        Assert.Contains("Mapper.MapWithNavigationProperties(sources, context);", result);
+    }
+
+    /// <summary>
     /// Checks that MapExtensions.g.cs has the generic Map method that gives its copy through an out parameter.
     /// </summary>
     [TestMethod]

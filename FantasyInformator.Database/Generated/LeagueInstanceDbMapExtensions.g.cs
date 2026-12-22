@@ -14,4 +14,9 @@ internal static class LeagueInstanceDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Leagues.LeagueInstance> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Leagues.LeagueInstanceDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Leagues.LeagueInstance> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Leagues.LeagueInstanceDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

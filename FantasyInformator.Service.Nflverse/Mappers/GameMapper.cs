@@ -1,5 +1,6 @@
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Service.Nflverse.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using NflverseModels = FantasyInformator.Service.Nflverse.Services.Models;
 
 namespace FantasyInformator.Service.Nflverse.Mappers;
@@ -14,7 +15,7 @@ internal sealed class GameMapper : NflverseMapper<NflverseModels.Game, Game>
 
     private static readonly TimeZoneInfo EasternTimeZone = TimeZoneInfo.FindSystemTimeZoneById(EasternTimeZoneId);
 
-    protected override Game CreateCopy(NflverseModels.Game input)
+    protected override Game Map(NflverseModels.Game input, MapContext context)
     {
         ArgumentException.ThrowIfNullOrEmpty(input.HomeTeam);
         ArgumentException.ThrowIfNullOrEmpty(input.AwayTeam);

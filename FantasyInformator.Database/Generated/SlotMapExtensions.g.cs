@@ -14,4 +14,9 @@ internal static class SlotMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.SlotDb> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.Slot> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Lineups.SlotDb> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Lineups.Slot> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

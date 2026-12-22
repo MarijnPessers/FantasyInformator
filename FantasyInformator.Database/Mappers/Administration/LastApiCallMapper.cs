@@ -9,7 +9,7 @@ internal static class LastApiCallMapper
     {
         /// <summary>
         /// Copies this database model into a model, or returns null when there is none, without a context because it
-        /// has no tracking fields and no links.
+        /// has no tracking fields and no navigation properties.
         /// </summary>
         public AppAdministration.LastApiCall? Map() =>
             lastApiCall is null

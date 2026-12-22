@@ -6,16 +6,17 @@ using FantasyInformator.Shared.CustomExceptions;
 namespace FantasyInformator.Shared.Mappers.Support;
 
 /// <summary>
-/// Copies a model with its links within one mapping, and gives an original that comes up again its first copy, so links
-/// back don't loop forever.
+/// Copies a model with its navigation properties within one mapping, and gives an original that comes up again its
+/// first copy, so a navigation property that refers back doesn't loop forever.
 /// </summary>
 public abstract class MapContext
 {
     /// <summary>
-    /// The links of each pair of original and copy, per context class, so each pair's links are found only once.
+    /// The navigation properties of each pair of original and copy, per context class, so they're found only once.
     /// </summary>
-    private static readonly ConcurrentDictionary<(Type Context, Type Source, Type Target), IReadOnlyList<Link>> Links =
-        new();
+    private static readonly
+        ConcurrentDictionary<(Type Context, Type Source, Type Target), IReadOnlyList<NavigationProperty>>
+        NavigationProperties = new();
 
     /// <summary>
     /// Read as Find + MethodInfo: data about the method <see cref="MapperLookup.Find{TModel, TOtherModel}"/>.
@@ -30,9 +31,10 @@ public abstract class MapContext
     private readonly Dictionary<object, object> _mapped = [with(ReferenceEqualityComparer.Instance)];
 
     /// <summary>
-    /// Copies <paramref name="source"/> with all its links, or returns its copy when this mapping already copied it.
+    /// Copies <paramref name="source"/> with all its navigation properties, or returns its copy when this mapping
+    /// already copied it.
     /// </summary>
-    /// <param name="create">Makes the copy of the original, without its links.</param>
+    /// <param name="create">Makes the copy of the original, without its navigation properties.</param>
     public TTarget Map<TSource, TTarget>(TSource source, Func<TSource, TTarget> create)
         where TSource : notnull
         where TTarget : class
@@ -45,28 +47,29 @@ public abstract class MapContext
         var target = create(source);
         OnCopied(source, target);
 
-        // Keeps the copy before its links are filled, so a link back to this original finds it.
+        // Keeps the copy before its navigation properties are filled, so one that refers to this original finds it.
         _mapped[source] = target;
 
-        // Takes the links of TSource and TTarget from the field Links, and finds them on first use.
-        foreach (var link in Links.GetOrAdd(
+        // Takes the navigation properties from the field NavigationProperties, and finds them on first use.
+        foreach (var navigationProperty in NavigationProperties.GetOrAdd(
             (GetType(), typeof(TSource), typeof(TTarget)),
-            key => FindLinks(key.Source, key.Target)))
+            key => FindNavigationProperties(key.Source, key.Target)))
         {
-            link.Fill(source, target, this);
+            navigationProperty.Fill(source, target, this);
         }
 
         return target;
     }
 
     /// <summary>
-    /// Returns true when a property that holds <paramref name="type"/>, or a list of it, is a link copied with its own
-    /// mapper.
+    /// Returns true when a property that holds <paramref name="type"/>, or a list of it, is a navigation property
+    /// copied with its own mapper.
     /// </summary>
-    protected abstract bool IsLink(Type type);
+    protected abstract bool IsNavigationProperty(Type type);
 
     /// <summary>
-    /// Runs right after a copy is made, before its links are filled, to set what every copy gets besides its own fields.
+    /// Runs right after a copy is made, before its navigation properties are filled, to set what every copy gets
+    /// besides its own fields.
     /// </summary>
     protected virtual void OnCopied(object source, object target)
     {
@@ -74,19 +77,27 @@ public abstract class MapContext
     }
 
     /// <summary>
-    /// Returns the links of <paramref name="targetType"/>, each with the mapper that copies it, and throws when
-    /// <paramref name="sourceType"/> has no property with the name of a link.
+    /// Puts a copied model in its navigation property.
     /// </summary>
-    private List<Link> FindLinks(Type sourceType, Type targetType)
+    protected virtual void FillNavigationProperty(object target, PropertyInfo navigationProperty, object modelCopy) =>
+        navigationProperty.SetValue(target, modelCopy);
+
+    /// <summary>
+    /// Returns the navigation properties of <paramref name="targetType"/>, each with the mapper that copies it, and
+    /// throws when <paramref name="sourceType"/> has no property with the name of one.
+    /// </summary>
+    private List<NavigationProperty> FindNavigationProperties(Type sourceType, Type targetType)
     {
-        var links = new List<Link>();
+        var navigationProperties = new List<NavigationProperty>();
 
         foreach (var targetProperty in targetType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             var isList = IsList(targetProperty.PropertyType);
-            var targetLinkType = isList ? targetProperty.PropertyType.GetGenericArguments()[0] : targetProperty.PropertyType;
+            var targetNavigationType = isList
+                ? targetProperty.PropertyType.GetGenericArguments()[0]
+                : targetProperty.PropertyType;
 
-            if (!IsLink(targetLinkType))
+            if (!IsNavigationProperty(targetNavigationType))
             {
                 continue;
             }
@@ -97,29 +108,30 @@ public abstract class MapContext
                     sourceType,
                     targetType,
                     targetProperty.Name);
-            var sourceLinkType = isList ? sourceProperty.PropertyType.GetGenericArguments()[0] : sourceProperty.PropertyType;
+            var sourceNavigationType = isList
+                ? sourceProperty.PropertyType.GetGenericArguments()[0]
+                : sourceProperty.PropertyType;
 
             var mapper = FindMethodInfo
-                .MakeGenericMethod(sourceLinkType, targetLinkType)
+                .MakeGenericMethod(sourceNavigationType, targetNavigationType)
                 .CreateDelegate<Func<Assembly, IMapper>>()(GetType().Assembly);
-            links.Add(new Link(sourceProperty, targetProperty, mapper, isList));
+            navigationProperties.Add(new NavigationProperty(sourceProperty, targetProperty, mapper, isList));
         }
 
-        return links;
+        return navigationProperties;
     }
 
     private static bool IsList(Type type) =>
         type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>);
 
     /// <summary>
-    /// One link of a pair: the property of the original, the property of the copy, the mapper that copies what it
-    /// holds, and whether it holds a list.
+    /// A property that holds a model or a list of models, with the mapper that copies them from original to copy.
     /// </summary>
-    private sealed record Link(PropertyInfo Source, PropertyInfo Target, IMapper Mapper, bool HoldsList)
+    private sealed record NavigationProperty(PropertyInfo Source, PropertyInfo Target, IMapper Mapper, bool HoldsList)
     {
         /// <summary>
-        /// Fills this link of <paramref name="target"/> from the same link of <paramref name="source"/>, and leaves it
-        /// null when that one is null.
+        /// Fills this navigation property of <paramref name="target"/> from the same one of <paramref name="source"/>,
+        /// and leaves it null when that one is null.
         /// </summary>
         public void Fill(object source, object target, MapContext context)
         {
@@ -132,7 +144,7 @@ public abstract class MapContext
 
             if (!HoldsList)
             {
-                Target.SetValue(target, Mapper.Map(value, context));
+                context.FillNavigationProperty(target, Target, Mapper.Map(value, context));
                 return;
             }
 

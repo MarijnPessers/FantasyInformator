@@ -13,7 +13,7 @@ public class LastApiCallMapperTests
     /// Checks that every field of a <see cref="LastApiCallDb"/> is copied.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldMapAllFieldsAndLinks_WhenDatabaseModelIsGiven()
+    public void Map_ShouldMapAllFieldsAndNavigationProperties_WhenDatabaseModelIsGiven()
     {
         var lastApiCall = SourceFactory.Create<LastApiCallDb>();
 

@@ -6,7 +6,7 @@ namespace FantasyInformator.Database.Mappers.Lineups;
 
 internal sealed class SlotMapper : EntityMapper<Slot, SlotDb>
 {
-    protected override Slot CreateCopy(SlotDb source) =>
+    protected override Slot Map(SlotDb source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,
@@ -14,7 +14,7 @@ internal sealed class SlotMapper : EntityMapper<Slot, SlotDb>
             Abbreviation = source.Abbreviation,
         };
 
-    protected override SlotDb CreateCopy(Slot source) =>
+    protected override SlotDb Map(Slot source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,

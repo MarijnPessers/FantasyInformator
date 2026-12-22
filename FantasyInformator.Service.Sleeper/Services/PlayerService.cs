@@ -13,7 +13,7 @@ using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 namespace FantasyInformator.Service.Sleeper.Services;
 
 /// <summary>
-/// Gets players with their player positions from Sleeper, with links that hold only their key.
+/// Gets players with their player positions from Sleeper, with navigation properties that hold only their key.
 /// </summary>
 public interface IPlayerService
 {

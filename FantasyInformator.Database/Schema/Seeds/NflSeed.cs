@@ -3,7 +3,7 @@ using FantasyInformator.Database.Models.Nfl;
 namespace FantasyInformator.Database.Schema.Seeds;
 
 /// <summary>
-/// The 32 NFL teams, with the Sleeper team code as their external id.
+/// The 32 NFL teams, each with its external id.
 /// </summary>
 internal static class NflSeed
 {

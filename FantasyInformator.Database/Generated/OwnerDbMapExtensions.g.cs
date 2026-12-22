@@ -14,4 +14,9 @@ internal static class OwnerDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.Owner> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.FantasyTeams.Owner> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.FantasyTeams.OwnerDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

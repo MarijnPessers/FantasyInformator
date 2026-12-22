@@ -6,14 +6,14 @@ namespace FantasyInformator.Database.Mappers.FantasyTeams;
 
 internal sealed class OwnerMapper : EntityMapper<Owner, OwnerDb>
 {
-    protected override Owner CreateCopy(OwnerDb source) =>
+    protected override Owner Map(OwnerDb source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,
             Name = source.Name,
         };
 
-    protected override OwnerDb CreateCopy(Owner source) =>
+    protected override OwnerDb Map(Owner source, EntityMapContext context) =>
         new()
         {
             ExternalId = source.ExternalId,

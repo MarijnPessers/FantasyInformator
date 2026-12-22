@@ -2,6 +2,7 @@ using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Domain.Lineups;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Mappers.Support;
+using FantasyInformator.Shared.Mappers.Support;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Mappers;
@@ -14,8 +15,9 @@ namespace FantasyInformator.Service.Sleeper.Mappers;
 internal sealed class RosteredPlayersMapper
     : SleeperMapper<(SleeperModels.Roster Roster, IReadOnlyList<string> RosterPositions), List<RosteredPlayer>>
 {
-    protected override List<RosteredPlayer> CreateCopy(
-        (SleeperModels.Roster Roster, IReadOnlyList<string> RosterPositions) input)
+    protected override List<RosteredPlayer> Map(
+        (SleeperModels.Roster Roster, IReadOnlyList<string> RosterPositions) input,
+        MapContext context)
     {
         var (roster, rosterPositions) = input;
 

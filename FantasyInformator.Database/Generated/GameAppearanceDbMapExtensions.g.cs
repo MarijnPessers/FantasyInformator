@@ -14,4 +14,9 @@ internal static class GameAppearanceDbMapExtensions
     public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.GameAppearance> Map(
         this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.GameAppearanceDb> sources) =>
         Mapper.Map(sources);
+
+    public static global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Domain.Players.GameAppearance> Map(
+        this global::System.Collections.Generic.IEnumerable<global::FantasyInformator.Database.Models.Players.GameAppearanceDb> sources,
+        global::FantasyInformator.Shared.Mappers.Support.MapContext context) =>
+        Mapper.MapWithNavigationProperties(sources, context);
 }

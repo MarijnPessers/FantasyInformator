@@ -4,6 +4,7 @@ using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Domain.Players;
 using FantasyInformator.Shared.Database;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using NSubstitute;
 
 namespace FantasyInformator.Database.Tests.Services;
@@ -30,7 +31,8 @@ public sealed class EntityServiceTests(TestContext testContext)
         _service = new PlayerService(
             _databaseReadService,
             _databaseWriteService,
-            Substitute.For<IDatabaseModelComparer>());
+            Substitute.For<IDatabaseModelComparer>(),
+            Substitute.For<INoticeBoard>());
     }
 
     /// <summary>
