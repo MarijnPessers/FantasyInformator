@@ -96,12 +96,12 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ Logic calls `SaveAllAsync` on the Database `IPlayerService`.
 17. ✅ The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
 18. ✅ It reads all existing records of that model.
-19. It maps the received models to database models, foreign keys included. Per database model it finds the stored one with the same unique key, and puts it in `databaseModelsToAdd` (none stored), `databaseModelsToUpdate` (different values; it gets the stored `Id`) or nowhere (same values). The models get no tracking state; nothing is deleted.
+19. ✅ It maps the received models to database models, foreign keys included. Per database model it finds the stored one with the same unique key, and puts it in `databaseModelsToAdd` (none stored), `databaseModelsToUpdate` (different values; it gets the stored `Id`) or nowhere (same values). The models get no tracking state; nothing is deleted.
     A referenced entry that isn't found, such as NFL team `"KC"`: an Error notice naming it, the save stops with `false`, the file stays.
     - ✅ `EntityMapContext` holds the foreign keys by unique key of referenced tables (such as `typeof(NflTeamDb)` → `"KC"` → its `Id`), handed in before mapping; a mapper reads them with `TryFindId`. Nothing calls it yet.
     - ✅ Each mapper's own `Map` (was `CreateCopy`) gets the context; `EntityMapper` hands it on as `EntityMapContext`. The base classes' public `Map(x, context)` is now `MapWithNavigationProperties`.
     - ✅ MapGenerator writes a `.Map(context)` for a list (`GeneratedFiles.cs`); `PlayerService`, `FantasyTeamService` and `OwnerService` use it
-    - `PlayerMapper` sets `CurrentNflTeamId`; `MapContext` skips a navigation property whose Id is found
+    - ✅ `PlayerMapper` sets `CurrentNflTeamId`; `MapContext` skips a navigation property whose Id is found
     - ✅ `EntityService` loads the NFL teams before mapping (replaces `LoadForeignKeysAsync`)
     - ✅ `DatabaseModelComparer` finds the stored database model by unique key (replaces `FindExistingDatabaseModels`)
     - ✅ `EntityService` puts each database model in its list (replaces `SetTrackingStates`)

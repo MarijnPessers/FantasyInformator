@@ -16,6 +16,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | `persistent/serilog.spec.md` | Serilog, how it works and how we use it: version, where to look, registering, settings, console sink. | Before any answer about Serilog; read all of it. |
 | `persistent/sleeper.spec.md` | The Sleeper API (not the site's style): per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Sleeper's API, its calls or its fields; read all of it. |
 | `persistent/style.spec.md` | The style of the Sleeper beta site, which our site copies: colors (light and dark), fonts, type scale, buttons, shape, and what isn't known yet. | Before any styling work: colors, fonts, spacing, layout or components. |
+| `persistent/terminology.spec.md` | Terminology: each term with its meaning. | Before naming or describing anything, in code or chat. |
 | `persistent/timewarp-state.spec.md` | TimeWarp.State and TimeWarp.Mediator, how they work and how we use them: version, where to look, registering, pipelines, states, actions and handlers, behaviors, copying and locking states, analyzers, tracing, Blazor, other packages, Redux DevTools. | Before any answer about TimeWarp.State; read all of it. |
 
 ## Keeping the specs up to date
@@ -35,6 +36,10 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 ## NuGet check
 
 - If `persistent/nugetcheck.spec.md` is missing, or its last-check date is 14 or more days ago, look up every prerelease NuGet package (a version with a suffix like `-beta`, `-preview` or `-rc`). Suggest an update for each one that has a newer stable version. Then write today's date in the file; that needs no "implement".
+
+## Terminology
+
+- Never choose a term: use `persistent/terminology.spec.md`, or ask Marijn and add the answer.
 
 ## TimeWarp.State
 
