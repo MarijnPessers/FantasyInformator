@@ -25,6 +25,8 @@ public class DatabaseServiceCollectionExtensionsTests
     [DataRow(typeof(IDatabaseReadService), typeof(DatabaseReadService))]
     [DataRow(typeof(IDatabaseWakeUpService), typeof(DatabaseWakeUpService))]
     [DataRow(typeof(ILastApiCallService), typeof(LastApiCallService))]
+    [DataRow(typeof(IImportedDataWriteService), typeof(ImportedDataWriteService))]
+    [DataRow(typeof(IImportedDataService), typeof(ImportedDataService))]
     [DataRow(typeof(IFantasyTeamService), typeof(FantasyTeamService))]
     [DataRow(typeof(IOwnerService), typeof(OwnerService))]
     [DataRow(typeof(IPlayerService), typeof(PlayerService))]

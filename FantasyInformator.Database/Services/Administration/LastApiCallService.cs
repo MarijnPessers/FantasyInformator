@@ -19,13 +19,14 @@ public interface ILastApiCallService
     Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Saves the last-call time of a caller name in the database, and returns true when it's saved.
+    /// Saves the last-call time of a caller name in the database and in the limited-call register, and returns true when
+    /// both have it.
     /// </summary>
     Task<bool> SaveAsync(string callerName, DateTime calledAtUtc, CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Loads last-call times from the database into the limited-call register, and saves them in the database.
+/// Loads last-call times from the database into the limited-call register, and saves them in both.
 /// </summary>
 internal class LastApiCallService(
     IDbContextFactory<FantasyInformatorDbContext> contextFactory,
@@ -70,7 +71,7 @@ internal class LastApiCallService(
 
             _ = await context.SaveChangesAsync(token);
 
-            return true;
+            return limitedCallRegister.SetLastCallTime(callerName, calledAtUtc);
         }
     }
 

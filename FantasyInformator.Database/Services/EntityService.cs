@@ -1,16 +1,9 @@
-using System.Globalization;
-using System.Text;
-using System.Transactions;
 using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models;
-using FantasyInformator.Database.Resources;
-using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain;
 using FantasyInformator.Domain.Enums;
 using FantasyInformator.Shared.Database;
 using FantasyInformator.Shared.ExternalData;
-using FantasyInformator.Shared.SessionRecords.LimitedCalls;
-using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services;
 
@@ -45,51 +38,25 @@ public interface IEntityService<TModel>
 internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
-    IDatabaseModelComparer databaseModelComparer,
-    ILastApiCallService lastApiCallService,
-    ILimitedCallRegister limitedCallRegister,
-    INoticeBoard noticeBoard) : IEntityService<TModel>
+    IImportedDataService importedDataService) : IEntityService<TModel>
     where TModel : BaseEntity
     where TDatabaseModel : BaseEntityDb
 {
-    private static readonly CompositeFormat ForeignKeysMissingFormat =
-        CompositeFormat.Parse(Texts.ForeignKeysMissingMessage);
-
-    private static readonly CompositeFormat ImportNotSavedFormat =
-        CompositeFormat.Parse(Texts.ImportNotSavedMessage);
-
     /// <inheritdoc/>
     public virtual async Task<IEnumerable<TModel>?> GetAllAsync(CancellationToken cancellationToken) =>
-        await GetAllStoredAsync(cancellationToken) is { } databaseModels ? Map(databaseModels) : null;
+        await databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken) is { } databaseModels
+            ? Map(databaseModels)
+            : null;
 
     /// <inheritdoc/>
-    public async Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken)
-    {
-        if (importedData.CallerName is null)
-        {
-            return await SaveAllAsync(importedData.Data, cancellationToken);
-        }
-
-        if (await GetAllStoredAsync(cancellationToken) is not { } existingDatabaseModels
-            || await CreateImportedDatabaseModelsAsync(importedData.Data, cancellationToken)
-                is not { } importedDatabaseModels)
-        {
-            return false;
-        }
-
-        DefineimportedDataToSave(
-            importedDatabaseModels,
-            existingDatabaseModels,
-            out var databaseModelsToAdd,
-            out var databaseModelsToUpdate);
-
-        return await SaveInTransactionAsync(
-            databaseModelsToAdd,
-            databaseModelsToUpdate,
-            importedData.CallerName,
-            importedData.Timestamp,
-            cancellationToken);
-    }
+    public Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken) =>
+        importedData.CallerName is { } callerName
+            ? importedDataService.SaveAllAsync(
+                context => Map(importedData.Data, context),
+                callerName,
+                importedData.Timestamp,
+                cancellationToken)
+            : SaveAllAsync(importedData.Data, cancellationToken);
 
     /// <inheritdoc/>
     public Task<bool> SaveAllAsync(IEnumerable<TModel> models, CancellationToken cancellationToken)
@@ -123,138 +90,4 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     /// <paramref name="context"/>.
     /// </summary>
     protected abstract IEnumerable<TDatabaseModel> Map(IEnumerable<TModel> models, EntityMapContext context);
-
-    private Task<IEnumerable<TDatabaseModel>?> GetAllStoredAsync(CancellationToken cancellationToken) =>
-        databaseReadService.GetAllAsync<TDatabaseModel>(cancellationToken);
-
-    /// <summary>
-    /// Maps the imported models to database models, or returns null when that fails.
-    /// </summary>
-    private async Task<List<TDatabaseModel>?> CreateImportedDatabaseModelsAsync(
-        IReadOnlyList<TModel> importedModels,
-        CancellationToken cancellationToken)
-    {
-        var keyMappings = await databaseReadService.GetKeyMappingsAsync<TDatabaseModel>(cancellationToken);
-
-        if (keyMappings is null)
-        {
-            return null;
-        }
-
-        List<TDatabaseModel> importedDatabaseModels = [.. Map(importedModels, new EntityMapContext(keyMappings))];
-
-        return ValidateForeignKeys(importedDatabaseModels, keyMappings) ? importedDatabaseModels : null;
-    }
-
-    /// <summary>
-    /// Gives the new imported database models to add and the changed ones to update; unchanged ones are left out.
-    /// </summary>
-    private void DefineimportedDataToSave(
-        List<TDatabaseModel> importedDatabaseModels,
-        IEnumerable<TDatabaseModel> existingDatabaseModels,
-        out List<TDatabaseModel> databaseModelsToAdd,
-        out List<TDatabaseModel> databaseModelsToUpdate)
-    {
-        var existingDatabaseModelsByUniqueKey =
-            databaseModelComparer.CreateExistingDatabaseModelLookup(existingDatabaseModels);
-        databaseModelsToAdd = [];
-        databaseModelsToUpdate = [];
-
-        foreach (var importedDatabaseModel in importedDatabaseModels)
-        {
-            var existingDatabaseModel = databaseModelComparer.FindMatchingDatabaseModel(
-                importedDatabaseModel,
-                existingDatabaseModelsByUniqueKey);
-
-            if (existingDatabaseModel is null)
-            {
-                databaseModelsToAdd.Add(importedDatabaseModel);
-            }
-            else if (!databaseModelComparer.HasSameValues(importedDatabaseModel, existingDatabaseModel))
-            {
-                importedDatabaseModel.Id = existingDatabaseModel.Id;
-                databaseModelsToUpdate.Add(importedDatabaseModel);
-            }
-            else
-            {
-                // A database model with the same values as the stored one isn't saved.
-            }
-        }
-    }
-
-    /// <summary>
-    /// Saves the records and the last-call time, also in the limited-call register, in one transaction.
-    /// </summary>
-    private async Task<bool> SaveInTransactionAsync(
-        List<TDatabaseModel> databaseModelsToAdd,
-        List<TDatabaseModel> databaseModelsToUpdate,
-        string callerName,
-        DateTime calledAtUtc,
-        CancellationToken cancellationToken)
-    {
-        using var transaction = new TransactionScope(
-            TransactionScopeOption.Required,
-            TransactionManager.MaximumTimeout,
-            TransactionScopeAsyncFlowOption.Enabled);
-
-        var isSaved = await databaseWriteService.SaveAllAsync(
-                databaseModelsToAdd,
-                databaseModelsToUpdate,
-                [],
-                cancellationToken)
-            && await lastApiCallService.SaveAsync(callerName, calledAtUtc, cancellationToken)
-            && limitedCallRegister.SetLastCallTime(callerName, calledAtUtc);
-
-        if (isSaved)
-        {
-            transaction.Complete();
-        }
-        else
-        {
-            PinImportNotSaved(callerName);
-        }
-
-        return isSaved;
-    }
-
-    /// <summary>
-    /// Pins an Error notice and returns false when a referenced unique key is missing from the database.
-    /// </summary>
-    private bool ValidateForeignKeys(
-        List<TDatabaseModel> importedDatabaseModels,
-        IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
-    {
-        var missingUniqueKeysByReferencedTable = databaseModelComparer.GetMissingUniqueKeysByReferencedTable(
-            importedDatabaseModels,
-            keyMappings);
-
-        if (missingUniqueKeysByReferencedTable.Count == 0)
-        {
-            return true;
-        }
-
-        var missingUniqueKeys = string.Join(
-            "; ",
-            missingUniqueKeysByReferencedTable.Select(pair => $"{pair.Key.Name}: {string.Join(", ", pair.Value)}"));
-
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.ForeignKeysMissingHeader,
-            string.Format(CultureInfo.CurrentCulture, ForeignKeysMissingFormat, missingUniqueKeys),
-            ShowToUser: true,
-            null));
-
-        return false;
-    }
-
-    /// <summary>
-    /// Pins an Error notice that the imported data isn't saved.
-    /// </summary>
-    private void PinImportNotSaved(string callerName) =>
-        noticeBoard.Pin(new Notice(
-            NoticeLevel.Error,
-            Texts.ImportNotSavedHeader,
-            string.Format(CultureInfo.CurrentCulture, ImportNotSavedFormat, callerName),
-            ShowToUser: true,
-            null));
 }

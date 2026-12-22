@@ -1,9 +1,13 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Reflection;
+using System.Text;
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models;
+using FantasyInformator.Database.Resources;
 using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.Database.Helpers;
+using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -37,9 +41,9 @@ internal interface IDatabaseModelComparer
         where TDatabaseModel : BaseEntityDb;
 
     /// <summary>
-    /// Returns the referenced unique keys that are missing from the database.
+    /// Pins an Error notice and returns false when a referenced unique key is missing from the database.
     /// </summary>
-    Dictionary<Type, List<string>> GetMissingUniqueKeysByReferencedTable<TDatabaseModel>(
+    bool ValidateForeignKeys<TDatabaseModel>(
         IEnumerable<TDatabaseModel> databaseModels,
         IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
         where TDatabaseModel : BaseEntityDb;
@@ -48,9 +52,13 @@ internal interface IDatabaseModelComparer
 /// <summary>
 /// Compares database models by the columns EF knows for their table.
 /// </summary>
-internal sealed class DatabaseModelComparer(IDbContextFactory<FantasyInformatorDbContext> contextFactory)
-    : IDatabaseModelComparer
+internal sealed class DatabaseModelComparer(
+    IDbContextFactory<FantasyInformatorDbContext> contextFactory,
+    INoticeBoard noticeBoard) : IDatabaseModelComparer
 {
+    private static readonly CompositeFormat ForeignKeysMissingFormat =
+        CompositeFormat.Parse(Texts.ForeignKeysMissingMessage);
+
     private readonly Lazy<IModel> _model = new(() =>
     {
         using var context = contextFactory.CreateDbContext();
@@ -94,37 +102,30 @@ internal sealed class DatabaseModelComparer(IDbContextFactory<FantasyInformatorD
             .TrueForAll(property => Equals(property.GetValue(databaseModel), property.GetValue(otherDatabaseModel)));
 
     /// <inheritdoc/>
-    public Dictionary<Type, List<string>> GetMissingUniqueKeysByReferencedTable<TDatabaseModel>(
+    public bool ValidateForeignKeys<TDatabaseModel>(
         IEnumerable<TDatabaseModel> databaseModels,
         IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
         where TDatabaseModel : BaseEntityDb
     {
-        Dictionary<Type, List<string>> missingUniqueKeysByReferencedTable = [];
-        var navigationProperties = FindEntityType(typeof(TDatabaseModel))
-            .GetNavigations()
-            .Where(navigation => navigation.IsOnDependent && !navigation.IsCollection);
+        var missingUniqueKeysByReferencedTable = GetMissingUniqueKeysByReferencedTable(databaseModels, keyMappings);
 
-        foreach (var navigationProperty in navigationProperties)
+        if (missingUniqueKeysByReferencedTable.Count == 0)
         {
-            var referencedTable = navigationProperty.TargetEntityType.ClrType;
-            var uniqueKeyProperties = FindUniqueKeyProperties(referencedTable);
-            List<string> missingUniqueKeys =
-            [
-                .. databaseModels
-                    .Select(databaseModel => navigationProperty.PropertyInfo!.GetValue(databaseModel))
-                    .OfType<object>()
-                    .Select(referencedDatabaseModel => GetUniqueKey(referencedDatabaseModel, uniqueKeyProperties))
-                    .Where(uniqueKey => !keyMappings[referencedTable].ContainsKey(uniqueKey))
-                    .Distinct(),
-            ];
-
-            if (missingUniqueKeys.Count > 0)
-            {
-                missingUniqueKeysByReferencedTable[referencedTable] = missingUniqueKeys;
-            }
+            return true;
         }
 
-        return missingUniqueKeysByReferencedTable;
+        var missingUniqueKeys = string.Join(
+            "; ",
+            missingUniqueKeysByReferencedTable.Select(pair => $"{pair.Key.Name}: {string.Join(", ", pair.Value)}"));
+
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ForeignKeysMissingHeader,
+            string.Format(CultureInfo.CurrentCulture, ForeignKeysMissingFormat, missingUniqueKeys),
+            ShowToUser: true,
+            null));
+
+        return false;
     }
 
     /// <summary>
@@ -161,6 +162,42 @@ internal sealed class DatabaseModelComparer(IDbContextFactory<FantasyInformatorD
                     .Where(ShouldCompareColumn)
                     .Select(property => property.PropertyInfo!),
             ]);
+
+    /// <summary>
+    /// Returns the referenced unique keys that are missing from the database.
+    /// </summary>
+    private Dictionary<Type, List<string>> GetMissingUniqueKeysByReferencedTable<TDatabaseModel>(
+        IEnumerable<TDatabaseModel> databaseModels,
+        IReadOnlyDictionary<Type, IReadOnlyDictionary<string, Guid>> keyMappings)
+        where TDatabaseModel : BaseEntityDb
+    {
+        Dictionary<Type, List<string>> missingUniqueKeysByReferencedTable = [];
+        var navigationProperties = FindEntityType(typeof(TDatabaseModel))
+            .GetNavigations()
+            .Where(navigation => navigation.IsOnDependent && !navigation.IsCollection);
+
+        foreach (var navigationProperty in navigationProperties)
+        {
+            var referencedTable = navigationProperty.TargetEntityType.ClrType;
+            var uniqueKeyProperties = FindUniqueKeyProperties(referencedTable);
+            List<string> missingUniqueKeys =
+            [
+                .. databaseModels
+                    .Select(databaseModel => navigationProperty.PropertyInfo!.GetValue(databaseModel))
+                    .OfType<object>()
+                    .Select(referencedDatabaseModel => GetUniqueKey(referencedDatabaseModel, uniqueKeyProperties))
+                    .Where(uniqueKey => !keyMappings[referencedTable].ContainsKey(uniqueKey))
+                    .Distinct(),
+            ];
+
+            if (missingUniqueKeys.Count > 0)
+            {
+                missingUniqueKeysByReferencedTable[referencedTable] = missingUniqueKeys;
+            }
+        }
+
+        return missingUniqueKeysByReferencedTable;
+    }
 
     private IEntityType FindEntityType(Type databaseModelType) =>
         _model.Value.FindEntityType(databaseModelType)

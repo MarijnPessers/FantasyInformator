@@ -147,6 +147,48 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
     }
 
+    /// <summary>
+    /// Checks that a saved last-call time also goes into the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAsync_ShouldSetTheSavedTime_WhenTheTimeIsSaved()
+    {
+        var service = CreateService(_contextFactory);
+
+        var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+        _ = _limitedCallRegister.Received(1).SetLastCallTime(CallerName, MondayUtc);
+    }
+
+    /// <summary>
+    /// Checks that a limited-call register that doesn't take the time gives false.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAsync_ShouldReturnFalse_WhenTheLastCallTimeIsNotSet()
+    {
+        _ = _limitedCallRegister.SetLastCallTime(default!, default).ReturnsForAnyArgs(false);
+        var service = CreateService(_contextFactory);
+
+        var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+    }
+
+    /// <summary>
+    /// Checks that an error from the database gives false and puts no time into the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAsync_ShouldReturnFalseAndSetNoTime_WhenTheDatabaseGivesAnError()
+    {
+        var service = CreateService(new ThrowingContextFactory());
+
+        var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _ = _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
+    }
+
     private async Task AddLastApiCallAsync(DateTime calledAtUtc)
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);

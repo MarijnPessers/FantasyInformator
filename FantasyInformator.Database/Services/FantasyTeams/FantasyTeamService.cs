@@ -1,10 +1,7 @@
 using FantasyInformator.Database.Mappers.Support;
 using FantasyInformator.Database.Models.FantasyTeams;
-using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain.FantasyTeams;
 using FantasyInformator.Shared.Database;
-using FantasyInformator.Shared.SessionRecords.LimitedCalls;
-using FantasyInformator.Shared.SessionRecords.Notices;
 
 namespace FantasyInformator.Database.Services.FantasyTeams;
 
@@ -16,17 +13,8 @@ public interface IFantasyTeamService : IEntityService<FantasyTeam>;
 internal class FantasyTeamService(
     IDatabaseReadService databaseReadService,
     IDatabaseWriteService databaseWriteService,
-    IDatabaseModelComparer databaseModelComparer,
-    ILastApiCallService lastApiCallService,
-    ILimitedCallRegister limitedCallRegister,
-    INoticeBoard noticeBoard)
-    : EntityService<FantasyTeam, FantasyTeamDb>(
-        databaseReadService,
-        databaseWriteService,
-        databaseModelComparer,
-        lastApiCallService,
-        limitedCallRegister,
-        noticeBoard),
+    IImportedDataService importedDataService)
+    : EntityService<FantasyTeam, FantasyTeamDb>(databaseReadService, databaseWriteService, importedDataService),
     IFantasyTeamService
 {
     /// <inheritdoc/>

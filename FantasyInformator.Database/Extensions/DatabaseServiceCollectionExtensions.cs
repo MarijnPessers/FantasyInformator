@@ -47,6 +47,8 @@ public static class DatabaseServiceCollectionExtensions
             _ = services.AddScoped<IDatabaseModelComparer, DatabaseModelComparer>();
             _ = services.AddScoped<IDatabaseWakeUpService, DatabaseWakeUpService>();
             _ = services.AddScoped<ILastApiCallService, LastApiCallService>();
+            _ = services.AddScoped<IImportedDataWriteService, ImportedDataWriteService>();
+            _ = services.AddScoped<IImportedDataService, ImportedDataService>();
             _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();
             _ = services.AddScoped<IOwnerService, OwnerService>();
             _ = services.AddScoped<IPlayerService, PlayerService>();

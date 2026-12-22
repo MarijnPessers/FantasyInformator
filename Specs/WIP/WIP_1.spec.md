@@ -102,20 +102,20 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ Each mapper's own `Map` (was `CreateCopy`) gets the context; `EntityMapper` hands it on as `EntityMapContext`. The base classes' public `Map(x, context)` is now `MapWithNavigationProperties`.
     - ✅ MapGenerator writes a `.Map(context)` for a list (`GeneratedFiles.cs`); `PlayerService`, `FantasyTeamService` and `OwnerService` use it
     - ✅ `PlayerMapper` sets `CurrentNflTeamId`; `MapContext` skips a navigation property whose Id is found
-    - ✅ `EntityService` loads the NFL teams before mapping (replaces `LoadForeignKeysAsync`)
+    - ✅ `ImportedDataService` loads the NFL teams before mapping (replaces `LoadForeignKeysAsync`)
     - ✅ `DatabaseModelComparer` finds the stored database model by unique key (replaces `FindExistingDatabaseModels`)
-    - ✅ `EntityService` puts each database model in its list (replaces `SetTrackingStates`)
-    - ✅ `ValidateForeignKeys` pins an Error notice with the missing unique keys, and the save stops with `false`
+    - ✅ `ImportedDataService` puts each database model in its list (replaces `SetTrackingStates`)
+    - ✅ `DatabaseModelComparer.ValidateForeignKeys` pins an Error notice with the missing unique keys, and the save stops with `false`
 20. ✅ It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction:
     - ✅ Saving the `LastApiCall` time: `LastApiCallService.SaveAsync` (Database)
-    - ✅ The transaction: `EntityService.SaveInTransactionAsync` (Database)
+    - ✅ The transaction: `ImportedDataWriteService.SaveAllAsync` (Database)
     - ✅ The method returns `true`: commit
     - ✅ The method returns `false` or throws: revert everything
 21. ✅ Just before the commit, inside the transaction, it puts the timestamp in the Shared object. When that fails: everything is reverted, and the Error notices of step 22. When the commit itself fails, the Shared object keeps the new timestamp.
-    - ✅ `EntityService.SaveInTransactionAsync` (Database)
+    - ✅ `LastApiCallService.SaveAsync` (Database)
 22. ✅ The Database returns `true` to Logic. It knows nothing of the file. When the save fails: a notice for what failed (the data, the last-call time or the Shared object), then an Error notice that the save did not work. Logic returns `false`, the file stays, the timestamp is not updated.
     - ✅ What failed: `ExternalCallHandler` (Shared) for both saves, `LimitedCallRegister.SetLastCallTime` (State) for the Shared object
-    - ✅ The save did not work: `EntityService.PinImportNotSaved` (Database)
+    - ✅ The save did not work: `ImportedDataWriteService.PinImportNotSaved` (Database)
 
 #### Cleanup
 
