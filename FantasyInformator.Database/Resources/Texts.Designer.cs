@@ -95,5 +95,23 @@ namespace FantasyInformator.Database.Resources {
                 return ResourceManager.GetString("ForeignKeysMissingMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import not saved.
+        /// </summary>
+        public static string ImportNotSavedHeader {
+            get {
+                return ResourceManager.GetString("ImportNotSavedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The data of {0} is not saved. Nothing in the database has changed..
+        /// </summary>
+        public static string ImportNotSavedMessage {
+            get {
+                return ResourceManager.GetString("ImportNotSavedMessage", resourceCulture);
+            }
+        }
     }
 }

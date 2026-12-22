@@ -58,6 +58,7 @@ noticeBoard.Pin(new Notice(
 - Both pin a notice that names the method, such as `FantasyInformator.Database.Services.Administration.LastApiCallService.LoadAsync`:
   - a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`): a Warning notice
   - a database error (`DbException`): a Critical notice, which marks the application as broken
+  - a failed save (`DbUpdateException`): an Error notice
 - Every other error still throws.
 - Give `this`; the compiler fills in the method name. A caller that already has its caller name gives that string instead.
 

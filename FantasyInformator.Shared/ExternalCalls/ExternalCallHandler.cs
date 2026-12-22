@@ -5,6 +5,7 @@ using System.Text;
 using FantasyInformator.Shared.Extensions;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.Notices;
+using Microsoft.EntityFrameworkCore;
 using Polly.Timeout;
 
 namespace FantasyInformator.Shared.ExternalCalls;
@@ -19,6 +20,9 @@ public static class ExternalCallHandler
 
     private static readonly CompositeFormat DatabaseCallFailedFormat =
         CompositeFormat.Parse(Texts.DatabaseCallFailedMessage);
+
+    private static readonly CompositeFormat SaveFailedFormat =
+        CompositeFormat.Parse(Texts.SaveFailedMessage);
 
     /// <summary>
     /// Returns the result of <paramref name="get"/>, or <see langword="null"/> when it gives a database error, times out
@@ -118,6 +122,12 @@ public static class ExternalCallHandler
 
             return false;
         }
+        catch (DbUpdateException exception)
+        {
+            PinSaveFailed(noticeBoard, callerName, exception);
+
+            return false;
+        }
     }
 
     private static void PinCancelled(INoticeBoard noticeBoard, string callerName, Exception exception) =>
@@ -133,6 +143,17 @@ public static class ExternalCallHandler
             NoticeLevel.Critical,
             Texts.DatabaseCallFailedHeader,
             string.Format(CultureInfo.CurrentCulture, DatabaseCallFailedFormat, callerName),
+            ShowToUser: true,
+            exception));
+
+    /// <summary>
+    /// Pins an Error notice that names the method whose save failed.
+    /// </summary>
+    private static void PinSaveFailed(INoticeBoard noticeBoard, string callerName, DbUpdateException exception) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.SaveFailedHeader,
+            string.Format(CultureInfo.CurrentCulture, SaveFailedFormat, callerName),
             ShowToUser: true,
             exception));
 }

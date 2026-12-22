@@ -61,6 +61,24 @@ namespace FantasyInformator.State.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Last-call time not set.
+        /// </summary>
+        public static string LastCallTimeNotSetHeader {
+            get {
+                return ResourceManager.GetString("LastCallTimeNotSetHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to A last-call time could not be set, because it has no caller name..
+        /// </summary>
+        public static string LastCallTimeNotSetMessage {
+            get {
+                return ResourceManager.GetString("LastCallTimeNotSetMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Uncaught exception.
         /// </summary>
         public static string UncaughtExceptionHeader {

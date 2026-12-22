@@ -55,6 +55,9 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
     private static readonly CompositeFormat ForeignKeysMissingFormat =
         CompositeFormat.Parse(Texts.ForeignKeysMissingMessage);
 
+    private static readonly CompositeFormat ImportNotSavedFormat =
+        CompositeFormat.Parse(Texts.ImportNotSavedMessage);
+
     /// <inheritdoc/>
     public virtual async Task<IEnumerable<TModel>?> GetAllAsync(CancellationToken cancellationToken) =>
         await GetAllStoredAsync(cancellationToken) is { } databaseModels ? Map(databaseModels) : null;
@@ -206,6 +209,10 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
         {
             transaction.Complete();
         }
+        else
+        {
+            PinImportNotSaved(callerName);
+        }
 
         return isSaved;
     }
@@ -239,4 +246,15 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
 
         return false;
     }
+
+    /// <summary>
+    /// Pins an Error notice that the imported data isn't saved.
+    /// </summary>
+    private void PinImportNotSaved(string callerName) =>
+        noticeBoard.Pin(new Notice(
+            NoticeLevel.Error,
+            Texts.ImportNotSavedHeader,
+            string.Format(CultureInfo.CurrentCulture, ImportNotSavedFormat, callerName),
+            ShowToUser: true,
+            null));
 }

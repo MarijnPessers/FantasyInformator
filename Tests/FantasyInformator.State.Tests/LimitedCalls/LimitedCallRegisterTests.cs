@@ -1,3 +1,4 @@
+using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.LimitedCalls;
 using FantasyInformator.State.Store;
 using NSubstitute;
@@ -70,6 +71,20 @@ public class LimitedCallRegisterTests
                 action.LastCallTimes.Count == 2
                 && action.LastCallTimes[FirstCallerName] == FirstTime
                 && action.LastCallTimes[SecondCallerName] == SecondTime),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that an empty caller name gives false and pins one Error notice.
+    /// </summary>
+    [TestMethod]
+    public async Task SetLastCallTime_ShouldReturnFalseAndPinError_WhenTheCallerNameIsEmpty()
+    {
+        var result = _register.SetLastCallTime(string.Empty, FirstTime);
+
+        Assert.IsFalse(result);
+        await _sender.Received(1).Send(
+            Arg.Is<NoticeState.PinNoticeAction>(action => action.Notice.Severity == NoticeLevel.Error),
             Arg.Any<CancellationToken>());
     }
 

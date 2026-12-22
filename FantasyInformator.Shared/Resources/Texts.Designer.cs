@@ -185,5 +185,23 @@ namespace FantasyInformator.Shared.Resources {
                 return ResourceManager.GetString("LimitedCallTooSoonMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save failed.
+        /// </summary>
+        public static string SaveFailedHeader {
+            get {
+                return ResourceManager.GetString("SaveFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not save to the database..
+        /// </summary>
+        public static string SaveFailedMessage {
+            get {
+                return ResourceManager.GetString("SaveFailedMessage", resourceCulture);
+            }
+        }
     }
 }

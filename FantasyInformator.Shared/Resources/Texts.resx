@@ -68,4 +68,12 @@
     <value>{0} may be called again in {1}.</value>
     <comment>Message of the warning when a limited call is made before its timespan has passed since the last call; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the time left, such as 05:12:33. --- LimitedCallService.cs</comment>
   </data>
+  <data name="SaveFailedHeader" xml:space="preserve">
+    <value>Save failed</value>
+    <comment>Header of the error notice when a save to the database fails. --- ExternalCallHandler.cs</comment>
+  </data>
+  <data name="SaveFailedMessage" xml:space="preserve">
+    <value>{0} could not save to the database.</value>
+    <comment>Message of the error notice when a save to the database fails; {0} is the caller name, such as FantasyInformator.Database.Services.Administration.LastApiCallService.SaveAsync. --- ExternalCallHandler.cs</comment>
+  </data>
 </root>

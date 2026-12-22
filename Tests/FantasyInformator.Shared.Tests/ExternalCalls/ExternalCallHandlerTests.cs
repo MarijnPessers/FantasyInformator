@@ -1,6 +1,7 @@
 using System.Data.Common;
 using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
+using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using Polly.Timeout;
 
@@ -196,6 +197,22 @@ public sealed class ExternalCallHandlerTests(TestContext testContext)
 
         Assert.IsFalse(result);
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Critical));
+    }
+
+    /// <summary>
+    /// Checks that false is returned and an Error notice pinned when the save of the command fails.
+    /// </summary>
+    [TestMethod]
+    public async Task RunCommandAsync_ShouldReturnFalseAndPinError_WhenTheSaveFails()
+    {
+        var result = await ExternalCallHandler.RunCommandAsync(
+            _ => throw new DbUpdateException("TestMessage"),
+            CallerName,
+            _noticeBoard,
+            testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
     }
 
     /// <summary>

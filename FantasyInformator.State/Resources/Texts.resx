@@ -12,6 +12,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="LastCallTimeNotSetHeader" xml:space="preserve">
+    <value>Last-call time not set</value>
+    <comment>Header of the error notice when a last-call time has no caller name. --- LimitedCallRegister.cs</comment>
+  </data>
+  <data name="LastCallTimeNotSetMessage" xml:space="preserve">
+    <value>A last-call time could not be set, because it has no caller name.</value>
+    <comment>Message of the error notice when a last-call time has no caller name. --- LimitedCallRegister.cs</comment>
+  </data>
   <data name="UncaughtExceptionHeader" xml:space="preserve">
     <value>Uncaught exception</value>
     <comment>Header of the critical notice when the handler of an action throws an exception that nothing caught. --- UncaughtExceptionBehavior.cs</comment>

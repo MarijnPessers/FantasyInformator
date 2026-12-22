@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
+using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.Resources;
 using FantasyInformator.State.Store;
 using TimeWarp.Mediator;
 using TimeWarp.State;
@@ -28,6 +30,13 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
     /// <inheritdoc/>
     public bool SetLastCallTime(string callerName, DateTime lastCallUtc)
     {
+        if (string.IsNullOrWhiteSpace(callerName))
+        {
+            PinLastCallTimeNotSet();
+
+            return false;
+        }
+
         _lastCallTimes[callerName] = lastCallUtc;
         _ = sender.Send(
             new ApplicationState.UpdateLastApiCallsAction(_lastCallTimes.ToImmutableDictionary()),
@@ -50,4 +59,17 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
             new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(limitedCallsWithUnsavedData),
             CancellationToken.None);
     }
+
+    /// <summary>
+    /// Pins an Error notice that a last-call time isn't set, because it has no caller name.
+    /// </summary>
+    private void PinLastCallTimeNotSet() =>
+        _ = sender.Send(
+            new NoticeState.PinNoticeAction(new Notice(
+                NoticeLevel.Error,
+                Texts.LastCallTimeNotSetHeader,
+                Texts.LastCallTimeNotSetMessage,
+                ShowToUser: true,
+                null)),
+            CancellationToken.None);
 }

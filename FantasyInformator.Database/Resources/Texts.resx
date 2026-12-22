@@ -28,4 +28,12 @@
     <value>These referenced unique keys are missing from the database: {0}</value>
     <comment>Message of the error report when imported data references unique keys that are missing from the database; {0} is each table with its missing unique keys, such as "NflTeamDb: STL". --- EntityService.cs</comment>
   </data>
+  <data name="ImportNotSavedHeader" xml:space="preserve">
+    <value>Import not saved</value>
+    <comment>Header of the error notice when the data of a limited call is not saved. --- EntityService.cs</comment>
+  </data>
+  <data name="ImportNotSavedMessage" xml:space="preserve">
+    <value>The data of {0} is not saved. Nothing in the database has changed.</value>
+    <comment>Message of the error notice when the data of a limited call is not saved; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- EntityService.cs</comment>
+  </data>
 </root>

@@ -26,6 +26,7 @@ public sealed class EntityServiceTests(TestContext testContext)
     private IDatabaseModelComparer _databaseModelComparer = null!;
     private ILastApiCallService _lastApiCallService = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
+    private INoticeBoard _noticeBoard = null!;
     private PlayerService _service = null!;
 
     /// <summary>
@@ -40,13 +41,14 @@ public sealed class EntityServiceTests(TestContext testContext)
         _lastApiCallService = Substitute.For<ILastApiCallService>();
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
         _ = _limitedCallRegister.SetLastCallTime(default!, default).ReturnsForAnyArgs(true);
+        _noticeBoard = Substitute.For<INoticeBoard>();
         _service = new PlayerService(
             _databaseReadService,
             _databaseWriteService,
             _databaseModelComparer,
             _lastApiCallService,
             _limitedCallRegister,
-            Substitute.For<INoticeBoard>());
+            _noticeBoard);
     }
 
     /// <summary>
@@ -124,7 +126,7 @@ public sealed class EntityServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a failed save leaves the limited-call register unchanged.
+    /// Checks that a failed save leaves the limited-call register unchanged and pins one Error notice.
     /// </summary>
     [TestMethod]
     [DataRow(false, true)]
@@ -142,6 +144,25 @@ public sealed class EntityServiceTests(TestContext testContext)
 
         Assert.IsFalse(result);
         _ = _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
+    }
+
+    /// <summary>
+    /// Checks that a limited-call register that doesn't take the time gives false and pins one Error notice.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAllAsync_ShouldReturnFalseAndPinError_WhenTheLastCallTimeIsNotSet()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        SetSaveResults(areModelsSaved: true, isLastCallTimeSaved: true);
+        _ = _limitedCallRegister.SetLastCallTime(default!, default).ReturnsForAnyArgs(false);
+
+        var result = await _service.SaveAllAsync(
+            new ImportedData<Player>([], timestamp, CallerName),
+            testContext.CancellationToken);
+
+        Assert.IsFalse(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
     }
 
     private static Player CreatePlayer(string name, TrackingState state) =>

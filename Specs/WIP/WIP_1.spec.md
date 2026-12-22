@@ -17,7 +17,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 ## Rules that apply everywhere
 
 - A fetch returns a list, `null` when it failed. A save or any other command returns `true` or `false` (written in `.claude/claude.coding.local.md:26`).
-- Any failure of a database call (an exception) pins a Critical notice, generic for all database calls, so the application is marked broken.
+- Any failure of a database call (an exception) pins a Critical notice, generic for all database calls, so the application is marked broken. A failed save (`DbUpdateException`) pins an Error notice instead.
 - A read that expects exactly 1 result: 0 results gives a Critical notice; more than 1 uses the first and pins an Error notice. (The `LastApiCall` read always gives a time: see step 7.)
 - Only external calls (API and database) get a generic try wrapper that catches timeouts and cancels, pins a Warning notice, and returns `null` or `false`, depending on the call.
 - `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the caller name. It lives in Shared. It has no constructor without a caller name (CA1032 is off in `.editorconfig` for that reason). A test checks that.
@@ -46,7 +46,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting caller names
 - ✅ `LimitedCallException` in Shared.
-- ✅ The generic try wrapper for external calls: `ExternalCallHandler` in `Shared/ExternalCalls`, used by the API calls and every database call (`GetAll`, `SaveAll`, `LoadLastCallTimeAsync`). It catches only specific exceptions: a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`) gives a Warning notice, a `DbException` a Critical notice, each with `null` or `false`. Any other exception throws on to `UncaughtExceptionBehavior`.
+- ✅ The generic try wrapper for external calls: `ExternalCallHandler` in `Shared/ExternalCalls`, used by the API calls and every database call (`GetAll`, `SaveAll`, `LoadLastCallTimeAsync`). It catches only specific exceptions: a timeout or cancel (`OperationCanceledException`, Polly's `TimeoutRejectedException`) gives a Warning notice, a `DbException` a Critical notice, each with `null` or `false`. A failed save (`DbUpdateException`) gives an Error notice with `false`. Any other exception throws on to `UncaughtExceptionBehavior`.
 - ✅ The generic database failure handling (Critical notice): the `DbException` catch in `ExternalCallHandler`.
 - ✅ `Notice.Data`, the Data block on the Error page, and the copy icons.
 - ✅ Replace the tuple with `ImportedData<T>`: the services, Logic and `SaveAllAsync` on the Database `IPlayerService`.
@@ -111,9 +111,11 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ The transaction: `EntityService.SaveInTransactionAsync` (Database)
     - ✅ The method returns `true`: commit
     - ✅ The method returns `false` or throws: revert everything
-21. ✅ Just before the commit, inside the transaction, it puts the timestamp in the Shared object. When that fails: everything is reverted, and a Critical notice, so no limited call is made again. When the commit itself fails, the Shared object keeps the new timestamp.
-    - ✅ `EntityService.SaveInTransactionAsync` (Database); `UncaughtExceptionBehavior` pins the Critical notice
-22. The Database returns `true` to Logic. It knows nothing of the file. When the save fails: an Error notice, Logic returns `false`, the file stays, the timestamp is not updated.
+21. ✅ Just before the commit, inside the transaction, it puts the timestamp in the Shared object. When that fails: everything is reverted, and the Error notices of step 22. When the commit itself fails, the Shared object keeps the new timestamp.
+    - ✅ `EntityService.SaveInTransactionAsync` (Database)
+22. ✅ The Database returns `true` to Logic. It knows nothing of the file. When the save fails: a notice for what failed (the data, the last-call time or the Shared object), then an Error notice that the save did not work. Logic returns `false`, the file stays, the timestamp is not updated.
+    - ✅ What failed: `ExternalCallHandler` (Shared) for both saves, `LimitedCallRegister.SetLastCallTime` (State) for the Shared object
+    - ✅ The save did not work: `EntityService.PinImportNotSaved` (Database)
 
 #### Cleanup
 

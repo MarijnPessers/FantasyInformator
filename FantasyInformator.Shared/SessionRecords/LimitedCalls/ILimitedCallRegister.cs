@@ -12,7 +12,8 @@ public interface ILimitedCallRegister
     bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc);
 
     /// <summary>
-    /// Sets the UTC time of the last call of <paramref name="callerName"/>, and returns true when it's set.
+    /// Sets the UTC time of the last call of <paramref name="callerName"/>, and returns false with a notice pinned when
+    /// the caller name is empty.
     /// </summary>
     bool SetLastCallTime(string callerName, DateTime lastCallUtc);
 
