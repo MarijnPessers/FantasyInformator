@@ -19,7 +19,7 @@ The diagram is `models.drawio.svg`. The base fields are not drawn.
 
 Each box has three columns: the field name, its type (with the length for text and the digits for decimals), and its key. `PK` is the primary key, `FK` a link to another table and `UK` a value that must be unique. `get` marks a value that is not stored: a read-only value that is worked out, or a value the application sets, such as `CurrentWeek`.
 
-![Models](models.drawio.svg?t=20261204144504)
+![Models](models.drawio.svg?t=20261223141654)
 
 ## What the diagram shows
 
@@ -62,4 +62,4 @@ Each coloured block is a group of models that belong together.
 
 ### Administration (grey)
 
-- **Last API call:** the last time an API call was made, kept per caller name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`, which is its key. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.
+- **Last API call:** the last time an API call was made, kept per caller name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`, and per league. Together they are its key. The league is empty when the call isn't made per league. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.

@@ -17,6 +17,7 @@ internal static class LastApiCallMapper
                 : new AppAdministration.LastApiCall
                 {
                     CallerName = lastApiCall.CallerName,
+                    LeagueInstanceExternalId = lastApiCall.LeagueInstanceExternalId,
                     CalledAtUtc = lastApiCall.CalledAtUtc,
                 };
     }

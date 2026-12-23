@@ -92,6 +92,98 @@
     <value>Home page</value>
     <comment>Tooltip and screen reader text of the logo at the left of the top menu, which opens the home page. --- TopMenu.razor</comment>
   </data>
+  <data name="ImportCallLabel" xml:space="preserve">
+    <value>API call</value>
+    <comment>Label of the example of the API call, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportDataNameFantasyScores" xml:space="preserve">
+    <value>Fantasy scores</value>
+    <comment>Name of the data of the matchups call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameFantasyTeams" xml:space="preserve">
+    <value>Fantasy teams</value>
+    <comment>Name of the data of the rosters call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameFocusOwner" xml:space="preserve">
+    <value>Focus owner</value>
+    <comment>Name of the data of the user call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameGameAppearances" xml:space="preserve">
+    <value>Game appearances</value>
+    <comment>Name of the data of the week stats call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameGames" xml:space="preserve">
+    <value>Games</value>
+    <comment>Name of the data of the Sleeper schedule call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameKickoffTimes" xml:space="preserve">
+    <value>Kickoff times</value>
+    <comment>Name of the data of the Nflverse schedule call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameLeagues" xml:space="preserve">
+    <value>Leagues</value>
+    <comment>Name of the data of the call for the leagues of a user. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNameLeagueUsers" xml:space="preserve">
+    <value>League users</value>
+    <comment>Name of the data of the call for the users of a league. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNamePlayers" xml:space="preserve">
+    <value>Players</value>
+    <comment>Name of the data of the players call. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDataNamePreviousLeagues" xml:space="preserve">
+    <value>Previous leagues</value>
+    <comment>Name of the data of the call for one league. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportDependenciesLabel" xml:space="preserve">
+    <value>Import first</value>
+    <comment>Label of the links to the import calls that must be done before this one, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportExternalDataTitle" xml:space="preserve">
+    <value>Import external data</value>
+    <comment>Title of the import external data page, and text of the item in the left menu that opens the submenu of import calls. --- ImportExternalData.razor, LeftMenu.razor</comment>
+  </data>
+  <data name="ImportLastCallLabel" xml:space="preserve">
+    <value>Last call</value>
+    <comment>Label of the local date and time of the last call, on the import external data page. --- ImportExternalData.razor, ImportExternalData.razor.cs</comment>
+  </data>
+  <data name="ImportLastCallPerLeagueLabel" xml:space="preserve">
+    <value>Last call per league</value>
+    <comment>Label of the list of leagues with the local date and time of their last call, on the import external data page. --- ImportExternalData.razor.cs</comment>
+  </data>
+  <data name="ImportLastCallUnknown" xml:space="preserve">
+    <value>Not known</value>
+    <comment>Text instead of the date and time of the last call when it isn't known, on the import external data page. --- ImportExternalData.razor.cs</comment>
+  </data>
+  <data name="ImportLeagueLabel" xml:space="preserve">
+    <value>League</value>
+    <comment>Label of the leagues in the list of last calls, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportNoDependencies" xml:space="preserve">
+    <value>Nothing</value>
+    <comment>Text when no other import call must be done first, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportSourceLabel" xml:space="preserve">
+    <value>Source</value>
+    <comment>Label of the external service that gives the data, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportSourceNflverse" xml:space="preserve">
+    <value>Nflverse</value>
+    <comment>Name of the external service Nflverse. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportSourceSleeper" xml:space="preserve">
+    <value>Sleeper</value>
+    <comment>Name of the external service Sleeper. --- ImportCalls.cs</comment>
+  </data>
+  <data name="ImportTablesLabel" xml:space="preserve">
+    <value>Fills the tables</value>
+    <comment>Label of the names of the tables the import fills, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportUnknownMessage" xml:space="preserve">
+    <value>There is no import call with this name.</value>
+    <comment>Text when the address holds no known caller name, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
   <data name="NoUnsavedDataMessage" xml:space="preserve">
     <value>Everything is saved.</value>
     <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor.cs</comment>

@@ -1,25 +1,43 @@
 @using FantasyInformator.App.Components.Styling
 @using FantasyInformator.App.Components.Svg
+@using FantasyInformator.App.ExternalData
 @using FantasyInformator.App.Resources
 @inherits TimeWarpStateComponent
 
 <nav class="group/menu sticky top-17 z-10 flex h-[calc(100svh-4.25rem)] w-70 shrink-0 flex-col gap-2 border-r border-dls-gray-600 p-2 text-white has-checked:w-17">
     <div class="min-h-0 flex-1 overflow-y-auto group-has-checked/menu:overflow-visible">
-        <LeftMenuItem @key="CurrentUri" Text="@Texts.UnsavedDataTitle" Color="@UnsavedDataColor" SubmenuMessage="@UnsavedDataMessage">
-            <Icon>
-                <UnsavedDataIcon />
-            </Icon>
-            <SubmenuItems>
-                @foreach (var item in UnsavedDataItems)
-                {
-                    <LeftSubmenuItem Text="@item.DataName" Href="@item.Href" Color="@MenuColor.DarkOrange" Title="@item.CallerName">
-                        <Icon>
-                            <DatabaseIcon />
-                        </Icon>
-                    </LeftSubmenuItem>
-                }
-            </SubmenuItems>
-        </LeftMenuItem>
+        <div @key="CurrentUri" class="flex flex-col gap-2">
+            <LeftMenuItem Text="@Texts.ImportExternalDataTitle" Color="@MenuColor.Teal">
+                <Icon>
+                    <ImportIcon />
+                </Icon>
+                <SubmenuItems>
+                    @foreach (var importCall in ImportCalls.All)
+                    {
+                        <LeftSubmenuItem Text="@importCall.DataName" Href="@importCall.Href" Color="@MenuColor.Teal">
+                            <Icon>
+                                <DatabaseIcon />
+                            </Icon>
+                        </LeftSubmenuItem>
+                    }
+                </SubmenuItems>
+            </LeftMenuItem>
+            <LeftMenuItem Text="@Texts.UnsavedDataTitle" Color="@UnsavedDataColor" SubmenuMessage="@UnsavedDataMessage">
+                <Icon>
+                    <UnsavedDataIcon />
+                </Icon>
+                <SubmenuItems>
+                    @foreach (var item in UnsavedDataItems)
+                    {
+                        <LeftSubmenuItem Text="@item.DataName" Href="@item.Href" Color="@MenuColor.DarkOrange" Title="@item.CallerName">
+                            <Icon>
+                                <DatabaseIcon />
+                            </Icon>
+                        </LeftSubmenuItem>
+                    }
+                </SubmenuItems>
+            </LeftMenuItem>
+        </div>
     </div>
     <label title="@Texts.CollapseMenuTitle"
            class="cursor-pointer rounded-xl border border-l-3 border-transparent px-3 py-2 text-dls-gray-200 hover:bg-dls-gray-600 hover:text-white has-focus-visible:border-white">

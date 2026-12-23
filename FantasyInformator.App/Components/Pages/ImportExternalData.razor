@@ -1,0 +1,85 @@
+@page "/import-external-data/{CallerName}"
+@using FantasyInformator.App.Components.Svg
+@using FantasyInformator.App.Resources
+@inherits TimeWarpStateComponent
+
+<PageTitle>@Texts.ImportExternalDataTitle</PageTitle>
+
+<div class="max-w-5xl">
+    <h1 class="text-2xl font-bold">@Texts.ImportExternalDataTitle</h1>
+
+    @if (ImportCall is null)
+    {
+        <p class="mt-1 text-sm text-dls-gray-200">@Texts.ImportUnknownMessage</p>
+    }
+    else
+    {
+        <section class="mt-6 rounded-xl border border-l-3 border-dls-gray-600 border-l-dls-primary-300 bg-dls-gray-700 px-6 py-5">
+            <h2 class="flex items-center gap-3 text-xl font-bold">
+                <span class="text-dls-primary-300"><ImportIcon /></span>
+                @ImportCall.DataName
+            </h2>
+
+            <dl class="mt-5 grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-3 border-t border-dls-gray-600 pt-5 text-sm">
+                <dt class="font-semibold text-dls-gray-300">@Texts.ImportSourceLabel</dt>
+                <dd>@ImportCall.Source</dd>
+                <dt class="font-semibold text-dls-gray-300">@Texts.ImportCallLabel</dt>
+                <dd class="min-w-0"><code class="wrap-anywhere">@ImportCall.ApiCallExample</code></dd>
+                <dt class="font-semibold text-dls-gray-300">@Texts.ImportTablesLabel</dt>
+                <dd>
+                    <ul class="flex flex-wrap gap-2">
+                        @foreach (var table in ImportCall.Tables)
+                        {
+                            <li class="rounded-md border border-dls-gray-600 bg-dls-gray-800 px-2 py-0.5">@table</li>
+                        }
+                    </ul>
+                </dd>
+                <dt class="font-semibold text-dls-gray-300">@Texts.ImportDependenciesLabel</dt>
+                <dd>
+                    @if (HasDependencies)
+                    {
+                        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+                            @foreach (var dependency in ImportCall.Dependencies)
+                            {
+                                <li>
+                                    <a href="@dependency.Href" class="text-dls-primary-300 hover:underline">@dependency.DataName</a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        @Texts.ImportNoDependencies
+                    }
+                </dd>
+                <dt class="font-semibold text-dls-gray-300">@LastCallLabel</dt>
+                <dd>
+                    @if (ShowLastCallPerLeague)
+                    {
+                        <table class="text-left">
+                            <thead class="text-dls-gray-300">
+                                <tr>
+                                    <th class="pr-6 pb-1 font-semibold">@Texts.ImportLeagueLabel</th>
+                                    <th class="pb-1 font-semibold">@Texts.ImportLastCallLabel</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var lastCall in LastCalls)
+                                {
+                                    <tr>
+                                        <td class="py-1 pr-6">@lastCall.LeagueInstanceExternalId</td>
+                                        <td class="py-1">@lastCall.CalledAtText</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        @LastCallText
+                    }
+                </dd>
+            </dl>
+        </section>
+    }
+</div>

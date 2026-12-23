@@ -50,8 +50,7 @@ public abstract class LimitedCallService(
     /// <summary>
     /// Deletes the data file of a limited call and, when that worked, removes the call from those with unsaved data.
     /// </summary>
-    /// <param name="callerName">The caller name of the limited call; <see langword="null"/> when it is no limited call,
-    /// so there is nothing to delete.</param>
+    /// <param name="callerName">The caller name of the limited call; nothing is deleted when it is null.</param>
     public void CleanUpLimitedCallData(string? callerName)
     {
         if (callerName is not null && DeleteDataFile(callerName))
@@ -94,7 +93,7 @@ public abstract class LimitedCallService(
         var importedData = ConvertRawData(rawData, convertRawData, callerName);
 
         return importedData is not null
-            ? MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName)
+            ? MapImportedData(importedData, mapExternalModels, callerName)
             : null;
     }
 

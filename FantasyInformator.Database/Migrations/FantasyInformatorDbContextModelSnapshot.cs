@@ -16,7 +16,7 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222202702_rename callname";
+    public override string LastMigrationId => "20261223142021_Administration per league";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -33,10 +33,14 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
 
+                b.Property<string>("LeagueInstanceExternalId")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
                 b.Property<DateTime>("CalledAtUtc")
                     .HasColumnType("datetime2");
 
-                b.HasKey("CallerName");
+                b.HasKey("CallerName", "LeagueInstanceExternalId");
 
                 b.ToTable("LastApiCalls");
             });

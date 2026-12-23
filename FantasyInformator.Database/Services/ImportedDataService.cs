@@ -13,7 +13,7 @@ internal interface IImportedDataService
     /// Saves the new and changed imported data with its last-call time, and returns false when that fails.
     /// </summary>
     /// <param name="mapImportedModels">Maps the imported models to database models.</param>
-    /// <param name="callerName">The caller name of the limited call that gave the imported data.</param>
+    /// <param name="callerName">The caller name of the call that gave the imported data.</param>
     /// <param name="calledAtUtc">The last-call time to save.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     Task<bool> SaveAllAsync<TDatabaseModel>(

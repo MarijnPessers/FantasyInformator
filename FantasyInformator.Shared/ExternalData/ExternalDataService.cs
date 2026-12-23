@@ -36,7 +36,7 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
 
         return rawData is not null && ConvertRawData(rawData, convertRawData, callerName) is { } importedData
-            ? MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: null)
+            ? MapImportedData(importedData, mapExternalModels, callerName)
             : null;
     }
 
@@ -97,20 +97,16 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     }
 
     /// <summary>
-    /// Maps <paramref name="importedData"/> to models with a limited caller name, else <see langword="null"/>.
+    /// Maps the imported data to models with their caller name, or returns null when that fails.
     /// </summary>
-    /// <param name="callerName">The caller name for notices.</param>
-    /// <param name="limitedCallerName">The caller name to save the last-call time under; <see langword="null"/> when it
-    /// is no limited call.</param>
     protected ImportedData<TModel>? MapImportedData<TExternalModel, TModel>(
         ImportedData<TExternalModel> importedData,
         Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
-        string callerName,
-        string? limitedCallerName)
+        string callerName)
     {
         try
         {
-            return new(mapExternalModels(importedData.Data), importedData.Timestamp, limitedCallerName);
+            return new(mapExternalModels(importedData.Data), importedData.Timestamp, callerName);
         }
         catch (ArgumentException exception)
         {

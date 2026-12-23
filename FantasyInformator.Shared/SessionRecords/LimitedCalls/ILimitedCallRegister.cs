@@ -1,8 +1,8 @@
 namespace FantasyInformator.Shared.SessionRecords.LimitedCalls;
 
 /// <summary>
-/// Holds the last-call time of each limited call, per caller name, and the limited calls whose data is received but
-/// not yet saved.
+/// Holds the last-call time of each API call, per caller name, and the limited calls whose data is received but not yet
+/// saved.
 /// </summary>
 public interface ILimitedCallRegister
 {

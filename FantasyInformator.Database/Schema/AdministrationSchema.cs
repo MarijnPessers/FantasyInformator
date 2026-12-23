@@ -15,7 +15,8 @@ public static class AdministrationSchema
     public static void Configure(ModelBuilder modelBuilder) =>
         modelBuilder.Entity<LastApiCallDb>(lastApiCall =>
         {
-            _ = lastApiCall.HasKey(x => x.CallerName);
+            _ = lastApiCall.HasKey(x => new { x.CallerName, x.LeagueInstanceExternalId });
             _ = lastApiCall.Property(x => x.CallerName).HasMaxLength(ColumnSizes.CallerName);
+            _ = lastApiCall.Property(x => x.LeagueInstanceExternalId).HasMaxLength(ColumnSizes.ExternalId);
         });
 }

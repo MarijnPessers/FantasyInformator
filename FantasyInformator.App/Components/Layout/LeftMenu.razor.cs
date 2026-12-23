@@ -9,7 +9,7 @@ using TimeWarp.State;
 namespace FantasyInformator.App.Components.Layout;
 
 /// <summary>
-/// The menu on the left, with a submenu of the limited calls that have data that isn't saved yet.
+/// The menu on the left, with a submenu of the import calls and one of the limited calls that have data that isn't saved yet.
 /// </summary>
 public sealed partial class LeftMenu(LimitedCallerNames limitedCallerNames) : TimeWarpStateComponent
 {

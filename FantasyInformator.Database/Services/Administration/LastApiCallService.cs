@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FantasyInformator.Database.Services.Administration;
 
 /// <summary>
-/// The database service for the last-call time of each limited call.
+/// The database service for the last-call time of each API call.
 /// </summary>
 public interface ILastApiCallService
 {
@@ -33,6 +33,8 @@ internal class LastApiCallService(
     ILimitedCallRegister limitedCallRegister,
     INoticeBoard noticeBoard) : ILastApiCallService
 {
+    private const string NoLeagueInstance = "";
+
     /// <inheritdoc/>
     public Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken)
     {
@@ -58,7 +60,7 @@ internal class LastApiCallService(
         {
             await using var context = await contextFactory.CreateDbContextAsync(token);
 
-            var lastApiCall = await context.LastApiCalls.FindAsync([callerName], token);
+            var lastApiCall = await context.LastApiCalls.FindAsync([callerName, NoLeagueInstance], token);
 
             if (lastApiCall is null)
             {
@@ -84,7 +86,8 @@ internal class LastApiCallService(
 
         var calledAtUtc = await context.LastApiCalls
             .AsNoTracking()
-            .Where(lastApiCall => lastApiCall.CallerName == callerName)
+            .Where(lastApiCall =>
+                lastApiCall.CallerName == callerName && lastApiCall.LeagueInstanceExternalId == NoLeagueInstance)
             .Select(lastApiCall => (DateTime?)lastApiCall.CalledAtUtc)
             .FirstOrDefaultAsync(cancellationToken);
 

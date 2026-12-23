@@ -241,6 +241,213 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to API call.
+        /// </summary>
+        public static string ImportCallLabel {
+            get {
+                return ResourceManager.GetString("ImportCallLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fantasy scores.
+        /// </summary>
+        public static string ImportDataNameFantasyScores {
+            get {
+                return ResourceManager.GetString("ImportDataNameFantasyScores", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fantasy teams.
+        /// </summary>
+        public static string ImportDataNameFantasyTeams {
+            get {
+                return ResourceManager.GetString("ImportDataNameFantasyTeams", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Focus owner.
+        /// </summary>
+        public static string ImportDataNameFocusOwner {
+            get {
+                return ResourceManager.GetString("ImportDataNameFocusOwner", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Game appearances.
+        /// </summary>
+        public static string ImportDataNameGameAppearances {
+            get {
+                return ResourceManager.GetString("ImportDataNameGameAppearances", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Games.
+        /// </summary>
+        public static string ImportDataNameGames {
+            get {
+                return ResourceManager.GetString("ImportDataNameGames", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Kickoff times.
+        /// </summary>
+        public static string ImportDataNameKickoffTimes {
+            get {
+                return ResourceManager.GetString("ImportDataNameKickoffTimes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Leagues.
+        /// </summary>
+        public static string ImportDataNameLeagues {
+            get {
+                return ResourceManager.GetString("ImportDataNameLeagues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to League users.
+        /// </summary>
+        public static string ImportDataNameLeagueUsers {
+            get {
+                return ResourceManager.GetString("ImportDataNameLeagueUsers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Players.
+        /// </summary>
+        public static string ImportDataNamePlayers {
+            get {
+                return ResourceManager.GetString("ImportDataNamePlayers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Previous leagues.
+        /// </summary>
+        public static string ImportDataNamePreviousLeagues {
+            get {
+                return ResourceManager.GetString("ImportDataNamePreviousLeagues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import first.
+        /// </summary>
+        public static string ImportDependenciesLabel {
+            get {
+                return ResourceManager.GetString("ImportDependenciesLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Import external data.
+        /// </summary>
+        public static string ImportExternalDataTitle {
+            get {
+                return ResourceManager.GetString("ImportExternalDataTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last call.
+        /// </summary>
+        public static string ImportLastCallLabel {
+            get {
+                return ResourceManager.GetString("ImportLastCallLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Last call per league.
+        /// </summary>
+        public static string ImportLastCallPerLeagueLabel {
+            get {
+                return ResourceManager.GetString("ImportLastCallPerLeagueLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Not known.
+        /// </summary>
+        public static string ImportLastCallUnknown {
+            get {
+                return ResourceManager.GetString("ImportLastCallUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to League.
+        /// </summary>
+        public static string ImportLeagueLabel {
+            get {
+                return ResourceManager.GetString("ImportLeagueLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing.
+        /// </summary>
+        public static string ImportNoDependencies {
+            get {
+                return ResourceManager.GetString("ImportNoDependencies", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Source.
+        /// </summary>
+        public static string ImportSourceLabel {
+            get {
+                return ResourceManager.GetString("ImportSourceLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Nflverse.
+        /// </summary>
+        public static string ImportSourceNflverse {
+            get {
+                return ResourceManager.GetString("ImportSourceNflverse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Sleeper.
+        /// </summary>
+        public static string ImportSourceSleeper {
+            get {
+                return ResourceManager.GetString("ImportSourceSleeper", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fills the tables.
+        /// </summary>
+        public static string ImportTablesLabel {
+            get {
+                return ResourceManager.GetString("ImportTablesLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to There is no import call with this name..
+        /// </summary>
+        public static string ImportUnknownMessage {
+            get {
+                return ResourceManager.GetString("ImportUnknownMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Everything is saved..
         /// </summary>
         public static string NoUnsavedDataMessage {

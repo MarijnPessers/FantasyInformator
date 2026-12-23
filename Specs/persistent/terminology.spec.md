@@ -30,13 +30,13 @@ The terms used in the method and property names, with their meaning in this appl
 | Focus owner | You: the owner whose name is the Sleeper username in the settings. |
 | Game appearance | One player taking part in one game. |
 | Import | Get data from outside the application and save it in the database. |
-| Imported data | What a service got from an external service, with its timestamp and, for a limited call, its caller name. |
+| Imported data | What a service got from an external service, with its timestamp and caller name. |
 | Injury status | None, Q (questionable), D (doubtful), OUT, IR (injured reserve) or PUP (physically unable to perform). |
 | IR eligible | Allowed in an IR slot, because the injury status is IR, PUP or OUT. |
 | Key mapping | The list that gives the Id of each entry in a table by its unique key, such as `"KC"` → its Id. |
 | Kickoff | The time a game starts, in UTC. From Sleeper it is midnight, because Sleeper gives only the day. |
 | Last 3 | The last 3 active games of a player. |
-| Last-call time | The time a limited call was last made. |
+| Last-call time | The time an API call was last made. |
 | League | A fantasy league over all its seasons. |
 | League instance | A league in one season. |
 | League slot | A slot a league instance has, and how many of it, such as 2 times RB. |

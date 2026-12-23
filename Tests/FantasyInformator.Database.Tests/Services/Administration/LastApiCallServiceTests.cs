@@ -18,6 +18,8 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
 
+    private const string LeagueInstanceExternalId = "TestLeagueInstance";
+
     private static readonly DateTime MondayUtc = new(2026, 11, 16, 9, 0, 0, DateTimeKind.Utc);
 
     private ServiceProvider _services = null!;
@@ -79,6 +81,22 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
             CallerName,
             Arg.Is<DateTime>(lastCallUtc =>
                 lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)));
+    }
+
+    /// <summary>
+    /// Checks that the last-call time of a league instance doesn't go into the limited-call register.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadAsync_ShouldIgnoreTheTimeOfALeagueInstance_WhenTheCallerNameHasOne()
+    {
+        await AddLastApiCallAsync(MondayUtc, LeagueInstanceExternalId);
+        var service = CreateService(_contextFactory);
+
+        _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
+
+        _ = _limitedCallRegister.Received(1).SetLastCallTime(
+            CallerName,
+            Arg.Is<DateTime>(lastCallUtc => lastCallUtc != MondayUtc));
     }
 
     /// <summary>
@@ -189,10 +207,18 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         _ = _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTime(default!, default);
     }
 
-    private async Task AddLastApiCallAsync(DateTime calledAtUtc)
+    /// <summary>
+    /// Saves a last-call time of the test caller name, for a league instance when one is given.
+    /// </summary>
+    private async Task AddLastApiCallAsync(DateTime calledAtUtc, string leagueInstanceExternalId = "")
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
-        _ = context.LastApiCalls.Add(new LastApiCallDb { CallerName = CallerName, CalledAtUtc = calledAtUtc });
+        _ = context.LastApiCalls.Add(new LastApiCallDb
+        {
+            CallerName = CallerName,
+            LeagueInstanceExternalId = leagueInstanceExternalId,
+            CalledAtUtc = calledAtUtc,
+        });
         _ = await context.SaveChangesAsync(testContext.CancellationToken);
     }
 

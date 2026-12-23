@@ -45,7 +45,7 @@ The settings of the tables are in the `Schema` folder: one `<Group>Schema` class
 
 The diagram is a copy of `models.drawio.svg` in the Models project, without the read-only values (such as `IsIrEligible`), because the database does not store them.
 
-![Models](models.drawio.svg?t=20261204144504)
+![Models](models.drawio.svg?t=20261223141548)
 
 - `ExternalId` is unique where a model has one, and so are the pairs that must not repeat (for example a player on a roster).
 - The owner of a fantasy team and the player of a roster have no foreign key, because they can point to something not known. The columns are indexed. The owner column is optional, because a team can have no owner.
@@ -73,6 +73,7 @@ Instead of `database update` you can use `FantasyInformator.Migrator` (see its R
 ## Saving
 
 - A save writes only objects marked New, Pending or Deleted. Unchanged objects are never sent.
+- Saving imported data also saves its last-call time. Other saves have no API call, so no last-call time.
 - The save takes a flat list of changed models and writes them in one transaction. If one fails, none is written, and a message is created.
 - `CreatedUtc` is set when a record is inserted, `UpdatedUtc` on insert and on every update, with one time for the whole save. An update never overwrites `CreatedUtc`.
 - Not being in a save deletes nothing. Only a Deleted object is deleted.

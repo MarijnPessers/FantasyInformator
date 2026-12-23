@@ -11,7 +11,7 @@ namespace FantasyInformator.State.LimitedCalls;
 
 /// <summary>
 /// Used to communicate between deeper parts of the application and State.
-/// Holds the last-call time of each limited call and the limited calls whose data is received but not yet saved. After
+/// Holds the last-call time of each API call and the limited calls whose data is received but not yet saved. After
 /// every change it sends <see cref="ApplicationState.UpdateLastApiCallsAction"/> or
 /// <see cref="ApplicationState.UpdateLimitedCallsWithUnsavedDataAction"/> with all of them, without waiting for it.
 /// </summary>

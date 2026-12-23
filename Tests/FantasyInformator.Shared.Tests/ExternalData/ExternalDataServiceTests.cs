@@ -81,11 +81,10 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service returns the converted and mapped models, without a notice and without a caller name,
-    /// when the external call succeeds.
+    /// Checks that the service returns the mapped models with their caller name, and pins no notice.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnModels_WhenExternalCallSucceeds()
+    public async Task GetDataAsync_ShouldReturnModelsWithCallerName_WhenExternalCallSucceeds()
     {
         var result = await _service.GetTestDataAsync(
             _ => Task.FromResult(RawData),
@@ -93,7 +92,9 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
 
         Assert.IsNotNull(result);
         Assert.AreSequenceEqual([RawData], result.Data.ToList());
-        Assert.IsNull(result.CallerName);
+        Assert.AreEqual(
+            $"{typeof(TestService).FullName}.{nameof(TestService.GetTestDataAsync)}",
+            result.CallerName);
         _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
     }
 
