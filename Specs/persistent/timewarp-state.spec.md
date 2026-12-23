@@ -34,7 +34,7 @@ Read 22 Dec 2026 in the packages themselves (nuspec, readme and decompiled dll),
   - `AddGeneratedMediator<TScope>()` is in the namespace `TimeWarp.Mediator.Generated`. The project files of State and State.Tests hold it as `<Using Include="TimeWarp.Mediator.Generated" />`, because a cleanup in Visual Studio removed the `using` line from 17 files (23 Dec 2026).
   - A generator writes the code that copies each state, also when `UseStateTransactionBehavior` is off. TWSG002 (Error) stops the build for a member it can't copy; `[CloneShared]` (namespace `TimeWarp.State`) on that member copies it by reference. Source: `documentation/topics/analyzers.md` at the tag `v12.0.0-beta.25`.
     - It accepts a class from another project only when that class has nothing but auto-properties. So it refuses `Notice` (holds an `Exception`), `Player` (`IsIrEligible` is computed) and `Owner` (leads to `Player`).
-    - We put `[CloneShared]` on `ApplicationState.BreakingNotice`, `NoticeState.Notices`, `OwnerState.Owners`, `OwnerState.FocusOwner` and `PlayerState.Players`.
+    - We put `[CloneShared]` on `ApplicationState.BreakingNotice`, `NoticeState.Notices`, `OwnerState.Owners`, `OwnerState.FocusOwner`, `PlayerState.Players`, `SeasonState.LeagueInstances` and `SeasonState.Games`.
     - It also refuses a private state that isn't abstract. So the sample states in our behavior tests are `private abstract`. An action in a private state needs no handler; an accessible one without a handler gives TWM001 (Error).
 
 ## Where to look
