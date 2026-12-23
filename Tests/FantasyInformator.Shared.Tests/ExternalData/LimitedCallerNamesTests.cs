@@ -1,10 +1,7 @@
 using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.ExternalData;
-using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
-using FantasyInformator.Shared.Settings;
-using Microsoft.Extensions.Options;
 
 namespace FantasyInformator.Shared.Tests.ExternalData;
 
@@ -67,11 +64,10 @@ public sealed class LimitedCallerNamesTests
     /// A limited-call service with one method that has <see cref="LimitedCallAttribute"/> and one that has not.
     /// </summary>
     public sealed class TestLimitedCallService(
-        IOptions<SharedSettings> sharedSettings,
         ILimitedCallRegister limitedCallRegister,
-        ITextFileWriter textFileWriter,
+        ILimitedCallDataFile limitedCallDataFile,
         INoticeBoard noticeBoard)
-        : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard)
+        : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard)
     {
         [LimitedCall]
         public static Task GetDecoratedAsync() => Task.CompletedTask;

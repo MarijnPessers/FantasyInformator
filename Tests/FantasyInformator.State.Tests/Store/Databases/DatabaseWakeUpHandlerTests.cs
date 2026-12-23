@@ -5,7 +5,6 @@ using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TimeWarp.Mediator;
-using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.DatabaseState;
 

@@ -3,11 +3,8 @@ using FantasyInformator.Domain.Players;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.ExternalData;
-using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
-using FantasyInformator.Shared.Settings;
-using Microsoft.Extensions.Options;
 using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Services;
@@ -40,11 +37,10 @@ public interface IPlayerService
 /// </summary>
 internal class PlayerService(
     IHttpClientFactory httpClientFactory,
-    IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
-    ITextFileWriter textFileWriter,
+    ILimitedCallDataFile limitedCallDataFile,
     INoticeBoard noticeBoard)
-    : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard), IPlayerService
+    : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard), IPlayerService
 {
     /// <inheritdoc/>
     [LimitedCall(86_400_000)]

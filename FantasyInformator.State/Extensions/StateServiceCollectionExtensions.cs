@@ -8,7 +8,6 @@ using FantasyInformator.State.Notices;
 using FantasyInformator.State.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 
 namespace FantasyInformator.State.Extensions;

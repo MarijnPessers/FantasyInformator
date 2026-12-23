@@ -169,6 +169,60 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Limited-call data already gone.
+        /// </summary>
+        public static string LimitedCallDataMissingHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallDataMissingHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file with the data of {0} could not be deleted, because it doesn&apos;t exist: {1}..
+        /// </summary>
+        public static string LimitedCallDataMissingMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataMissingMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Limited-call data not read.
+        /// </summary>
+        public static string LimitedCallDataReadFailedHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallDataReadFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file with the data of {0} could not be read: {1}. It can&apos;t be fetched again until that file is fixed..
+        /// </summary>
+        public static string LimitedCallDataReadFailedMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataReadFailedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsaved limited-call data.
+        /// </summary>
+        public static string LimitedCallDataUnsavedHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallDataUnsavedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The data of {0} is {1} old and not saved yet. It is going to be saved now..
+        /// </summary>
+        public static string LimitedCallDataUnsavedMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataUnsavedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited-call data not written.
         /// </summary>
         public static string LimitedCallDataWriteFailedHeader {

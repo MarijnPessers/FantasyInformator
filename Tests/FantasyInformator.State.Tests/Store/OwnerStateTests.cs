@@ -7,7 +7,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 using TimeWarp.Mediator;
-using TimeWarp.Mediator.Generated;
 using TimeWarp.State;
 using static FantasyInformator.State.Store.OwnerState;
 

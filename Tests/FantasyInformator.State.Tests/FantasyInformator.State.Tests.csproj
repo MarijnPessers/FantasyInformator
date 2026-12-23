@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <CircularDemo>false</CircularDemo>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +27,7 @@
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <Using Include="TimeWarp.Mediator.Generated" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(CircularDemo)' != 'true'">
@@ -36,5 +38,12 @@
     <ProjectReference Include="..\..\FantasyInformator.State\FantasyInformator.State.csproj" />
     <ProjectReference Include="..\..\FantasyInformator.State.Analyzers\FantasyInformator.State.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <!-- Shows the editor the mediator code of the last build, because it can't run that generator itself. -->
+  <Target Name="ShowGeneratedMediatorInEditor" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' == 'true'">
+    <ItemGroup>
+      <Compile Include="$(CompilerGeneratedFilesOutputPath)\TimeWarp.Mediator.Generators\**\*.cs" />
+    </ItemGroup>
+  </Target>
 
 </Project>

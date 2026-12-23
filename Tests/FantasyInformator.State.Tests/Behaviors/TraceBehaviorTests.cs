@@ -106,9 +106,10 @@ public class TraceBehaviorTests
             return Unit.Value;
         };
 
-        _ = await Task.WhenAll(
-            _behavior.Handle(CreateAction(), HoldUntilBothStarted(0), TestContext.CancellationToken).AsTask(),
-            _behavior.Handle(CreateAction(), HoldUntilBothStarted(1), TestContext.CancellationToken).AsTask());
+        var first = _behavior.Handle(CreateAction(), HoldUntilBothStarted(0), TestContext.CancellationToken);
+        var second = _behavior.Handle(CreateAction(), HoldUntilBothStarted(1), TestContext.CancellationToken);
+        _ = await first;
+        _ = await second;
 
         Assert.AreNotEqual(traceIds[0], traceIds[1]);
     }

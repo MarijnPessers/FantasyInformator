@@ -59,7 +59,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 2. ✅ Logic calls a method on a service, here the Sleeper player service. It gets `ImportedData<T>` or `null` back; on `null` Logic returns `false`. The service can throw `LimitedCallException`. Logic doesn't know which calls are limited-call.
 3. ✅ A service based on `ExternalDataService` goes to step 12 (the external call). A service based on `LimitedCallService` checks whether its method has `[LimitedCall]`. No: a Critical notice and `null` back. Yes: step 25, then step 4.
    - ✅ The generic tuple method, steps 3, 4 and 5 (Services)
-   - The call to step 25 comes with step 25.
+   - ✅ The call to step 25
 
 #### Getting limited-call data
 
@@ -122,11 +122,11 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 23. ✅ Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the caller name stays on the waiting list and the outcome stays `true`.
     - ✅ The cleanup on the service
     - ✅ The call in `ImportAllPlayersAsync`
-24. Logic returns `true`.
+24. ✅ Logic returns `true`.
 
 #### Waiting data
 
-25. (Limited-call only, between steps 3 and 4.) The service looks for `<caller name>.json` in `LimitedCallDataFolder`.
+25. ✅ (Limited-call only, between steps 3 and 4.) The service looks for `<caller name>.json` in `LimitedCallDataFolder`.
     - Found: a Warning notice that waiting data is going to be saved, with how old the data is, so we can tell if a new fetch is needed afterwards. Read the file and go on to step 14 with its data and `Timestamp`. The cache check and the interval check are skipped.
     - Not found: step 4.
     - Found but unreadable (broken JSON): an Error notice with the file content in `Data`, `null` back, the file stays. Every fetch fails the same way until someone fixes the file. This is on purpose.

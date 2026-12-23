@@ -64,7 +64,7 @@ public class StateLockBehaviorTests
                 await firstMayFinish.Task;
                 return Unit.Value;
             },
-            TestContext.CancellationToken).AsTask();
+            TestContext.CancellationToken);
         var second = _behavior.Handle(
             new SampleState.SampleAction(),
             (_, _) =>
@@ -72,10 +72,11 @@ public class StateLockBehaviorTests
                 secondHasRun = true;
                 return Unit.ValueTask;
             },
-            TestContext.CancellationToken).AsTask();
+            TestContext.CancellationToken);
         var secondHasRunWhileFirstRan = secondHasRun;
         firstMayFinish.SetResult();
-        _ = await Task.WhenAll(first, second);
+        _ = await first;
+        _ = await second;
 
         Assert.IsFalse(secondHasRunWhileFirstRan);
         Assert.IsTrue(secondHasRun);

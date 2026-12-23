@@ -60,6 +60,30 @@
     <value>The file with the data of {0} could not be deleted: {1}.</value>
     <comment>Message of the warning when the file with the data of a limited call can't be deleted; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the path of the file. --- LimitedCallService.cs</comment>
   </data>
+  <data name="LimitedCallDataMissingHeader" xml:space="preserve">
+    <value>Limited-call data already gone</value>
+    <comment>Header of the warning when the file with the data of a limited call must be deleted but doesn't exist. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataMissingMessage" xml:space="preserve">
+    <value>The file with the data of {0} could not be deleted, because it doesn't exist: {1}.</value>
+    <comment>Message of the warning when the file with the data of a limited call must be deleted but doesn't exist; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the path of the file. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataReadFailedHeader" xml:space="preserve">
+    <value>Limited-call data not read</value>
+    <comment>Header of the error when the file with the data of a limited call can't be read. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataReadFailedMessage" xml:space="preserve">
+    <value>The file with the data of {0} could not be read: {1}. It can't be fetched again until that file is fixed.</value>
+    <comment>Message of the error when the file with the data of a limited call can't be read; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the path of the file. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataUnsavedHeader" xml:space="preserve">
+    <value>Unsaved limited-call data</value>
+    <comment>Header of the warning when a limited call has a file with data that isn't saved yet. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataUnsavedMessage" xml:space="preserve">
+    <value>The data of {0} is {1} old and not saved yet. It is going to be saved now.</value>
+    <comment>Message of the warning when a limited call has a file with data that isn't saved yet; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the age of the data, such as 1.05:12:33. --- LimitedCallService.cs</comment>
+  </data>
   <data name="LimitedCallDataWriteFailedHeader" xml:space="preserve">
     <value>Limited-call data not written</value>
     <comment>Header of the critical notice when the data of a limited call can't be written to its file. --- LimitedCallService.cs</comment>

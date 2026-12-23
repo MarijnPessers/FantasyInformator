@@ -20,19 +20,21 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 {
     private const int TextCount = 3;
     private const string DataFolder = "TestDataFolder";
+    private const string FileText = "TestFileText";
 
     private static readonly string CallerName =
         $"{typeof(TextService).FullName}.{nameof(TextService.GetLimitedTextsAsync)}";
 
     private string _answerText = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
+    private ITextFileReader _textFileReader = null!;
     private ITextFileWriter _textFileWriter = null!;
     private INoticeBoard _noticeBoard = null!;
     private TextService _service = null!;
 
     /// <summary>
-    /// Makes the service with an answer text of three texts, settings with a data folder, a stand-in limited-call
-    /// register that knows no last-call times, a stand-in file writer and a stand-in notice board.
+    /// Makes the service with an answer text of three texts, a data file in a data folder, and stand-ins for the
+    /// limited-call register, the file reader, the file writer and the notice board.
     /// </summary>
     [TestInitialize]
     public void Initialize()
@@ -40,13 +42,16 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         var fixture = new Fixture();
         _answerText = JsonSerializer.Serialize(fixture.CreateMany<string>(TextCount));
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
+        _textFileReader = Substitute.For<ITextFileReader>();
         _textFileWriter = Substitute.For<ITextFileWriter>();
         _noticeBoard = Substitute.For<INoticeBoard>();
         _service = new TextService(
             _answerText,
-            Options.Create(new SharedSettings { LimitedCallDataFolder = DataFolder }),
             _limitedCallRegister,
-            _textFileWriter,
+            new LimitedCallDataFile(
+                Options.Create(new SharedSettings { LimitedCallDataFolder = DataFolder }),
+                _textFileReader,
+                _textFileWriter),
             _noticeBoard);
     }
 
@@ -226,11 +231,95 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that the service returns the data, timestamp and caller name of the data file, without a last-call time.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldReturnDataOfFile_WhenDataFileExists()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        SetDataFile(timestamp);
+
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        Assert.IsNotNull(result);
+        Assert.AreSequenceEqual([FileText], result.Data.ToList());
+        Assert.AreEqual(timestamp, result.Timestamp);
+        Assert.AreEqual(CallerName, result.CallerName);
+    }
+
+    /// <summary>
+    /// Checks that the service pins only a warning when there is a data file.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldPinOnlyWarning_WhenDataFileExists()
+    {
+        SetDataFile(DateTime.UtcNow);
+
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        _noticeBoard.Received(1).Pin(Arg.Any<Notice>());
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
+    }
+
+    /// <summary>
+    /// Checks that the service writes no file when there is a data file.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldWriteNoFile_WhenDataFileExists()
+    {
+        SetDataFile(DateTime.UtcNow);
+
+        _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        await _textFileWriter.DidNotReceive().WriteAsync(
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that the service returns null and pins an error with the file text when that text is no imported data.
+    /// </summary>
+    [TestMethod]
+    [DataRow("TestBrokenJson")]
+    [DataRow("null")]
+    [DataRow("{}")]
+    [DataRow(/*lang=json,strict*/ """{"Data":null,"Timestamp":"2026-01-02T03:04:05Z","CallerName":null}""")]
+    public async Task GetDataAsync_ShouldReturnNullAndPinErrorWithFileText_WhenDataFileIsBroken(string fileText)
+    {
+        SetDataFileText(Task.FromResult(fileText));
+
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
+            notice.Severity == NoticeLevel.Error && notice.Data == fileText));
+    }
+
+    /// <summary>
+    /// Checks that the service returns null and pins an error when the data file can't be opened.
+    /// </summary>
+    [TestMethod]
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public async Task GetDataAsync_ShouldReturnNullAndPinError_WhenDataFileCantBeOpened(Type exceptionType)
+    {
+        SetDataFileText(Task.FromException<string>((Exception)Activator.CreateInstance(exceptionType)!));
+
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
+    }
+
+    /// <summary>
     /// Checks that the service deletes the file of the caller name in the data folder.
     /// </summary>
     [TestMethod]
     public void CleanUpLimitedCallData_ShouldDeleteFile_WhenCallerNameIsGiven()
     {
+        SetDataFile(DateTime.UtcNow);
+
         _service.CleanUpLimitedCallData(CallerName);
 
         _textFileWriter.Received(1).Delete(Path.Combine(DataFolder, $"{CallerName}.json"));
@@ -255,6 +344,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     [DataRow(typeof(UnauthorizedAccessException))]
     public void CleanUpLimitedCallData_ShouldPinWarning_WhenFileCantBeDeleted(Type exceptionType)
     {
+        SetDataFile(DateTime.UtcNow);
         SetDeleteToFail((Exception)Activator.CreateInstance(exceptionType)!);
 
         _service.CleanUpLimitedCallData(CallerName);
@@ -269,6 +359,32 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     [TestMethod]
     public void CleanUpLimitedCallData_ShouldRemoveLimitedCallWithUnsavedData_WhenFileIsDeleted()
     {
+        SetDataFile(DateTime.UtcNow);
+
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _limitedCallRegister.Received(1).RemoveLimitedCallWithUnsavedData(CallerName);
+    }
+
+    /// <summary>
+    /// Checks that the service pins a warning and deletes nothing when the file doesn't exist.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldPinWarningAndDeleteNoFile_WhenFileDoesNotExist()
+    {
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
+        _textFileWriter.DidNotReceive().Delete(Arg.Any<string>());
+    }
+
+    /// <summary>
+    /// Checks that the service removes the caller name from the limited calls with unsaved data when the file doesn't
+    /// exist.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldRemoveLimitedCallWithUnsavedData_WhenFileDoesNotExist()
+    {
         _service.CleanUpLimitedCallData(CallerName);
 
         _limitedCallRegister.Received(1).RemoveLimitedCallWithUnsavedData(CallerName);
@@ -281,6 +397,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     [TestMethod]
     public void CleanUpLimitedCallData_ShouldNotRemoveLimitedCallWithUnsavedData_WhenFileCantBeDeleted()
     {
+        SetDataFile(DateTime.UtcNow);
         SetDeleteToFail(new IOException("TestMessage"));
 
         _service.CleanUpLimitedCallData(CallerName);
@@ -304,6 +421,23 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
             callInfo[1] = lastCallUtc;
             return true;
         });
+    }
+
+    /// <summary>
+    /// Lets the file reader find a data file that holds the file text and a timestamp.
+    /// </summary>
+    private void SetDataFile(DateTime timestamp) =>
+        SetDataFileText(Task.FromResult(
+            JsonSerializer.Serialize(new ImportedData<string>([FileText], timestamp, CallerName: null))));
+
+    /// <summary>
+    /// Lets the file reader find a data file and give the result of a task when it reads that file.
+    /// </summary>
+    private void SetDataFileText(Task<string> readTask)
+    {
+        var path = Path.Combine(DataFolder, $"{CallerName}.json");
+        _ = _textFileReader.Exists(path).Returns(true);
+        _ = _textFileReader.ReadAsync(path, Arg.Any<CancellationToken>()).Returns(readTask);
     }
 
     /// <summary>
@@ -336,11 +470,10 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     /// </summary>
     private sealed class TextService(
         string answerText,
-        IOptions<SharedSettings> sharedSettings,
         ILimitedCallRegister limitedCallRegister,
-        ITextFileWriter textFileWriter,
+        ILimitedCallDataFile limitedCallDataFile,
         INoticeBoard noticeBoard)
-        : LimitedCallService(sharedSettings, limitedCallRegister, textFileWriter, noticeBoard)
+        : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard)
     {
         public Task<ImportedData<string>?> GetTextsAsync(CancellationToken cancellationToken) =>
             GetDataAsync<string, string>(

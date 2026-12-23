@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <AnalysisLevel>latest-all</AnalysisLevel>
     <NeutralLanguage>en</NeutralLanguage>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,10 @@
     </PackageReference>
     <PackageReference Include="TimeWarp.State" Version="12.0.0-beta.25" />
     <PackageReference Include="TimeWarp.State.Blazor" Version="12.0.0-beta.25" ExcludeAssets="contentFiles" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="TimeWarp.Mediator.Generated" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,5 +43,12 @@
       <LastGenOutput>Texts.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
+
+  <!-- Shows the editor the mediator code of the last build, because it can't run that generator itself. -->
+  <Target Name="ShowGeneratedMediatorInEditor" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' == 'true'">
+    <ItemGroup>
+      <Compile Include="$(CompilerGeneratedFilesOutputPath)\TimeWarp.Mediator.Generators\**\*.cs" />
+    </ItemGroup>
+  </Target>
 
 </Project>

@@ -3,14 +3,11 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
-using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.Attributes;
-using FantasyInformator.Shared.Files;
+using FantasyInformator.Shared.CustomExceptions;
 using FantasyInformator.Shared.Resources;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
-using FantasyInformator.Shared.Settings;
-using Microsoft.Extensions.Options;
 
 namespace FantasyInformator.Shared.ExternalData;
 
@@ -18,9 +15,8 @@ namespace FantasyInformator.Shared.ExternalData;
 /// The base of a service that has limited calls, which may only be made once per timespan.
 /// </summary>
 public abstract class LimitedCallService(
-    IOptions<SharedSettings> sharedSettings,
     ILimitedCallRegister limitedCallRegister,
-    ITextFileWriter textFileWriter,
+    ILimitedCallDataFile limitedCallDataFile,
     INoticeBoard noticeBoard) : ExternalDataService(noticeBoard)
 {
     private static readonly CompositeFormat LimitedCallAttributeMissingFormat =
@@ -34,6 +30,22 @@ public abstract class LimitedCallService(
 
     private static readonly CompositeFormat LimitedCallDataDeleteFailedFormat =
         CompositeFormat.Parse(Texts.LimitedCallDataDeleteFailedMessage);
+
+    private static readonly CompositeFormat LimitedCallDataMissingFormat =
+        CompositeFormat.Parse(Texts.LimitedCallDataMissingMessage);
+
+    private static readonly CompositeFormat LimitedCallDataUnsavedFormat =
+        CompositeFormat.Parse(Texts.LimitedCallDataUnsavedMessage);
+
+    private static readonly CompositeFormat LimitedCallDataReadFailedFormat =
+        CompositeFormat.Parse(Texts.LimitedCallDataReadFailedMessage);
+
+    // Throws when a field of ImportedData is missing from the data file, or null when it can't be.
+    private static readonly JsonSerializerOptions DataFileSerializerOptions = new()
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+    };
 
     /// <summary>
     /// Deletes the data file of a limited call and, when that worked, removes the call from those with unsaved data.
@@ -56,32 +68,54 @@ public abstract class LimitedCallService(
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
-        if (FindRequiredLimitedCallerInformation(methodName) is not { } limitedCallerInformation
-            || IsCalledTooSoon(limitedCallerInformation))
+        if (FindRequiredLimitedCallerInformation(methodName) is not { } limitedCallerInformation)
         {
             return null;
         }
 
         var callerName = limitedCallerInformation.CallerName;
-        var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
+        var hasDataFile = HasDataFile(callerName);
 
-        return rawData is null
-            || !await WriteDataFileAsync(callerName, rawData, cancellationToken)
-            || ConvertRawData(rawData, convertRawData, callerName) is not { } importedData
-            ? null
-            : MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName);
+        if (!hasDataFile && IsCalledTooSoon(limitedCallerInformation))
+        {
+            return null;
+        }
+
+        var rawData = hasDataFile
+            ? await ReadDataFileAsync(callerName, cancellationToken)
+            : await GetRawDataAsync(externalCall, callerName, cancellationToken);
+
+        if (rawData is null
+            || (!hasDataFile && !await WriteDataFileAsync(callerName, rawData, cancellationToken)))
+        {
+            return null;
+        }
+
+        var importedData = ConvertRawData(rawData, convertRawData, callerName);
+
+        return importedData is not null
+            ? MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName)
+            : null;
     }
 
     /// <summary>
-    /// Deletes the data file of a limited call, and returns false with a Warning notice pinned when that fails.
+    /// Deletes the data file of a limited call and returns whether it's gone, with a Warning notice pinned when it
+    /// didn't exist or can't be deleted.
     /// </summary>
     private bool DeleteDataFile(string callerName)
     {
-        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
+        var path = limitedCallDataFile.GetPath(callerName);
+
+        if (!HasDataFile(callerName))
+        {
+            PinDataFileMissing(callerName, path);
+
+            return true;
+        }
 
         try
         {
-            textFileWriter.Delete(path);
+            limitedCallDataFile.Delete(callerName);
 
             return true;
         }
@@ -120,6 +154,11 @@ public abstract class LimitedCallService(
     }
 
     /// <summary>
+    /// Returns whether the limited call has a data file.
+    /// </summary>
+    private bool HasDataFile(string callerName) => limitedCallDataFile.Exists(callerName);
+
+    /// <summary>
     /// Returns whether <paramref name="limitedCallerInformation"/>'s timeout hasn't passed; throws without a last call.
     /// </summary>
     private bool IsCalledTooSoon((string CallerName, TimeSpan Timeout) limitedCallerInformation)
@@ -152,6 +191,42 @@ public abstract class LimitedCallService(
     }
 
     /// <summary>
+    /// Returns the raw data in the data file with a Warning notice pinned, or null with an Error notice pinned.
+    /// </summary>
+    private async Task<ImportedData<string>?> ReadDataFileAsync(string callerName, CancellationToken cancellationToken)
+    {
+        string? json = null;
+
+        try
+        {
+            json = await limitedCallDataFile.ReadAsync(callerName, cancellationToken);
+
+            if (JsonSerializer.Deserialize<ImportedData<string>>(json, DataFileSerializerOptions) is { } rawData)
+            {
+                PinUnsavedDataFound(callerName, rawData.Timestamp);
+
+                return rawData;
+            }
+
+            PinDataReadFailed(callerName, json, exception: null);
+        }
+        catch (JsonException exception)
+        {
+            PinDataReadFailed(callerName, json, exception);
+        }
+        catch (IOException exception)
+        {
+            PinDataReadFailed(callerName, json, exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            PinDataReadFailed(callerName, json, exception);
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Writes <paramref name="rawData"/> to <c>&lt;caller name&gt;.json</c> and returns whether that worked.
     /// </summary>
     private async Task<bool> WriteDataFileAsync(
@@ -160,11 +235,11 @@ public abstract class LimitedCallService(
         CancellationToken cancellationToken)
     {
         var json = JsonSerializer.Serialize(rawData);
-        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
+        var path = limitedCallDataFile.GetPath(callerName);
 
         try
         {
-            await textFileWriter.WriteAsync(path, json, cancellationToken);
+            await limitedCallDataFile.WriteAsync(callerName, json, cancellationToken);
         }
         catch (IOException exception)
         {
@@ -185,6 +260,17 @@ public abstract class LimitedCallService(
     }
 
     /// <summary>
+    /// Pins a Warning notice that the data file to delete doesn't exist.
+    /// </summary>
+    private void PinDataFileMissing(string callerName, string path) =>
+        PinNotice(new Notice(
+            NoticeLevel.Warning,
+            Texts.LimitedCallDataMissingHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallDataMissingFormat, callerName, path),
+            ShowToUser: true,
+            Exception: null));
+
+    /// <summary>
     /// Pins a Warning notice that the data file isn't deleted.
     /// </summary>
     private void PinDataDeleteFailed(string callerName, string path, Exception exception) =>
@@ -202,6 +288,39 @@ public abstract class LimitedCallService(
         FindLimitedCallAttribute(methodName) is { } limitedCallAttribute
             ? (DefineCallerName(methodName), limitedCallAttribute.Timeout)
             : null;
+
+    /// <summary>
+    /// Pins a Warning notice that unsaved data is going to be saved, with its age.
+    /// </summary>
+    private void PinUnsavedDataFound(string callerName, DateTime timestamp)
+    {
+        var age = TimeSpan.FromSeconds(Math.Floor((DateTime.UtcNow - timestamp).TotalSeconds));
+
+        PinNotice(new Notice(
+            NoticeLevel.Warning,
+            Texts.LimitedCallDataUnsavedHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallDataUnsavedFormat, callerName, age),
+            ShowToUser: true,
+            Exception: null));
+    }
+
+    /// <summary>
+    /// Pins an Error notice that the data file can't be read, with the text of the file when there is one.
+    /// </summary>
+    private void PinDataReadFailed(string callerName, string? json, Exception? exception) =>
+        PinNotice(new Notice(
+            NoticeLevel.Error,
+            Texts.LimitedCallDataReadFailedHeader,
+            string.Format(
+                CultureInfo.CurrentCulture,
+                LimitedCallDataReadFailedFormat,
+                callerName,
+                limitedCallDataFile.GetPath(callerName)),
+            ShowToUser: true,
+            exception)
+        {
+            Data = json,
+        });
 
     private void PinDataWriteFailed(string callerName, string path, string json, Exception exception) =>
         PinNotice(new Notice(
