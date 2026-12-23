@@ -151,6 +151,24 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Limited-call data not deleted.
+        /// </summary>
+        public static string LimitedCallDataDeleteFailedHeader {
+            get {
+                return ResourceManager.GetString("LimitedCallDataDeleteFailedHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file with the data of {0} could not be deleted: {1}..
+        /// </summary>
+        public static string LimitedCallDataDeleteFailedMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataDeleteFailedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited-call data not written.
         /// </summary>
         public static string LimitedCallDataWriteFailedHeader {

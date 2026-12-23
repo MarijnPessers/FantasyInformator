@@ -26,9 +26,18 @@ public class PlayerLogic(
 {
     /// <inheritdoc/>
     [RunParallel(false)]
-    public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken) =>
-        await sleeperPlayerService.GetPlayersAsync(cancellationToken) is { } importedPlayers
-        && await databasePlayerService.SaveAllAsync(importedPlayers, cancellationToken);
+    public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken)
+    {
+        if (await sleeperPlayerService.GetPlayersAsync(cancellationToken) is not { } importedPlayers
+            || !await databasePlayerService.SaveAllAsync(importedPlayers, cancellationToken))
+        {
+            return false;
+        }
+
+        sleeperPlayerService.CleanUpLimitedCallData(importedPlayers.CallerName);
+
+        return true;
+    }
 
     // Unused: kept as an example.
     /// <inheritdoc/>

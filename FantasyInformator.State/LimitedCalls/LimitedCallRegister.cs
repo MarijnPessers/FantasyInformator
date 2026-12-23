@@ -60,6 +60,22 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
             CancellationToken.None).AsTask();
     }
 
+    /// <inheritdoc/>
+    public void RemoveLimitedCallWithUnsavedData(string callerName)
+    {
+        ImmutableHashSet<string> limitedCallsWithUnsavedData;
+
+        lock (_limitedCallsWithUnsavedDataLock)
+        {
+            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData =
+                _limitedCallsWithUnsavedData.Remove(callerName);
+        }
+
+        _ = sender.Send(
+            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(limitedCallsWithUnsavedData),
+            CancellationToken.None).AsTask();
+    }
+
     /// <summary>
     /// Pins an Error notice that a last-call time isn't set, because it has no caller name.
     /// </summary>

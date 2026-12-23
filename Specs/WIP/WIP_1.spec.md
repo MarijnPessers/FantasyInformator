@@ -119,9 +119,9 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 #### Cleanup
 
-23. Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the outcome stays `true`.
-    - The cleanup on the service
-    - The call in `ImportAllPlayersAsync`
+23. ✅ Logic calls a cleanup on the service for the same caller name. The service deletes the file and removes the caller name from the waiting list in the Shared object. When the delete fails: a Warning notice; the caller name stays on the waiting list and the outcome stays `true`.
+    - ✅ The cleanup on the service
+    - ✅ The call in `ImportAllPlayersAsync`
 24. Logic returns `true`.
 
 #### Waiting data

@@ -99,6 +99,36 @@ public sealed class PlayerLogicTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that the logic cleans up the limited-call data of the imported players when they are saved.
+    /// </summary>
+    [TestMethod]
+    public async Task ImportAllPlayersAsync_ShouldCleanUpLimitedCallData_WhenPlayersAreSaved()
+    {
+        SetSleeperToReturnPlayers();
+        _ = _databasePlayerService.SaveAllAsync(_importedPlayers, testContext.CancellationToken)
+            .Returns(true);
+
+        _ = await _logic.ImportAllPlayersAsync(testContext.CancellationToken);
+
+        _sleeperPlayerService.Received(1).CleanUpLimitedCallData(CallerName);
+    }
+
+    /// <summary>
+    /// Checks that the logic doesn't clean up the limited-call data when the save fails.
+    /// </summary>
+    [TestMethod]
+    public async Task ImportAllPlayersAsync_ShouldNotCleanUpLimitedCallData_WhenSaveFails()
+    {
+        SetSleeperToReturnPlayers();
+        _ = _databasePlayerService.SaveAllAsync(_importedPlayers, testContext.CancellationToken)
+            .Returns(false);
+
+        _ = await _logic.ImportAllPlayersAsync(testContext.CancellationToken);
+
+        _sleeperPlayerService.DidNotReceive().CleanUpLimitedCallData(Arg.Any<string?>());
+    }
+
+    /// <summary>
     /// Lets the Sleeper player service return null.
     /// </summary>
     private void SetSleeperToReturnNull() =>

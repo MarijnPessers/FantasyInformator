@@ -22,4 +22,9 @@ public interface ILimitedCallRegister
     /// isn't added again.
     /// </summary>
     void AddLimitedCallWithUnsavedData(string callerName);
+
+    /// <summary>
+    /// Removes a caller name from the limited calls with unsaved data.
+    /// </summary>
+    void RemoveLimitedCallWithUnsavedData(string callerName);
 }

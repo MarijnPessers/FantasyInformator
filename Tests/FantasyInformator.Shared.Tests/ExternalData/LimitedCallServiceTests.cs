@@ -226,6 +226,69 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that the service deletes the file of the caller name in the data folder.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldDeleteFile_WhenCallerNameIsGiven()
+    {
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _textFileWriter.Received(1).Delete(Path.Combine(DataFolder, $"{CallerName}.json"));
+    }
+
+    /// <summary>
+    /// Checks that the service deletes no file when there is no caller name.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldDeleteNoFile_WhenCallerNameIsNull()
+    {
+        _service.CleanUpLimitedCallData(null);
+
+        _textFileWriter.DidNotReceive().Delete(Arg.Any<string>());
+    }
+
+    /// <summary>
+    /// Checks that the service pins a warning when the file can't be deleted.
+    /// </summary>
+    [TestMethod]
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public void CleanUpLimitedCallData_ShouldPinWarning_WhenFileCantBeDeleted(Type exceptionType)
+    {
+        SetDeleteToFail((Exception)Activator.CreateInstance(exceptionType)!);
+
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Warning));
+    }
+
+    /// <summary>
+    /// Checks that the service removes the caller name from the limited calls with unsaved data when the file is
+    /// deleted.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldRemoveLimitedCallWithUnsavedData_WhenFileIsDeleted()
+    {
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _limitedCallRegister.Received(1).RemoveLimitedCallWithUnsavedData(CallerName);
+    }
+
+    /// <summary>
+    /// Checks that the service doesn't remove the caller name from the limited calls with unsaved data when the file
+    /// can't be deleted.
+    /// </summary>
+    [TestMethod]
+    public void CleanUpLimitedCallData_ShouldNotRemoveLimitedCallWithUnsavedData_WhenFileCantBeDeleted()
+    {
+        SetDeleteToFail(new IOException("TestMessage"));
+
+        _service.CleanUpLimitedCallData(CallerName);
+
+        _limitedCallRegister.DidNotReceive().RemoveLimitedCallWithUnsavedData(Arg.Any<string>());
+    }
+
+    /// <summary>
     /// Lets the register give a last call of 1 minute ago, within the timeout of 1 day.
     /// </summary>
     private void SetLastCallWithinTimeout() => SetLastCall(TimeSpan.FromMinutes(1));
@@ -258,6 +321,14 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         _ = _textFileWriter
             .WriteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException(new IOException("TestMessage")));
+
+    /// <summary>
+    /// Lets the file writer throw <paramref name="exception"/> when it deletes a file.
+    /// </summary>
+    private void SetDeleteToFail(Exception exception) =>
+        _textFileWriter
+            .When(textFileWriter => textFileWriter.Delete(Arg.Any<string>()))
+            .Do(_ => throw exception);
 
     /// <summary>
     /// A limited-call service whose external calls give <paramref name="answerText"/>, converted and mapped unchanged,

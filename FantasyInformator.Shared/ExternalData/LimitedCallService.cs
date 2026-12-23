@@ -32,6 +32,22 @@ public abstract class LimitedCallService(
     private static readonly CompositeFormat LimitedCallDataWriteFailedFormat =
         CompositeFormat.Parse(Texts.LimitedCallDataWriteFailedMessage);
 
+    private static readonly CompositeFormat LimitedCallDataDeleteFailedFormat =
+        CompositeFormat.Parse(Texts.LimitedCallDataDeleteFailedMessage);
+
+    /// <summary>
+    /// Deletes the data file of a limited call and, when that worked, removes the call from those with unsaved data.
+    /// </summary>
+    /// <param name="callerName">The caller name of the limited call; <see langword="null"/> when it is no limited call,
+    /// so there is nothing to delete.</param>
+    public void CleanUpLimitedCallData(string? callerName)
+    {
+        if (callerName is not null && DeleteDataFile(callerName))
+        {
+            limitedCallRegister.RemoveLimitedCallWithUnsavedData(callerName);
+        }
+    }
+
     /// <inheritdoc/>
     protected override async Task<ImportedData<TModel>?> GetDataAsync<TExternalModel, TModel>(
         Func<CancellationToken, Task<string>> externalCall,
@@ -54,6 +70,33 @@ public abstract class LimitedCallService(
             || ConvertRawData(rawData, convertRawData, callerName) is not { } importedData
             ? null
             : MapImportedData(importedData, mapExternalModels, callerName, limitedCallerName: callerName);
+    }
+
+    /// <summary>
+    /// Deletes the data file of a limited call, and returns false with a Warning notice pinned when that fails.
+    /// </summary>
+    private bool DeleteDataFile(string callerName)
+    {
+        var path = Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
+
+        try
+        {
+            textFileWriter.Delete(path);
+
+            return true;
+        }
+        catch (IOException exception)
+        {
+            PinDataDeleteFailed(callerName, path, exception);
+
+            return false;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            PinDataDeleteFailed(callerName, path, exception);
+
+            return false;
+        }
     }
 
     /// <summary>
@@ -140,6 +183,17 @@ public abstract class LimitedCallService(
 
         return true;
     }
+
+    /// <summary>
+    /// Pins a Warning notice that the data file isn't deleted.
+    /// </summary>
+    private void PinDataDeleteFailed(string callerName, string path, Exception exception) =>
+        PinNotice(new Notice(
+            NoticeLevel.Warning,
+            Texts.LimitedCallDataDeleteFailedHeader,
+            string.Format(CultureInfo.CurrentCulture, LimitedCallDataDeleteFailedFormat, callerName, path),
+            ShowToUser: true,
+            exception));
 
     /// <summary>
     /// Returns the caller name and timeout of limited call <paramref name="methodName"/>, else <see langword="null"/>.

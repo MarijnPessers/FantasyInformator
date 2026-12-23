@@ -118,4 +118,22 @@ public class LimitedCallRegisterTests
             Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.CallerNames.Count == 1),
             Arg.Any<CancellationToken>());
     }
+
+    /// <summary>
+    /// Checks that after one of two caller names is removed, the last send holds only the other.
+    /// </summary>
+    [TestMethod]
+    public async Task RemoveLimitedCallWithUnsavedData_ShouldSendTheOtherCallerName_WhenOneIsRemovedAsync()
+    {
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
+        _register.AddLimitedCallWithUnsavedData(SecondCallerName);
+
+        _register.RemoveLimitedCallWithUnsavedData(FirstCallerName);
+
+        await _sender.Received(1).Send(
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
+                action.CallerNames.Count == 1
+                && action.CallerNames.Contains(SecondCallerName)),
+            Arg.Any<CancellationToken>());
+    }
 }

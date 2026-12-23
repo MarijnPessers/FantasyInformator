@@ -26,6 +26,13 @@ public interface IPlayerService
     /// <inheritdoc cref="GetPlayersAsync(CancellationToken)"/>
     Task<ImportedData<Player>?> GetPlayersAsync() =>
         GetPlayersAsync(CancellationToken.None);
+
+    /// <summary>
+    /// Deletes the data file of a limited call and, when that worked, removes the call from those with unsaved data.
+    /// </summary>
+    /// <param name="callerName">The caller name of the limited call; <see langword="null"/> when it is no limited call,
+    /// so there is nothing to delete.</param>
+    void CleanUpLimitedCallData(string? callerName);
 }
 
 /// <summary>

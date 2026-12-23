@@ -52,6 +52,14 @@
     <value>{0} has no [LimitedCall].</value>
     <comment>Message of the critical notice when a method of a limited-call service has no [LimitedCall]; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- LimitedCallService.cs</comment>
   </data>
+  <data name="LimitedCallDataDeleteFailedHeader" xml:space="preserve">
+    <value>Limited-call data not deleted</value>
+    <comment>Header of the warning when the file with the data of a limited call can't be deleted. --- LimitedCallService.cs</comment>
+  </data>
+  <data name="LimitedCallDataDeleteFailedMessage" xml:space="preserve">
+    <value>The file with the data of {0} could not be deleted: {1}.</value>
+    <comment>Message of the warning when the file with the data of a limited call can't be deleted; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync; {1} is the path of the file. --- LimitedCallService.cs</comment>
+  </data>
   <data name="LimitedCallDataWriteFailedHeader" xml:space="preserve">
     <value>Limited-call data not written</value>
     <comment>Header of the critical notice when the data of a limited call can't be written to its file. --- LimitedCallService.cs</comment>
