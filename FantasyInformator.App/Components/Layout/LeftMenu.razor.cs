@@ -1,6 +1,9 @@
+using FantasyInformator.App.Components.Styling;
+using FantasyInformator.App.Resources;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.State.Store;
+using Microsoft.AspNetCore.Components;
 using TimeWarp.State;
 
 namespace FantasyInformator.App.Components.Layout;
@@ -10,15 +13,17 @@ namespace FantasyInformator.App.Components.Layout;
 /// </summary>
 public sealed partial class LeftMenu(LimitedCallerNames limitedCallerNames) : TimeWarpStateComponent
 {
-    private bool HasUnsavedData => UnsavedDataItems.Count > 0;
+    [Parameter, EditorRequired]
+    public string CurrentUri { get; set; } = string.Empty;
 
-    private string UnsavedDataColorClasses =>
-        HasUnsavedData
-            ? "border-dls-gray-600 border-l-dls-toast-warning bg-dls-gray-700 group-open:border-dls-toast-warning group-open:bg-dls-toast-warning/20 group-has-aria-[current=page]:border-dls-toast-warning group-has-aria-[current=page]:bg-dls-toast-warning/20"
-            : "border-transparent";
+    private MenuColor? UnsavedDataColor => HasUnsavedData ? MenuColor.Orange : null;
+
+    private string? UnsavedDataMessage => HasUnsavedData ? null : Texts.NoUnsavedDataMessage;
 
     private IReadOnlyList<UnsavedDataItem> UnsavedDataItems =>
         [.. ApplicationState.LimitedCallsWithUnsavedData.Select(CreateUnsavedDataItem)];
+
+    private bool HasUnsavedData => UnsavedDataItems.Count > 0;
 
     private ApplicationState ApplicationState => GetState<ApplicationState>();
 

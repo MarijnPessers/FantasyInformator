@@ -94,7 +94,7 @@
   </data>
   <data name="NoUnsavedDataMessage" xml:space="preserve">
     <value>Everything is saved.</value>
-    <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor</comment>
+    <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor.cs</comment>
   </data>
   <data name="SpinnerImageDescription" xml:space="preserve">
     <value>Loading</value>

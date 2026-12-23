@@ -1,37 +1,25 @@
+@using FantasyInformator.App.Components.Styling
 @using FantasyInformator.App.Components.Svg
 @using FantasyInformator.App.Resources
 @inherits TimeWarpStateComponent
 
 <nav class="group/menu sticky top-17 z-10 flex h-[calc(100svh-4.25rem)] w-70 shrink-0 flex-col gap-2 border-r border-dls-gray-600 p-2 text-white has-checked:w-17">
     <div class="min-h-0 flex-1 overflow-y-auto group-has-checked/menu:overflow-visible">
-        <details class="group group-has-checked/menu:hover:-m-2 group-has-checked/menu:hover:w-70 group-has-checked/menu:hover:rounded-xl group-has-checked/menu:hover:bg-dls-surface-base group-has-checked/menu:hover:p-2 group-has-checked/menu:hover:ring group-has-checked/menu:hover:ring-dls-gray-600 group-has-checked/menu:hover:details-content:[content-visibility:visible] has-aria-[current=page]:details-content:[content-visibility:visible]">
-            <summary class="flex min-h-10.5 cursor-pointer list-none items-center gap-3 rounded-xl border border-l-3 px-3 py-2 font-bold group-has-aria-[current=page]:pointer-events-none hover:bg-dls-gray-600 @UnsavedDataColorClasses">
+        <LeftMenuItem @key="CurrentUri" Text="@Texts.UnsavedDataTitle" Color="@UnsavedDataColor" SubmenuMessage="@UnsavedDataMessage">
+            <Icon>
                 <UnsavedDataIcon />
-                <span class="group-has-checked/menu:sr-only group-has-checked/menu:group-hover:not-sr-only">@Texts.UnsavedDataTitle</span>
-                <span class="ml-auto transition-transform group-open:rotate-90 group-has-aria-[current=page]:rotate-90 group-has-checked/menu:hidden group-has-checked/menu:group-hover:block">
-                    <ChevronIcon />
-                </span>
-            </summary>
-            @if (HasUnsavedData)
-            {
-                <ul class="mt-1 flex flex-col gap-1 pl-8 group-has-checked/menu:ml-2 group-has-checked/menu:border-l group-has-checked/menu:border-dls-gray-300 group-has-checked/menu:pl-2">
-                    @foreach (var item in UnsavedDataItems)
-                    {
-                        <li>
-                            <NavLink href="@item.Href" title="@item.CallerName"
-                                     class="flex min-h-9.5 items-center gap-3 rounded-xl border border-l-3 border-dls-gray-600 border-l-dls-warning-300 bg-dls-gray-800 px-3 py-2 text-sm text-dls-gray-200 group-has-checked/menu:px-1.75 hover:bg-dls-gray-600 hover:text-white aria-[current=page]:border-dls-warning-300 aria-[current=page]:bg-dls-warning-300/30 aria-[current=page]:text-white">
-                                <DatabaseIcon />
-                                <span class="wrap-anywhere group-has-checked/menu:sr-only group-has-checked/menu:group-hover:not-sr-only">@item.DataName</span>
-                            </NavLink>
-                        </li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <p class="mt-1 py-2 pr-3 pl-11 text-sm text-dls-gray-200 group-has-checked/menu:hidden group-has-checked/menu:group-hover:block">@Texts.NoUnsavedDataMessage</p>
-            }
-        </details>
+            </Icon>
+            <SubmenuItems>
+                @foreach (var item in UnsavedDataItems)
+                {
+                    <LeftSubmenuItem Text="@item.DataName" Href="@item.Href" Color="@MenuColor.DarkOrange" Title="@item.CallerName">
+                        <Icon>
+                            <DatabaseIcon />
+                        </Icon>
+                    </LeftSubmenuItem>
+                }
+            </SubmenuItems>
+        </LeftMenuItem>
     </div>
     <label title="@Texts.CollapseMenuTitle"
            class="cursor-pointer rounded-xl border border-l-3 border-transparent px-3 py-2 text-dls-gray-200 hover:bg-dls-gray-600 hover:text-white has-focus-visible:border-white">

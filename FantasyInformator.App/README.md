@@ -86,7 +86,7 @@ The App starts spinners in two ways. How both work, and how to add one, is in th
   - Clicking an icon does the same as in the expanded menu.
   - The items of an open submenu show as smaller icons, indented behind a vertical line. The one whose page is open is orange.
 - After a page refresh, the menu is expanded again.
-- "Unsaved data" opens a submenu with one item per limited call whose data was received but isn't saved yet, such as "Sleeper players". While there is one, the item has an orange bar on the left. While the page of a submenu item is open, the submenu stays open.
+- "Unsaved data" opens a submenu with one item per limited call whose data was received but isn't saved yet, such as "Sleeper players". While there is one, the item has an orange bar on the left. While the page of a submenu item is open, the submenu stays open and "Unsaved data" is orange too. Going to another page closes the submenu.
 - An item opens `Components/Pages/UnsavedData.razor` (`/unsaved-data/<caller name>`). It shows how to get the data into the database, when it was received, how old it is, whether it's old enough to be reloaded, and where its file is.
 - The name and the instruction come from `[LimitedCall]` on the service method:
 

@@ -496,6 +496,9 @@
   .border-transparent {
     border-color: transparent;
   }
+  .border-l-\(--menu-color\) {
+    border-left-color: var(--menu-color);
+  }
   .border-l-dls-toast-debug {
     border-left-color: var(--color-dls-toast-debug);
   }
@@ -510,9 +513,6 @@
   }
   .border-l-dls-toast-warning {
     border-left-color: var(--color-dls-toast-warning);
-  }
-  .border-l-dls-warning-300 {
-    border-left-color: var(--color-dls-warning-300);
   }
   .bg-\[\#6b9ed2\] {
     background-color: #6b9ed2;
@@ -724,20 +724,20 @@
     -webkit-user-select: all;
     user-select: all;
   }
+  .\[--menu-color\:var\(--color-dls-primary-300\)\] {
+    --menu-color: var(--color-dls-primary-300);
+  }
+  .\[--menu-color\:var\(--color-dls-toast-warning\)\] {
+    --menu-color: var(--color-dls-toast-warning);
+  }
+  .\[--menu-color\:var\(--color-dls-warning-300\)\] {
+    --menu-color: var(--color-dls-warning-300);
+  }
   .\[animation-delay\:-0\.5s\] {
     animation-delay: -0.5s;
   }
   :is(:where(.group):is([open], :popover-open, :open) .group-open\:rotate-90) {
     rotate: 90deg;
-  }
-  :is(:where(.group):is([open], :popover-open, :open) .group-open\:border-dls-toast-warning) {
-    border-color: var(--color-dls-toast-warning);
-  }
-  :is(:where(.group):is([open], :popover-open, :open) .group-open\:bg-dls-toast-warning\/20) {
-    background-color: color-mix(in srgb, #ffab0e 20%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-dls-toast-warning) 20%, transparent);
-    }
   }
   :is(:where(.group\/menu):has(:checked) .group-has-checked\/menu\:sr-only) {
     position: absolute;
@@ -796,13 +796,13 @@
   :is(:where(.group):has([aria-current="page"]) .group-has-aria-\[current\=page\]\:rotate-90) {
     rotate: 90deg;
   }
-  :is(:where(.group):has([aria-current="page"]) .group-has-aria-\[current\=page\]\:border-dls-toast-warning) {
-    border-color: var(--color-dls-toast-warning);
+  :is(:where(.group):has([aria-current="page"]) .group-has-aria-\[current\=page\]\:border-\(--menu-color\)) {
+    border-color: var(--menu-color);
   }
-  :is(:where(.group):has([aria-current="page"]) .group-has-aria-\[current\=page\]\:bg-dls-toast-warning\/20) {
-    background-color: color-mix(in srgb, #ffab0e 20%, transparent);
+  :is(:where(.group):has([aria-current="page"]) .group-has-aria-\[current\=page\]\:bg-\(--menu-color\)\/20) {
+    background-color: var(--menu-color);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-dls-toast-warning) 20%, transparent);
+      background-color: color-mix(in oklab, var(--menu-color) 20%, transparent);
     }
   }
   .backdrop\:animate-reconnect-backdrop::backdrop {
@@ -886,17 +886,17 @@
   .has-aria-\[current\=page\]\:details-content\:\[content-visibility\:visible\]:has([aria-current="page"])::details-content {
     content-visibility: visible;
   }
-  .aria-\[current\=page\]\:border-dls-warning-300[aria-current="page"] {
-    border-color: var(--color-dls-warning-300);
+  .aria-\[current\=page\]\:border-\(--menu-color\)[aria-current="page"] {
+    border-color: var(--menu-color);
   }
-  .aria-\[current\=page\]\:bg-dls-warning-300\/30[aria-current="page"] {
-    background-color: color-mix(in srgb, #d26200 30%, transparent);
+  .aria-\[current\=page\]\:bg-\(--menu-color\)\/30[aria-current="page"] {
+    background-color: var(--menu-color);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-dls-warning-300) 30%, transparent);
+      background-color: color-mix(in oklab, var(--menu-color) 30%, transparent);
     }
   }
-  .aria-\[current\=page\]\:text-dls-primary-300[aria-current="page"] {
-    color: var(--color-dls-primary-300);
+  .aria-\[current\=page\]\:text-\(--menu-color\)[aria-current="page"] {
+    color: var(--menu-color);
   }
   .aria-\[current\=page\]\:text-white[aria-current="page"] {
     color: var(--color-white);

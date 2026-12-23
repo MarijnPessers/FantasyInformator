@@ -1,0 +1,33 @@
+@using FantasyInformator.App.Components.Svg
+
+@if (OpensPage)
+{
+    <div class="@ContainerClasses">
+        <NavLink href="@Href" class="@ItemClasses">
+            @Icon
+            <span class="group-has-checked/menu:sr-only group-has-checked/menu:group-hover:not-sr-only">@Text</span>
+        </NavLink>
+    </div>
+}
+else
+{
+    <details class="@ContainerClasses group-has-checked/menu:hover:details-content:[content-visibility:visible] has-aria-[current=page]:details-content:[content-visibility:visible]">
+        <summary class="@ItemClasses cursor-pointer list-none group-has-aria-[current=page]:pointer-events-none">
+            @Icon
+            <span class="group-has-checked/menu:sr-only group-has-checked/menu:group-hover:not-sr-only">@Text</span>
+            <span class="ml-auto transition-transform group-open:rotate-90 group-has-aria-[current=page]:rotate-90 group-has-checked/menu:hidden group-has-checked/menu:group-hover:block">
+                <ChevronIcon />
+            </span>
+        </summary>
+        @if (HasSubmenuMessage)
+        {
+            <p class="mt-1 py-2 pr-3 pl-11 text-sm text-dls-gray-200 group-has-checked/menu:hidden group-has-checked/menu:group-hover:block">@SubmenuMessage</p>
+        }
+        else
+        {
+            <ul class="mt-1 flex flex-col gap-1 pl-8 group-has-checked/menu:ml-2 group-has-checked/menu:border-l group-has-checked/menu:border-dls-gray-300 group-has-checked/menu:pl-2">
+                @SubmenuItems
+            </ul>
+        }
+    </details>
+}

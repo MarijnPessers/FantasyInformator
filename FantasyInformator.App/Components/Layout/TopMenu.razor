@@ -1,3 +1,4 @@
+@using FantasyInformator.App.Components.Styling
 @using FantasyInformator.App.Components.Svg
 @using FantasyInformator.App.Resources
 
@@ -5,11 +6,8 @@
     <a href="/" title="@Texts.HomeLinkTitle" aria-label="@Texts.HomeLinkTitle" class="w-70 shrink-0 self-stretch px-4 py-2.5">
         <Logo />
     </a>
-    @foreach (var item in Items)
-    {
-        <NavLink href="@item.Href"
-                 class="px-4 py-2 font-black tracking-wide text-white uppercase hover:text-dls-gray-200 aria-[current=page]:text-dls-primary-300">
-            @item.Name
-        </NavLink>
-    }
+    <TopMenuItem Text="Dummy 1" Href="dummy/1" Color="@MenuColor.Teal" />
+    <TopMenuItem Text="Dummy 2" Href="dummy/2" Color="@MenuColor.Teal" />
+    <TopMenuItem Text="Dummy 3" Href="dummy/3" Color="@MenuColor.Teal" />
+    <TopMenuItem Text="Dummy 4" Href="dummy/4" Color="@MenuColor.Teal" />
 </nav>
