@@ -35,3 +35,49 @@ Not used:
 - the ids at other sites
 - rest days and betting lines
 - quarterbacks, coaches, referee and stadium
+
+## When a week is complete
+
+This is about the player stats, the snap counts and the plays below.
+
+- Each file holds one season, so the file is already there before a week is complete. No field says that a week is complete.
+- Look whether the file holds every game that the schedule has for that week. When one is missing, the data of that week can't be loaded yet.
+- The player stats and the plays are updated after each group of games.
+- The NFL corrects stats from Monday to Wednesday. Nflverse advises getting the data again in the night from Wednesday to Thursday.
+- The snap counts are updated several times a day during the season. When a game is in them depends on Pro Football Reference, so there is no fixed time.
+- ❌ Whether a game can be in a file with only part of its players.
+- Source: https://nflreadr.nflverse.com/articles/nflverse_data_schedule.html. Verified 2026-12-23 in that page.
+
+## Player stats (not used): `GET https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_<season>.csv`
+
+They tell the stats of each player per week.
+
+- Stats: passing, rushing, receiving, kicking, punting, defense, fumbles and fantasy points.
+- Columns that tell which player and game: `player_id` (the `gsis_id` of the NFL), `player_name`, `position`, `season`, `week`, `season_type`, `game_id`, `team`, `opponent_team`. There is no Sleeper player id.
+- `passing_40`, `rushing_40` and `receiving_40`: the number of plays of 40 yards or more. There is no such column for 50 yards; count those in the plays.
+- There is no number of snaps, and nothing that tells whether a player was active.
+- ⚠️ A player who was active but got no stat has no line, the same as a player who wasn't active. The snap counts tell them apart when the player was on the field.
+- ❌ The first season.
+- Source: https://nflreadr.nflverse.com/reference/load_player_stats.html, https://raw.githubusercontent.com/nflverse/nflreadr/main/R/load_stats.R, https://raw.githubusercontent.com/nflverse/nflfastR/master/R/calculate_stats.R and https://raw.githubusercontent.com/nflverse/dictionary/refs/heads/main/data-dict.yaml. Verified 2026-12-23 in those pages; the file itself was not opened.
+
+## Snap counts (not used): `GET https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_<season>.csv`
+
+They tell how many snaps each player had in a game, since 2012. The data comes from Pro Football Reference.
+
+- Columns: `game_id`, `pfr_game_id`, `season`, `game_type`, `week`, `player`, `pfr_player_id`, `position`, `team`, `opponent`, `offense_snaps`, `offense_pct`, `defense_snaps`, `defense_pct`, `st_snaps`, `st_pct`. There is no Sleeper player id.
+- ❌ Whether a player without snaps has a line.
+- Source: https://nflreadr.nflverse.com/reference/load_snap_counts.html and https://raw.githubusercontent.com/nflverse/nflreadr/main/R/load_snap_counts.R. Verified 2026-12-23 in those pages; the file itself was not opened.
+
+## Plays (not used): `GET https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_<season>.csv`
+
+They tell what happened in each play, since 1999.
+
+- Columns for counting the plays of 50 yards or more per player: `game_id`, `week`, `yards_gained`, `passer_player_id`, `rusher_player_id`, `receiver_player_id`.
+- ❌ Whether `yards_gained` always equals the yards that the player stats count.
+- Source: https://nflreadr.nflverse.com/reference/load_pbp.html, https://raw.githubusercontent.com/nflverse/nflreadr/main/R/load_pbp.R and https://raw.githubusercontent.com/nflverse/nflfastR/master/R/calculate_stats.R. Verified 2026-12-23 in those pages; the file itself was not opened.
+
+## Linking players to Sleeper (not used)
+
+- The table `ff_playerids` holds both `gsis_id` and `sleeper_id`, so it can link the players of the player stats to those of Sleeper. ❌ Its address, and whether it holds the `pfr_player_id` of the snap counts.
+- The weekly rosters hold `gsis_id`, `sleeper_id` and a `status`, such as "ACT". ❌ Whether that is the status on the day of the game.
+- Source: https://nflreadr.nflverse.com/reference/load_ff_playerids.html and https://nflreadr.nflverse.com/reference/load_rosters_weekly.html. Verified 2026-12-23 in those pages.

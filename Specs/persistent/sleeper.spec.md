@@ -4,7 +4,15 @@ What the Sleeper API gives and which parts we use. A fact without "Verified" is 
 
 How each call works is documented on its interface method.
 
-Two calls are unofficial, so they can change or be blocked: the week stats and the NFL schedule.
+Never call the unofficial API (`https://api.sleeper.com`): Sleeper's terms of use forbid scripts without its written consent.
+
+Two calls are unofficial, so they can change or be blocked: the week stats and the NFL schedule. The official API has no call that gives player stats or the NFL schedule. Verified 2026-12-23 in https://docs.sleeper.com.
+
+Both calls and their address `https://api.sleeper.com` are named in a GitHub discussion of 2022-09-10: https://github.com/joeyagreco/sleeper/discussions/11. The week stats are also in https://sleeper-api-client.readthedocs.io/en/latest/endpoints/stats.html. https://docs.sleeper.com names neither the address nor the calls. Verified 2026-12-23 in those pages. ❌ How the writer of the discussion found the calls.
+
+Sleeper's terms of use (last updated 2026-12-22, section 12) forbid getting data from its services with a script or other automated means without its written consent, and let it suspend the account. They don't name the unofficial calls. The official API is free for non-commercial use, and Sleeper's help page calls it the only way to get data. Verified 2026-12-23 in https://support.sleeper.com/en/articles/5486620-general-terms-of-use, https://docs.sleeper.com and https://support.sleeper.com/en/articles/4172600-can-i-export-my-data-from-my-league. ❌ The exact text of section 12: only parts of it were read.
+
+The official API is read-only, so it can't change anything. Stay under 1000 calls per minute, or Sleeper may block the IP address. Verified 2026-12-23 in https://docs.sleeper.com.
 
 ## Players
 
