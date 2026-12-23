@@ -14,9 +14,9 @@ public partial class DatabaseState
     public record StartUpAction(string? SpinnerMessage = null) : ISpinnerAction;
 
     /// <summary>
-    /// Starts the application, and sets <see cref="DatabaseWakeUpStatus"/> to Waiting and then to Awake or Unavailable.
+    /// Wakes the database and, when it answers, checks for unsaved limited-call data and loads the current season.
     /// </summary>
-    public class StartUpHandler(IStore store, IStartupLogic startupLogic)
+    public class StartUpHandler(IStore store, ISender<ClientPipeline> sender, IStartupLogic startupLogic)
         : ActionHandler<StartUpAction>
     {
         private DatabaseState DatabaseState => store.GetState<DatabaseState>();
@@ -33,7 +33,14 @@ public partial class DatabaseState
             if (isAwake)
             {
                 await startupLogic.CheckForUnsavedLimitedCallDataAsync(cancellationToken);
+                await LoadSeasonAsync(cancellationToken);
             }
         }
+
+        /// <summary>
+        /// Loads the current season.
+        /// </summary>
+        private async Task LoadSeasonAsync(CancellationToken cancellationToken) =>
+            await sender.Send(new SeasonState.LoadSeasonAction(), cancellationToken);
     }
 }

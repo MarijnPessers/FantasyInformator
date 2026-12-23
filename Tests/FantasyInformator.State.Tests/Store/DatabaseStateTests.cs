@@ -1,3 +1,4 @@
+using FantasyInformator.Logic.Services.Nfl;
 using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Enums;
@@ -70,6 +71,7 @@ public class DatabaseStateTests
         _ = services.AddTimeWarpStateBlazor();
         _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_startupLogic);
+        _ = services.AddSingleton(Substitute.For<ISeasonLogic>());
 
         return services.BuildServiceProvider();
     }

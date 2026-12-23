@@ -1,3 +1,4 @@
+using FantasyInformator.Logic.Services.Nfl;
 using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Enums;
@@ -55,7 +56,7 @@ public class StartUpHandlerTests
     [TestMethod]
     public async Task Handle_ShouldSetAwake_WhenTheDatabaseAnswersAsync()
     {
-        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(true);
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(true);
 
         await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
 
@@ -69,11 +70,37 @@ public class StartUpHandlerTests
     [TestMethod]
     public async Task Handle_ShouldSetUnavailable_WhenTheDatabaseDoesNotAnswerAsync()
     {
-        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(false);
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(false);
 
         await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
 
         Assert.AreEqual(DatabaseWakeUpStatus.Unavailable, _store.GetState<DatabaseState>().DatabaseWakeUpStatus);
+    }
+
+    /// <summary>
+    /// Checks that unsaved data is checked for when the database answers.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldCheckForUnsavedData_WhenTheDatabaseAnswersAsync()
+    {
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(true);
+
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
+
+        await _startupLogic.Received(1).CheckForUnsavedLimitedCallDataAsync(Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that unsaved data isn't checked for when the database doesn't answer.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldNotCheckForUnsavedData_WhenTheDatabaseDoesNotAnswerAsync()
+    {
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(false);
+
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
+
+        await _startupLogic.DidNotReceive().CheckForUnsavedLimitedCallDataAsync(Arg.Any<CancellationToken>());
     }
 
     private ServiceProvider CreateServices()
@@ -90,6 +117,7 @@ public class StartUpHandlerTests
         _ = services.AddTimeWarpStateBlazor();
         _ = services.AddScoped<StateLocks>();
         _ = services.AddSingleton(_startupLogic);
+        _ = services.AddSingleton(Substitute.For<ISeasonLogic>());
 
         return services.BuildServiceProvider();
     }
