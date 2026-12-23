@@ -55,6 +55,7 @@ Everything in this file is a rule. It holds the project-specific parts of the fo
 
 - Logic answers State the same way as a get or a save: a list or `null`, `true` or `false`.
 - After a failure, Logic decides per feature whether the action stops or goes on.
+- To save imported data, Logic gives the whole `ImportedData<T>` to the `SaveAllAsync` of the Database service, never only its `Data`. Only then is the last-call time of that API call saved too.
 - No circuit breaker and no rate limiter: the app has one user.
 - Every API and database call goes through `ExternalCallHandler`. An API service derives from `ExternalDataService`. A database call is wrapped in `ExternalCallHandler.GetAsync` or `RunCommandAsync`.
 - `HttpClient`'s own 100-second timeout is turned off, so only these timeouts apply, each a setting:

@@ -18,5 +18,11 @@ public static class SleeperHttpClientFactoryExtensions
                 SleeperHttpClient.Name,
                 new Uri(path, UriKind.Relative),
                 cancellationToken);
+
+        /// <summary>
+        /// Returns the answer text of the call for one league.
+        /// </summary>
+        public Task<string> GetSleeperLeagueTextAsync(string leagueId, CancellationToken cancellationToken) =>
+            httpClientFactory.GetSleeperTextAsync($"league/{leagueId}", cancellationToken);
     }
 }

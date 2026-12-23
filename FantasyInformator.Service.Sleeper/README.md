@@ -1,6 +1,6 @@
 # FantasyInformator.Service.Sleeper
 
-Retrieval from Sleeper. It has its own models for what Sleeper returns and mappers one way to the application models. Only the service interfaces exist so far.
+Retrieval from Sleeper. It has its own models for what Sleeper returns and mappers one way to the application models.
 
 - References `FantasyInformator.Domain`.
 - The username comes from the user secrets (required).
@@ -28,8 +28,6 @@ Official, public, no token. Stay under the call limit per minute. The players ca
 A service takes and returns only application models. The Sleeper models hold only the fields that are used and stay inside this project; the service maps them before it returns. Some names equal an application model, so a mapper needs a namespace alias.
 
 No field of a Sleeper model is required; each gets a default instead, such as an empty text. Sleeper decides what it sends, and a field that must be there would make reading the whole answer fail when Sleeper leaves it out. The check happens in the mapper instead (see below).
-
-Not yet changed to return application models: the league users and the rosters.
 
 ## Mappers
 

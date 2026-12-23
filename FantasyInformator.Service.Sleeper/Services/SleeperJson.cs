@@ -13,4 +13,18 @@ public static class SleeperJson
     /// </summary>
     public static JsonSerializerOptions SerializerOptions { get; } =
         new(JsonSerializerDefaults.Web) { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
+
+    /// <summary>
+    /// Converts an answer text that holds a list to external models, none when it holds null.
+    /// </summary>
+    public static IReadOnlyList<TExternalModel> ConvertToExternalModels<TExternalModel>(string answerText) =>
+        JsonSerializer.Deserialize<List<TExternalModel>>(answerText, SerializerOptions) ?? [];
+
+    /// <summary>
+    /// Converts an answer text that holds one object to a list with that external model, empty when it holds null.
+    /// </summary>
+    public static IReadOnlyList<TExternalModel> ConvertToExternalModel<TExternalModel>(string answerText) =>
+        JsonSerializer.Deserialize<TExternalModel>(answerText, SerializerOptions) is { } externalModel
+            ? [externalModel]
+            : [];
 }

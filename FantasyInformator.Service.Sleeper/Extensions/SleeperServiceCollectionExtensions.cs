@@ -39,7 +39,11 @@ public static class SleeperServiceCollectionExtensions
                     var settings = serviceProvider.GetRequiredService<IOptions<SleeperSettings>>().Value;
                     client.BaseAddress = settings.BaseUrl;
                 });
+            _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();
+            _ = services.AddScoped<ILeagueService, LeagueService>();
+            _ = services.AddScoped<INflService, NflService>();
             _ = services.AddScoped<IPlayerService, PlayerService>();
+            _ = services.AddScoped<IScoringService, ScoringService>();
 
             return services;
         }

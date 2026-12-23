@@ -14,19 +14,19 @@ internal class Roster
     public string? OwnerId { get; set; }
 
     /// <summary>
-    /// Every player on the roster, starters, IR and taxi included.
+    /// Every player on the roster, starters, IR and taxi included, empty when the answer holds null.
     /// </summary>
-    public List<string> Players { get; init; } = [];
+    public List<string> Players { get; init => field = value ?? []; } = [];
 
-    public List<string> Starters { get; init; } = [];
-
-    /// <summary>
-    /// The players on injured reserve.
-    /// </summary>
-    public List<string> Reserve { get; init; } = [];
+    public List<string> Starters { get; init => field = value ?? []; } = [];
 
     /// <summary>
-    /// The players on the taxi squad.
+    /// The players on injured reserve, empty when the answer holds null.
     /// </summary>
-    public List<string> Taxi { get; init; } = [];
+    public List<string> Reserve { get; init => field = value ?? []; } = [];
+
+    /// <summary>
+    /// The players on the taxi squad, empty when the answer holds null.
+    /// </summary>
+    public List<string> Taxi { get; init => field = value ?? []; } = [];
 }

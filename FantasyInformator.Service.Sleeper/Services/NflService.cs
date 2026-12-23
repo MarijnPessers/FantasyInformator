@@ -1,8 +1,10 @@
 using FantasyInformator.Domain.Nfl;
+using FantasyInformator.Service.Sleeper.Extensions;
+using FantasyInformator.Shared.ExternalData;
+using FantasyInformator.Shared.SessionRecords.Notices;
+using SleeperModels = FantasyInformator.Service.Sleeper.Services.Models;
 
 namespace FantasyInformator.Service.Sleeper.Services;
-
-#warning INflService has no implementation yet.
 
 /// <summary>
 /// Gets the current season and week from Sleeper.
@@ -10,11 +12,38 @@ namespace FantasyInformator.Service.Sleeper.Services;
 public interface INflService
 {
     /// <summary>
-    /// Gets the current season and week.
+    /// Gets the current season and week, or null when that fails.
     /// </summary>
-    Task<Season> GetStateAsync(CancellationToken cancellationToken);
+    Task<ImportedData<Season>?> GetStateAsync(CancellationToken cancellationToken);
 
     /// <inheritdoc cref="GetStateAsync(CancellationToken)"/>
-    Task<Season> GetStateAsync() =>
+    Task<ImportedData<Season>?> GetStateAsync() =>
         GetStateAsync(CancellationToken.None);
+}
+
+/// <summary>
+/// Gets the current season and week.
+/// </summary>
+internal class NflService(IHttpClientFactory httpClientFactory, INoticeBoard noticeBoard)
+    : ExternalDataService(noticeBoard), INflService
+{
+    /// <inheritdoc/>
+    public Task<ImportedData<Season>?> GetStateAsync(CancellationToken cancellationToken) =>
+        GetDataAsync(
+            GetSleeperStateTextAsync,
+            SleeperJson.ConvertToExternalModel<SleeperModels.State>,
+            MapSeason,
+            cancellationToken);
+
+    /// <summary>
+    /// Returns the answer text of the state call.
+    /// </summary>
+    private Task<string> GetSleeperStateTextAsync(CancellationToken cancellationToken) =>
+        httpClientFactory.GetSleeperTextAsync("state/nfl", cancellationToken);
+
+    /// <summary>
+    /// Maps the state to a season with its current week.
+    /// </summary>
+    private static IReadOnlyList<Season> MapSeason(IReadOnlyList<SleeperModels.State> states) =>
+        [.. states.Map()];
 }
