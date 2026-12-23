@@ -15,16 +15,14 @@ Retrieval from Sleeper. It has its own models for what Sleeper returns and mappe
 
 Official, public, no token. Stay under the call limit per minute. The players call returns a large answer, so it is imported rarely. The per-player points in the matchups call are not in the docs and not yet seen live.
 
-The schedule and weekly stats calls are unofficial, so they can change or be blocked.
-
 ## Services
 
 | Service | Calls |
 |---------|-------|
 | League service | leagues of a user, league |
 | Fantasy team service | user, league users, rosters |
-| Player service | players, weekly stats |
-| NFL service | state, schedule |
+| Player service | players |
+| NFL service | state |
 | Scoring service | matchups of a week |
 
 A service takes and returns only application models. The Sleeper models hold only the fields that are used and stay inside this project; the service maps them before it returns. Some names equal an application model, so a mapper needs a namespace alias.
@@ -40,6 +38,5 @@ Not yet changed to return application models: the league users and the rosters.
 - A mapper that cannot read its input throws.
 - A mapper throws when a value that an application model always needs is empty, such as the id of a player or the code of a slot. A value the application can do without, such as a team name, may stay empty.
 - A starter's slot follows from its place in the roster positions list. Not verified.
-- `GameMapper` sets the kickoff to midnight UTC of the game day, until nflverse gives the time.
 
-Gaps: the NFL team name (Sleeper gives only the abbreviation) and the kickoff time of a game (see `FantasyInformator.Service.Nflverse`).
+Gaps: the NFL team name (Sleeper gives only the abbreviation) and the games of a season (see `FantasyInformator.Service.Nflverse`).

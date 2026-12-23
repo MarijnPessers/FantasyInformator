@@ -4,15 +4,11 @@ What the Sleeper API gives and which parts we use. A fact without "Verified" is 
 
 How each call works is documented on its interface method.
 
-Never call the unofficial API (`https://api.sleeper.com`): Sleeper's terms of use forbid scripts without its written consent.
+There is an unofficial API at `https://api.sleeper.com`. It can be called, but never call it.
 
-Two calls are unofficial, so they can change or be blocked: the week stats and the NFL schedule. The official API has no call that gives player stats or the NFL schedule. Verified 2026-12-23 in https://docs.sleeper.com.
+Sleeper's terms of use (last updated 2026-12-22, section 12) forbid getting data from its services with a script or other automated means without its written consent, and let it suspend the account. The official API is free for non-commercial use, and Sleeper's help page calls it the only way to get data. Verified 2026-12-23 in https://support.sleeper.com/en/articles/5486620-general-terms-of-use, https://docs.sleeper.com and https://support.sleeper.com/en/articles/4172600-can-i-export-my-data-from-my-league. ❌ The exact text of section 12: only parts of it were read.
 
-Both calls and their address `https://api.sleeper.com` are named in a GitHub discussion of 2022-09-10: https://github.com/joeyagreco/sleeper/discussions/11. The week stats are also in https://sleeper-api-client.readthedocs.io/en/latest/endpoints/stats.html. https://docs.sleeper.com names neither the address nor the calls. Verified 2026-12-23 in those pages. ❌ How the writer of the discussion found the calls.
-
-Sleeper's terms of use (last updated 2026-12-22, section 12) forbid getting data from its services with a script or other automated means without its written consent, and let it suspend the account. They don't name the unofficial calls. The official API is free for non-commercial use, and Sleeper's help page calls it the only way to get data. Verified 2026-12-23 in https://support.sleeper.com/en/articles/5486620-general-terms-of-use, https://docs.sleeper.com and https://support.sleeper.com/en/articles/4172600-can-i-export-my-data-from-my-league. ❌ The exact text of section 12: only parts of it were read.
-
-The official API is read-only, so it can't change anything. Stay under 1000 calls per minute, or Sleeper may block the IP address. Verified 2026-12-23 in https://docs.sleeper.com.
+The official API is read-only, so it can't change anything. It has no call that gives player stats or the NFL schedule. Stay under 1000 calls per minute, or Sleeper may block the IP address. Verified 2026-12-23 in https://docs.sleeper.com.
 
 ## Players
 
@@ -35,21 +31,6 @@ Not used:
 - `injury_start_date`, `practice_participation`
 - `weight`, `height`, `age`, `college`, `birth_country`, `years_exp`
 - the ids at other sites: `sportradar_id`, `fantasy_data_id`, `stats_id`, `espn_id`, `rotowire_id`, `rotoworld_id`, `yahoo_id`
-
-### Week stats: `GET https://api.sleeper.com/stats/nfl/<season>/<week>`
-
-Interface method: `IPlayerService.GetWeekStatsAsync`. It tells which players with one of the given positions played in which game in that week of that season. The query is `?season_type=regular&position[]=<position>`; `position[]` can be given more than once. Unofficial call.
-
-Used for:
-
-- `player_id` and `game_id`: `GameAppearance.PlayerId` and `GameAppearance.GameId`
-- `team`: `GameAppearance.IsHome`, true when it is the home team of the game. It is the team of that game, so a traded player is handled.
-
-Not used:
-
-- `stats`, `status`, `date`, `category`, `last_modified`, `updated_at`
-- `week`, `sport`, `season_type`, `season`, `opponent`, `week_shard`, `company`
-- the whole `player` object (names, positions, team, injury fields, `years_exp`, `news_updated`, `metadata`)
 
 ## Leagues
 
@@ -75,7 +56,7 @@ Interface method: `ILeagueService.GetLeagueAsync`. It returns the same object as
 
 ### State: `GET https://api.sleeper.app/v1/state/nfl`
 
-Interface method: `INflService.GetStateAsync`. It returns the current season and week. When all games of a week have been played, the week is already the next one: on Wednesday 2026-12-23 it was 16, with every game of week 15 complete and the first game of week 16 on 2026-12-24. Verified 2026-12-23 in the live answers of this call and the schedule. ❌ At what moment it changes, and what it gives outside the regular season.
+Interface method: `INflService.GetStateAsync`. It returns the current season and week. When all games of a week have been played, the week is already the next one: on Wednesday 2026-12-23 it was 16, with every game of week 15 complete and the first game of week 16 on 2026-12-24. Verified 2026-12-23 in live answers. ❌ At what moment it changes, and what it gives outside the regular season.
 
 Used for:
 
@@ -83,19 +64,6 @@ Used for:
 - `week`: `Season.CurrentWeek`, the current week. Kept in state, never saved.
 
 Not used: `season_type`, `season_start_date`, `previous_season`, `leg`, `league_season`, `league_create_season`, `display_week`.
-
-### Schedule: `GET https://api.sleeper.com/schedule/nfl/regular/<season>`
-
-Interface method: `INflService.GetScheduleAsync`. It returns the regular season games of that season. Unofficial call.
-
-Used for:
-
-- `game_id`: `Game.ExternalId`
-- `week`: `Game.Week`
-- `home` and `away`: `Game.HomeNflTeamId` and `Game.AwayNflTeamId`, and the `NflTeam.ExternalId` of a team that is not known yet. Only the abbreviation is given, so `NflTeam.Name` is not filled by Sleeper.
-- `date`: the day of `Game.KickoffUtc`. The call gives only the day, no time.
-
-Not used: `status`.
 
 ## Scoring
 

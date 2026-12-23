@@ -29,15 +29,6 @@ public static class ImportCalls
         Tables = ["Owners"],
     };
 
-    public static ImportCall Games { get; } = new()
-    {
-        CallerName = $"{SleeperServices}.NflService.GetScheduleAsync",
-        DataName = Texts.ImportDataNameGames,
-        Source = Texts.ImportSourceSleeper,
-        ApiCallExample = "GET https://api.sleeper.com/schedule/nfl/regular/<season>",
-        Tables = ["Games", "Seasons", "NflTeams"],
-    };
-
     public static ImportCall KickoffTimes { get; } = new()
     {
         CallerName = $"{NflverseServices}.NflScheduleService.GetScheduleAsync",
@@ -45,7 +36,6 @@ public static class ImportCalls
         Source = Texts.ImportSourceNflverse,
         ApiCallExample = "GET https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
         Tables = ["Games"],
-        Dependencies = [Games],
     };
 
     public static ImportCall Leagues { get; } = new()
@@ -91,17 +81,6 @@ public static class ImportCalls
         IsMadePerLeagueInstance = true,
     };
 
-    public static ImportCall GameAppearances { get; } = new()
-    {
-        CallerName = $"{SleeperServices}.PlayerService.GetWeekStatsAsync",
-        DataName = Texts.ImportDataNameGameAppearances,
-        Source = Texts.ImportSourceSleeper,
-        ApiCallExample =
-            "GET https://api.sleeper.com/stats/nfl/<season>/<week>?season_type=regular&position[]=<position>",
-        Tables = ["GameAppearances"],
-        Dependencies = [Players, Games],
-    };
-
     public static ImportCall FantasyScores { get; } = new()
     {
         CallerName = $"{SleeperServices}.ScoringService.GetMatchupsAsync",
@@ -109,7 +88,7 @@ public static class ImportCalls
         Source = Texts.ImportSourceSleeper,
         ApiCallExample = "GET https://api.sleeper.app/v1/league/<league_id>/matchups/<week>",
         Tables = ["FantasyScores"],
-        Dependencies = [Leagues, GameAppearances],
+        Dependencies = [Players, Leagues],
         IsMadePerLeagueInstance = true,
     };
 
@@ -117,13 +96,11 @@ public static class ImportCalls
     [
         Players,
         FocusOwner,
-        Games,
         KickoffTimes,
         Leagues,
         PreviousLeagues,
         LeagueUsers,
         FantasyTeams,
-        GameAppearances,
         FantasyScores,
     ];
 }

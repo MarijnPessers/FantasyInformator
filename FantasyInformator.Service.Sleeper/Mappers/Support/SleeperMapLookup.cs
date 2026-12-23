@@ -38,18 +38,11 @@ internal static class SleeperMapLookup
 
     public static OneWayMapper<SleeperModels.State, Season> Season { get; } = new SeasonMapper();
 
-    public static OneWayMapper<SleeperModels.Game, Game> Game { get; } = new GameMapper();
-
     public static OneWayMapper<(string PlayerId, SleeperModels.Player Player), Player> Player { get; } =
         new PlayerMapper();
 
     public static OneWayMapper<SleeperModels.Player, List<PlayerPosition>> PlayerPositions { get; } =
         new PlayerPositionsMapper();
-
-    public static OneWayMapper<
-        (SleeperModels.StatLine StatLine, SleeperModels.Game Game),
-        GameAppearance> GameAppearance
-    { get; } = new GameAppearanceMapper();
 
     public static OneWayMapper<SleeperModels.Matchup, List<FantasyScore>> FantasyScores { get; } =
         new FantasyScoresMapper();

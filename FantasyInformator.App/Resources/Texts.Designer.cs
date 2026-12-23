@@ -277,24 +277,6 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Game appearances.
-        /// </summary>
-        public static string ImportDataNameGameAppearances {
-            get {
-                return ResourceManager.GetString("ImportDataNameGameAppearances", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Games.
-        /// </summary>
-        public static string ImportDataNameGames {
-            get {
-                return ResourceManager.GetString("ImportDataNameGames", resourceCulture);
-            }
-        }
-
-        /// <summary>
         ///   Looks up a localized string similar to Kickoff times.
         /// </summary>
         public static string ImportDataNameKickoffTimes {
