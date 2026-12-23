@@ -232,6 +232,15 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Home page.
+        /// </summary>
+        public static string HomeLinkTitle {
+            get {
+                return ResourceManager.GetString("HomeLinkTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Everything is saved..
         /// </summary>
         public static string NoUnsavedDataMessage {

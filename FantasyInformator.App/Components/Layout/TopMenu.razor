@@ -1,4 +1,10 @@
-<nav class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-dls-gray-600 bg-dls-surface-base px-4">
+@using FantasyInformator.App.Components.Svg
+@using FantasyInformator.App.Resources
+
+<nav class="sticky top-0 z-20 flex h-17 items-center gap-4 border-b border-dls-gray-600 bg-dls-surface-base pr-4">
+    <a href="/" title="@Texts.HomeLinkTitle" aria-label="@Texts.HomeLinkTitle" class="w-70 shrink-0 self-stretch px-4 py-2.5">
+        <Logo />
+    </a>
     @foreach (var item in Items)
     {
         <NavLink href="@item.Href"

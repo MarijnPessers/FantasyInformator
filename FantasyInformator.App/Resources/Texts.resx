@@ -88,6 +88,10 @@
     <value>Reload</value>
     <comment>Text of the button that reloads the page, on the front-end error. --- FrontEndError.razor</comment>
   </data>
+  <data name="HomeLinkTitle" xml:space="preserve">
+    <value>Home page</value>
+    <comment>Tooltip and screen reader text of the logo at the left of the top menu, which opens the home page. --- TopMenu.razor</comment>
+  </data>
   <data name="NoUnsavedDataMessage" xml:space="preserve">
     <value>Everything is saved.</value>
     <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor</comment>

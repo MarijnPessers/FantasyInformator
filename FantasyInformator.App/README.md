@@ -73,7 +73,8 @@ The App starts spinners in two ways. How both work, and how to add one, is in th
 
 `Components/Layout/TopMenu.razor` is the bar at the top of every page. It stays in view while the page scrolls. `MainLayout` holds it, above the left menu and the page.
 
-- It has 4 dummy buttons, "Dummy 1" to "Dummy 4". The one whose page is open is teal.
+- The logo at the left (`Components/Svg/Logo.razor`), as wide as the expanded left menu, opens the home page.
+- The bar has 4 dummy buttons, "Dummy 1" to "Dummy 4". The one whose page is open is teal.
 - Each opens `Components/Pages/Dummy.razor` (`/dummy/<number>`), which shows only the name of the button.
 
 ## Left menu
