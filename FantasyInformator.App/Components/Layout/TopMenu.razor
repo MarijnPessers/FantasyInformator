@@ -1,0 +1,9 @@
+<nav class="sticky top-0 z-20 flex h-16 items-center gap-4 border-b border-dls-gray-600 bg-dls-surface-base px-4">
+    @foreach (var item in Items)
+    {
+        <NavLink href="@item.Href"
+                 class="px-4 py-2 font-black tracking-wide text-white uppercase hover:text-dls-gray-200 aria-[current=page]:text-dls-primary-300">
+            @item.Name
+        </NavLink>
+    }
+</nav>

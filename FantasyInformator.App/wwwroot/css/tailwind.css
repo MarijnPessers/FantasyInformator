@@ -23,6 +23,8 @@
     --text-2xl--line-height: calc(2 / 1.5);
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
+    --font-weight-black: 900;
+    --tracking-wide: 0.025em;
     --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
@@ -249,6 +251,9 @@
   .top-4 {
     top: calc(var(--spacing) * 4);
   }
+  .top-16 {
+    top: calc(var(--spacing) * 16);
+  }
   .right-2 {
     right: calc(var(--spacing) * 2);
   }
@@ -260,6 +265,9 @@
   }
   .z-10 {
     z-index: 10;
+  }
+  .z-20 {
+    z-index: 20;
   }
   .z-950 {
     z-index: 950;
@@ -315,8 +323,11 @@
     width: calc(var(--spacing) * 20);
     height: calc(var(--spacing) * 20);
   }
-  .h-svh {
-    height: 100svh;
+  .h-16 {
+    height: calc(var(--spacing) * 16);
+  }
+  .h-\[calc\(100svh-4rem\)\] {
+    height: calc(100svh - 4rem);
   }
   .min-h-0 {
     min-height: 0px;
@@ -326,6 +337,9 @@
   }
   .min-h-10\.5 {
     min-height: calc(var(--spacing) * 10.5);
+  }
+  .min-h-\[calc\(100svh-4rem\)\] {
+    min-height: calc(100svh - 4rem);
   }
   .min-h-svh {
     min-height: 100svh;
@@ -442,6 +456,10 @@
   .border-r {
     border-right-style: var(--tw-border-style);
     border-right-width: 1px;
+  }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
   }
   .border-l-3 {
     border-left-style: var(--tw-border-style);
@@ -599,6 +617,10 @@
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
   }
+  .font-black {
+    --tw-font-weight: var(--font-weight-black);
+    font-weight: var(--font-weight-black);
+  }
   .font-bold {
     --tw-font-weight: var(--font-weight-bold);
     font-weight: var(--font-weight-bold);
@@ -606,6 +628,10 @@
   .font-semibold {
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
+  }
+  .tracking-wide {
+    --tw-tracking: var(--tracking-wide);
+    letter-spacing: var(--tracking-wide);
   }
   .break-words {
     overflow-wrap: break-word;
@@ -775,6 +801,9 @@
     .hover\:bg-dls-gray-600:hover {
       background-color: var(--color-dls-gray-600);
     }
+    .hover\:text-dls-gray-200:hover {
+      color: var(--color-dls-gray-200);
+    }
     .hover\:text-white:hover {
       color: var(--color-white);
     }
@@ -840,6 +869,9 @@
       background-color: color-mix(in oklab, var(--color-dls-warning-300) 30%, transparent);
     }
   }
+  .aria-\[current\=page\]\:text-dls-primary-300[aria-current="page"] {
+    color: var(--color-dls-primary-300);
+  }
   .aria-\[current\=page\]\:text-white[aria-current="page"] {
     color: var(--color-white);
   }
@@ -883,6 +915,10 @@ h1:focus {
   initial-value: solid;
 }
 @property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
   syntax: "*";
   inherits: false;
 }
@@ -1012,6 +1048,7 @@ h1:focus {
     *, ::before, ::after, ::backdrop {
       --tw-border-style: solid;
       --tw-font-weight: initial;
+      --tw-tracking: initial;
       --tw-shadow: 0 0 #0000;
       --tw-shadow-color: initial;
       --tw-shadow-alpha: 100%;

@@ -69,6 +69,13 @@ The App starts spinners in two ways. How both work, and how to add one, is in th
   "Connecting to database" shows until the startup is done.
 - `sender.StartSpinnerAsync(text, cancellationToken)` starts one spinner around several calls.
 
+## Top menu
+
+`Components/Layout/TopMenu.razor` is the bar at the top of every page. It stays in view while the page scrolls. `MainLayout` holds it, above the left menu and the page.
+
+- It has 4 dummy buttons, "Dummy 1" to "Dummy 4". The one whose page is open is teal.
+- Each opens `Components/Pages/Dummy.razor` (`/dummy/<number>`), which shows only the name of the button.
+
 ## Left menu
 
 `Components/Layout/LeftMenu.razor` is the menu on the left of every page. `MainLayout` holds it, next to the page.
