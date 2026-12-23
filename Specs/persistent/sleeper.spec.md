@@ -69,13 +69,13 @@ Not used: `total_rosters`, `status`, `sport`, `season_type`, `draft_id`, `avatar
 
 ### One league: `GET https://api.sleeper.app/v1/league/<league_id>`
 
-Interface method: `ILeagueService.GetLeagueAsync`. It returns the same object as the leagues of a user, so the same fields are used and not used.
+Interface method: `ILeagueService.GetLeagueAsync`. It returns the same object as the leagues of a user, so the same fields are used and not used. For an unknown league the status is 404 (verified 2026-12-23).
 
 ## NFL
 
 ### State: `GET https://api.sleeper.app/v1/state/nfl`
 
-Interface method: `INflService.GetStateAsync`. It returns the current season and week.
+Interface method: `INflService.GetStateAsync`. It returns the current season and week. When all games of a week have been played, the week is already the next one: on Wednesday 2026-12-23 it was 16, with every game of week 15 complete and the first game of week 16 on 2026-12-24. Verified 2026-12-23 in the live answers of this call and the schedule. ❌ At what moment it changes, and what it gives outside the regular season.
 
 Used for:
 
@@ -101,11 +101,11 @@ Not used: `status`.
 
 ### Matchups: `GET https://api.sleeper.app/v1/league/<league_id>/matchups/<week>`
 
-Interface method: `IScoringService.GetMatchupsAsync`. It returns the points of all players of the league in that week, scored with the scoring of that league. The call returns one object per team.
+Interface method: `IScoringService.GetMatchupsAsync`. It returns the points of all players of the league in that week, scored with the scoring of that league. The call returns one object per team. For a week without matchups the answer is `[]`. Verified 2026-12-23 in live answers for the example league in the Sleeper documentation (`289646328504385536`).
 
 Used for:
 
-- `players_points`: `FantasyScore.Points`. Null means the player did not play, 0 means active without score. The map is assumed to cover only players on a roster of that league in that week; that is not verified.
+- `players_points`: `FantasyScore.Points`. There, empty means the player did not play. Sleeper sends 0 for that, the same as for a player who played without scoring, so this call does not tell them apart. In week 1 of 2018, 17 of the 22 players with 0 points had not played. The map covers exactly the players on the rosters of that league in that week. Verified 2026-12-23 in live answers for the example league in the Sleeper documentation (`289646328504385536`).
 
 Not used: `points` (team total), `custom_points`, `starters`, `starters_points`, `players`, `roster_id`, `matchup_id`.
 
@@ -113,7 +113,7 @@ Not used: `points` (team total), `custom_points`, `starters`, `starters_points`,
 
 ### User: `GET https://api.sleeper.app/v1/user/<username>`
 
-Interface method: `IFantasyTeamService.GetUserAsync`. It returns the user with that username as an `Owner`.
+Interface method: `IFantasyTeamService.GetUserAsync`. It returns the user with that username as an `Owner`. For an unknown username the answer is `null`, with status 200 (verified 2026-12-23).
 
 Used for:
 
@@ -124,7 +124,7 @@ Not used: `username` (it can change, so the user id is the key), `avatar`.
 
 ### Users of a league: `GET https://api.sleeper.app/v1/league/<league_id>/users`
 
-Interface method: `IFantasyTeamService.GetLeagueUsersAsync`. It returns the users of the league, the owners of its teams.
+Interface method: `IFantasyTeamService.GetLeagueUsersAsync`. It returns the users of the league, the owners of its teams. There can be more users than teams, such as 14 users for 12 teams. Verified 2026-12-23 in live answers for the example league in the Sleeper documentation (`289646328504385536`).
 
 Used for:
 
@@ -136,7 +136,7 @@ Not used: `username`, `avatar`, `is_owner` (commissioner), and any other key of 
 
 ### Rosters of a league: `GET https://api.sleeper.app/v1/league/<league_id>/rosters`
 
-Interface method: `IFantasyTeamService.GetRostersAsync`. It returns the rosters of all teams in the league, in one call.
+Interface method: `IFantasyTeamService.GetRostersAsync`. It returns the rosters of all teams in the league, in one call. `reserve` and `taxi` are `null` when the team has no players there. Verified 2026-12-23 in live answers for the example league in the Sleeper documentation (`289646328504385536`).
 
 Used for:
 
