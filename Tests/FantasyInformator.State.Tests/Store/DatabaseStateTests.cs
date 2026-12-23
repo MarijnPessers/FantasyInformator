@@ -30,7 +30,7 @@ public class DatabaseStateTests
     public void Initialize()
     {
         _startupLogic = Substitute.For<IStartupLogic>();
-        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(true);
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(true);
         _serviceProvider = CreateServices();
         _sender = _serviceProvider.GetRequiredService<ISender<ClientPipeline>>();
         _store = _serviceProvider.GetRequiredService<IStore>();

@@ -32,40 +32,24 @@ public sealed class StartupLogicTests(TestContext testContext)
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public async Task StartUpAsync_ShouldReturnWhatTheServiceReturns_WhenCalled(bool isAwake)
+    public async Task WakeUpDatabaseAsync_ShouldReturnWhatTheServiceReturns_WhenCalled(bool isAwake)
     {
         _ = _databaseWakeUpService.WakeUpAsync(testContext.CancellationToken).Returns(isAwake);
 
-        var result = await _logic.StartUpAsync(testContext.CancellationToken);
+        var result = await _logic.WakeUpDatabaseAsync(testContext.CancellationToken);
 
         Assert.AreEqual(isAwake, result);
     }
 
     /// <summary>
-    /// Checks that the logic checks for unsaved data when the database answers.
+    /// Checks that the logic checks for unsaved data.
     /// </summary>
     [TestMethod]
-    public async Task StartUpAsync_ShouldCheckForUnsavedData_WhenTheDatabaseAnswers()
+    public async Task CheckForUnsavedLimitedCallDataAsync_ShouldCheckForUnsavedData_WhenCalled()
     {
-        _ = _databaseWakeUpService.WakeUpAsync(testContext.CancellationToken).Returns(true);
-
-        _ = await _logic.StartUpAsync(testContext.CancellationToken);
+        await _logic.CheckForUnsavedLimitedCallDataAsync(testContext.CancellationToken);
 
         await _unsavedLimitedCallDataChecker.Received(1)
             .RegisterLimitedCallsWithUnsavedDataAsync(testContext.CancellationToken);
-    }
-
-    /// <summary>
-    /// Checks that the logic doesn't check for unsaved data when the database doesn't answer.
-    /// </summary>
-    [TestMethod]
-    public async Task StartUpAsync_ShouldNotCheckForUnsavedData_WhenTheDatabaseDoesNotAnswer()
-    {
-        _ = _databaseWakeUpService.WakeUpAsync(testContext.CancellationToken).Returns(false);
-
-        _ = await _logic.StartUpAsync(testContext.CancellationToken);
-
-        await _unsavedLimitedCallDataChecker.DidNotReceive()
-            .RegisterLimitedCallsWithUnsavedDataAsync(Arg.Any<CancellationToken>());
     }
 }
