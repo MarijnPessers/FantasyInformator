@@ -12,6 +12,10 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="CollapseMenuTitle" xml:space="preserve">
+    <value>Collapse or expand the menu</value>
+    <comment>Tooltip and screen reader text of the button at the bottom of the left menu. --- LeftMenu.razor</comment>
+  </data>
   <data name="ConnectingToDatabase" xml:space="preserve">
     <value>Connecting to database</value>
     <comment>Spinner text while the wake-up call at startup runs. The spinner adds the moving dots. --- MainLayout.razor.cs</comment>
@@ -84,8 +88,88 @@
     <value>Reload</value>
     <comment>Text of the button that reloads the page, on the front-end error. --- FrontEndError.razor</comment>
   </data>
+  <data name="NoUnsavedDataMessage" xml:space="preserve">
+    <value>Everything is saved.</value>
+    <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor</comment>
+  </data>
   <data name="SpinnerImageDescription" xml:space="preserve">
     <value>Loading</value>
     <comment>Alt text of the spinning image shown over the whole app while something loads. --- Spinner.razor</comment>
+  </data>
+  <data name="UnitDay" xml:space="preserve">
+    <value>day</value>
+    <comment>Unit behind the number 1, such as 1 day. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitDays" xml:space="preserve">
+    <value>days</value>
+    <comment>Unit behind a number other than 1, such as 2 days. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitHour" xml:space="preserve">
+    <value>hour</value>
+    <comment>Unit behind the number 1, such as 1 hour. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitHours" xml:space="preserve">
+    <value>hours</value>
+    <comment>Unit behind a number other than 1, such as 2 hours. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitMinute" xml:space="preserve">
+    <value>minute</value>
+    <comment>Unit behind the number 1, such as 1 minute. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitMinutes" xml:space="preserve">
+    <value>minutes</value>
+    <comment>Unit behind a number other than 1, such as 2 minutes. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitSecond" xml:space="preserve">
+    <value>second</value>
+    <comment>Unit behind the number 1, such as 1 second. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnitSeconds" xml:space="preserve">
+    <value>seconds</value>
+    <comment>Unit behind a number other than 1, such as 2 seconds. --- TimeSpanExtensions.cs</comment>
+  </data>
+  <data name="UnsavedDataAgeLabel" xml:space="preserve">
+    <value>Age</value>
+    <comment>Label of the age of the data, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataCallerNameLabel" xml:space="preserve">
+    <value>Caller name</value>
+    <comment>Label of the caller name of the limited call, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataCanReload" xml:space="preserve">
+    <value>Can be reloaded</value>
+    <comment>Label behind the age when the minimum time to reload has passed, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataExplanation" xml:space="preserve">
+    <value>The app received this data, but it isn't in the database yet. It was written to a file first, so it can't get lost: this call may only be made once per period.</value>
+    <comment>Explanation of what unsaved data is, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataFileLocationLabel" xml:space="preserve">
+    <value>File location</value>
+    <comment>Label of the path of the data file, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataLoadInstructionHeader" xml:space="preserve">
+    <value>How to get it into the database</value>
+    <comment>Header of the load instruction of the limited call, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataMinimumTimeLabel" xml:space="preserve">
+    <value>Minimum time to reload</value>
+    <comment>Label of the time that must pass before the data may be reloaded, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataReceivedLabel" xml:space="preserve">
+    <value>Received</value>
+    <comment>Label of the local date and time at which the data was received, on the unsaved data page. --- UnsavedData.razor</comment>
+  </data>
+  <data name="UnsavedDataTimeUnknown" xml:space="preserve">
+    <value>Unknown</value>
+    <comment>Text instead of a date or time that isn't known, on the unsaved data page. --- UnsavedData.razor.cs</comment>
+  </data>
+  <data name="UnsavedDataTitle" xml:space="preserve">
+    <value>Unsaved data</value>
+    <comment>Title of the unsaved data page, and text of the item in the left menu that opens the submenu of limited calls with data that isn't saved yet. --- UnsavedData.razor, LeftMenu.razor</comment>
+  </data>
+  <data name="UnsavedDataTooSoon" xml:space="preserve">
+    <value>Too soon</value>
+    <comment>Label behind the age when the minimum time to reload has not passed, on the unsaved data page. --- UnsavedData.razor</comment>
   </data>
 </root>

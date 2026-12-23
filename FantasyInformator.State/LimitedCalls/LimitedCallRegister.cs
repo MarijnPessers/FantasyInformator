@@ -11,7 +11,7 @@ namespace FantasyInformator.State.LimitedCalls;
 
 /// <summary>
 /// Used to communicate between deeper parts of the application and State.
-/// Holds the last-call time of each limited call and the caller names whose data is fetched but not yet saved. After
+/// Holds the last-call time of each limited call and the limited calls whose data is received but not yet saved. After
 /// every change it sends <see cref="ApplicationState.UpdateLastApiCallsAction"/> or
 /// <see cref="ApplicationState.UpdateLimitedCallsWithUnsavedDataAction"/> with all of them, without waiting for it.
 /// </summary>
@@ -21,7 +21,8 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
 
     private readonly Lock _limitedCallsWithUnsavedDataLock = new();
 
-    private ImmutableHashSet<string> _limitedCallsWithUnsavedData = [];
+    private ImmutableDictionary<string, DateTime?> _limitedCallsWithUnsavedData =
+        ImmutableDictionary<string, DateTime?>.Empty;
 
     /// <inheritdoc/>
     public bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc) =>
@@ -46,13 +47,14 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
     }
 
     /// <inheritdoc/>
-    public void AddLimitedCallWithUnsavedData(string callerName)
+    public void AddLimitedCallWithUnsavedData(string callerName, DateTime? receivedAtUtc)
     {
-        ImmutableHashSet<string> limitedCallsWithUnsavedData;
+        ImmutableDictionary<string, DateTime?> limitedCallsWithUnsavedData;
 
         lock (_limitedCallsWithUnsavedDataLock)
         {
-            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData.Add(callerName);
+            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData =
+                _limitedCallsWithUnsavedData.SetItem(callerName, receivedAtUtc);
         }
 
         _ = sender.Send(
@@ -63,7 +65,7 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
     /// <inheritdoc/>
     public void RemoveLimitedCallWithUnsavedData(string callerName)
     {
-        ImmutableHashSet<string> limitedCallsWithUnsavedData;
+        ImmutableDictionary<string, DateTime?> limitedCallsWithUnsavedData;
 
         lock (_limitedCallsWithUnsavedDataLock)
         {

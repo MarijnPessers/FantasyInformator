@@ -1,0 +1,54 @@
+@page "/unsaved-data/{CallerName}"
+@using FantasyInformator.App.Components.Controls
+@using FantasyInformator.App.Components.Svg
+@using FantasyInformator.App.Resources
+@inherits TimeWarpStateComponent
+
+<PageTitle>@Texts.UnsavedDataTitle</PageTitle>
+
+<div class="max-w-5xl">
+    <h1 class="text-2xl font-bold">@Texts.UnsavedDataTitle</h1>
+    <p class="mt-1 text-sm text-dls-gray-200">@Texts.UnsavedDataExplanation</p>
+
+    <section class="mt-6 rounded-xl border border-l-3 border-dls-gray-600 border-l-dls-toast-warning bg-dls-gray-700 px-6 py-5">
+        <h2 class="flex items-center gap-3 text-xl font-bold">
+            <span class="text-dls-toast-warning"><UnsavedDataIcon /></span>
+            @DataName
+        </h2>
+
+        @if (HasLoadInstruction)
+        {
+            <h3 class="mt-4 font-bold">@Texts.UnsavedDataLoadInstructionHeader</h3>
+            <p class="mt-1 text-sm text-dls-gray-200">@LoadInstruction</p>
+        }
+
+        <dl class="mt-5 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 border-t border-dls-gray-600 pt-5 text-sm">
+            <dt class="font-semibold text-dls-gray-300">@Texts.UnsavedDataReceivedLabel</dt>
+            <dd>@ReceivedText</dd>
+            <dt class="font-semibold text-dls-gray-300">@Texts.UnsavedDataAgeLabel</dt>
+            <dd class="flex items-center gap-3">
+                @AgeText
+                @if (ShowReloadLabel)
+                {
+                    if (CanReload)
+                    {
+                        <span class="rounded-md border border-dls-toast-success bg-dls-toast-success px-2 py-0.5 text-xs font-bold text-dls-navy uppercase">@Texts.UnsavedDataCanReload</span>
+                    }
+                    else
+                    {
+                        <span class="rounded-md border border-dls-toast-warning px-2 py-0.5 text-xs font-bold text-dls-toast-warning uppercase">@Texts.UnsavedDataTooSoon</span>
+                    }
+                }
+            </dd>
+            <dt class="font-semibold text-dls-gray-300">@Texts.UnsavedDataMinimumTimeLabel</dt>
+            <dd>@MinimumTimeText</dd>
+            <dt class="font-semibold text-dls-gray-300">@Texts.UnsavedDataCallerNameLabel</dt>
+            <dd class="min-w-0 wrap-anywhere">@CallerName</dd>
+            <dt class="font-semibold text-dls-gray-300">@Texts.UnsavedDataFileLocationLabel</dt>
+            <dd class="flex min-w-0 items-center gap-1">
+                <code class="min-w-0 wrap-anywhere">@FileLocation</code>
+                <CopyButton Text="@FileLocation" />
+            </dd>
+        </dl>
+    </section>
+</div>

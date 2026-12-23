@@ -14,7 +14,7 @@ public interface IUnsavedLimitedCallDataChecker
     /// <summary>
     /// Registers each limited call with unsaved data and warns about it.
     /// </summary>
-    void RegisterLimitedCallsWithUnsavedData();
+    Task RegisterLimitedCallsWithUnsavedDataAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -30,11 +30,11 @@ public class UnsavedLimitedCallDataChecker(
         CompositeFormat.Parse(Texts.LimitedCallDataNotSavedMessage);
 
     /// <inheritdoc/>
-    public void RegisterLimitedCallsWithUnsavedData()
+    public async Task RegisterLimitedCallsWithUnsavedDataAsync(CancellationToken cancellationToken)
     {
         foreach (var callerName in FindCallerNamesWithDataFile())
         {
-            RegisterLimitedCallWithUnsavedData(callerName);
+            await RegisterLimitedCallWithUnsavedDataAsync(callerName, cancellationToken);
             PinDataNotSaved(callerName);
         }
     }
@@ -46,10 +46,14 @@ public class UnsavedLimitedCallDataChecker(
         [.. limitedCallerNames.CallerNames.Where(limitedCallDataFile.Exists)];
 
     /// <summary>
-    /// Registers that a limited call has unsaved data.
+    /// Registers that a limited call has unsaved data, with the time in its data file.
     /// </summary>
-    private void RegisterLimitedCallWithUnsavedData(string callerName) =>
-        limitedCallRegister.AddLimitedCallWithUnsavedData(callerName);
+    private async Task RegisterLimitedCallWithUnsavedDataAsync(
+        string callerName,
+        CancellationToken cancellationToken) =>
+        limitedCallRegister.AddLimitedCallWithUnsavedData(
+            callerName,
+            await limitedCallDataFile.ReadTimestampAsync(callerName, cancellationToken));
 
     /// <summary>
     /// Pins a Warning notice that the data of a limited call isn't saved yet.
@@ -58,7 +62,10 @@ public class UnsavedLimitedCallDataChecker(
         noticeBoard.Pin(new Notice(
             NoticeLevel.Warning,
             Texts.LimitedCallDataUnsavedHeader,
-            string.Format(CultureInfo.CurrentCulture, LimitedCallDataNotSavedFormat, callerName),
+            string.Format(
+                CultureInfo.CurrentCulture,
+                LimitedCallDataNotSavedFormat,
+                limitedCallerNames.FindLimitedCall(callerName)?.DataName),
             ShowToUser: true,
             Exception: null));
 }

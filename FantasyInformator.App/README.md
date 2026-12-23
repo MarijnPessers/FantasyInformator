@@ -69,6 +69,23 @@ The App starts spinners in two ways. How both work, and how to add one, is in th
   "Connecting to database" shows until the startup is done.
 - `sender.StartSpinnerAsync(text, cancellationToken)` starts one spinner around several calls.
 
+## Left menu
+
+`Components/Layout/LeftMenu.razor` is the menu on the left of every page. `MainLayout` holds it, next to the page.
+
+- The button at the bottom collapses the menu to a narrow bar with only icons, and expands it again. While the menu is collapsed:
+  - Hovering an icon shows its text and submenu beside it, over the page.
+  - Clicking an icon does the same as in the expanded menu.
+  - The items of an open submenu show as smaller icons, indented behind a vertical line. The one whose page is open is orange.
+- After a page refresh, the menu is expanded again.
+- "Unsaved data" opens a submenu with one item per limited call whose data was received but isn't saved yet, such as "Sleeper players". While there is one, the item has an orange bar on the left. While the page of a submenu item is open, the submenu stays open.
+- An item opens `Components/Pages/UnsavedData.razor` (`/unsaved-data/<caller name>`). It shows how to get the data into the database, when it was received, how old it is, whether it's old enough to be reloaded, and where its file is.
+- The name and the instruction come from `[LimitedCall]` on the service method:
+
+  ```csharp
+  [LimitedCall("Sleeper players", "Import the players again. The app then saves the players in this file, without calling Sleeper.", 86_400_000)]
+  ```
+
 ## Toasts
 
 Any project pins a `Notice` on the `INoticeBoard`, and State stores it in `NoticeState`. `Components/Layout/Toaster.razor`, which `MainLayout` holds once, reads `NoticeState` and shows some notices as toasts at the top right of the page.

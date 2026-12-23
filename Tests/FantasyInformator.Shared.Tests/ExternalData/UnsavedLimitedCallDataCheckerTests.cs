@@ -10,10 +10,14 @@ namespace FantasyInformator.Shared.Tests.ExternalData;
 /// Tests <see cref="UnsavedLimitedCallDataChecker"/>.
 /// </summary>
 [TestClass]
-public sealed class UnsavedLimitedCallDataCheckerTests
+public sealed class UnsavedLimitedCallDataCheckerTests(TestContext testContext)
 {
+    private const string DataName = "TestDataName";
+
     private static readonly string CallerName =
         $"{typeof(TestUnsavedDataService).FullName}.{nameof(TestUnsavedDataService.GetLimitedAsync)}";
+
+    private static readonly DateTime ReceivedAtUtc = new(2020, 2, 3, 4, 5, 6, DateTimeKind.Utc);
 
     private ILimitedCallDataFile _limitedCallDataFile = null!;
     private ILimitedCallRegister _limitedCallRegister = null!;
@@ -37,44 +41,45 @@ public sealed class UnsavedLimitedCallDataCheckerTests
     }
 
     /// <summary>
-    /// Checks that only the limited call with a data file is registered.
+    /// Checks that only the limited call with a data file is registered, with the time in that file.
     /// </summary>
     [TestMethod]
-    public void RegisterLimitedCallsWithUnsavedData_ShouldRegisterOnlyThatCall_WhenOneCallHasADataFile()
+    public async Task RegisterLimitedCallsWithUnsavedDataAsync_ShouldRegisterOnlyThatCall_WhenOneCallHasADataFile()
     {
         _ = _limitedCallDataFile.Exists(CallerName).Returns(true);
+        _ = _limitedCallDataFile.ReadTimestampAsync(CallerName, testContext.CancellationToken).Returns(ReceivedAtUtc);
 
-        _checker.RegisterLimitedCallsWithUnsavedData();
+        await _checker.RegisterLimitedCallsWithUnsavedDataAsync(testContext.CancellationToken);
 
-        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(Arg.Any<string>());
-        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallerName);
+        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(Arg.Any<string>(), Arg.Any<DateTime?>());
+        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallerName, ReceivedAtUtc);
     }
 
     /// <summary>
-    /// Checks that one warning with the caller name is pinned when one limited call has a data file.
+    /// Checks that one warning with the data name is pinned when one limited call has a data file.
     /// </summary>
     [TestMethod]
-    public void RegisterLimitedCallsWithUnsavedData_ShouldPinOneWarning_WhenOneCallHasADataFile()
+    public async Task RegisterLimitedCallsWithUnsavedDataAsync_ShouldPinOneWarning_WhenOneCallHasADataFile()
     {
         _ = _limitedCallDataFile.Exists(CallerName).Returns(true);
 
-        _checker.RegisterLimitedCallsWithUnsavedData();
+        await _checker.RegisterLimitedCallsWithUnsavedDataAsync(testContext.CancellationToken);
 
         _noticeBoard.Received(1).Pin(Arg.Any<Notice>());
         _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice =>
             notice.Severity == NoticeLevel.Warning
-            && notice.Message.Contains(CallerName, StringComparison.Ordinal)));
+            && notice.Message.Contains(DataName, StringComparison.Ordinal)));
     }
 
     /// <summary>
     /// Checks that nothing is registered or pinned when no limited call has a data file.
     /// </summary>
     [TestMethod]
-    public void RegisterLimitedCallsWithUnsavedData_ShouldRegisterAndPinNothing_WhenNoCallHasADataFile()
+    public async Task RegisterLimitedCallsWithUnsavedDataAsync_ShouldRegisterAndPinNothing_WhenNoCallHasADataFile()
     {
-        _checker.RegisterLimitedCallsWithUnsavedData();
+        await _checker.RegisterLimitedCallsWithUnsavedDataAsync(testContext.CancellationToken);
 
-        _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>());
+        _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>(), Arg.Any<DateTime?>());
         _noticeBoard.DidNotReceive().Pin(Arg.Any<Notice>());
     }
 
@@ -90,7 +95,7 @@ public sealed class UnsavedLimitedCallDataCheckerTests
         /// <summary>
         /// Does nothing.
         /// </summary>
-        [LimitedCall]
+        [LimitedCall(DataName, "TestLoadInstruction")]
         public static Task GetLimitedAsync() => Task.CompletedTask;
     }
 }

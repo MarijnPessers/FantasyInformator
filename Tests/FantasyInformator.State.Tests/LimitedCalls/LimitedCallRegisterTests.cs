@@ -89,19 +89,19 @@ public class LimitedCallRegisterTests
     }
 
     /// <summary>
-    /// Checks that after two caller names are added, the last send holds both.
+    /// Checks that after two caller names are added, the last send holds both with their times.
     /// </summary>
     [TestMethod]
     public async Task AddLimitedCallWithUnsavedData_ShouldSendAllCallerNames_WhenCalledAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
-        _register.AddLimitedCallWithUnsavedData(SecondCallerName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
+        _register.AddLimitedCallWithUnsavedData(SecondCallerName, SecondTime);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
-                action.CallerNames.Count == 2
-                && action.CallerNames.Contains(FirstCallerName)
-                && action.CallerNames.Contains(SecondCallerName)),
+                action.ReceivedTimes.Count == 2
+                && action.ReceivedTimes[FirstCallerName] == FirstTime
+                && action.ReceivedTimes[SecondCallerName] == SecondTime),
             Arg.Any<CancellationToken>());
     }
 
@@ -111,11 +111,11 @@ public class LimitedCallRegisterTests
     [TestMethod]
     public async Task AddLimitedCallWithUnsavedData_ShouldSendTheCallerNameOnce_WhenAddedTwiceAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName, SecondTime);
 
         await _sender.Received(2).Send(
-            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.CallerNames.Count == 1),
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.ReceivedTimes.Count == 1),
             Arg.Any<CancellationToken>());
     }
 
@@ -125,15 +125,15 @@ public class LimitedCallRegisterTests
     [TestMethod]
     public async Task RemoveLimitedCallWithUnsavedData_ShouldSendTheOtherCallerName_WhenOneIsRemovedAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName);
-        _register.AddLimitedCallWithUnsavedData(SecondCallerName);
+        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
+        _register.AddLimitedCallWithUnsavedData(SecondCallerName, SecondTime);
 
         _register.RemoveLimitedCallWithUnsavedData(FirstCallerName);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
-                action.CallerNames.Count == 1
-                && action.CallerNames.Contains(SecondCallerName)),
+                action.ReceivedTimes.Count == 1
+                && action.ReceivedTimes[SecondCallerName] == SecondTime),
             Arg.Any<CancellationToken>());
     }
 }

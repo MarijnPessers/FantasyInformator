@@ -53,11 +53,12 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
 
     private async Task RemoveAfterToastDurationAsync(Toast toast)
     {
-        try
-        {
-            await Task.Delay(settings.Value.ToastDuration, CancellationToken);
-        }
-        catch (OperationCanceledException)
+        var cancellationToken = CancellationToken;
+
+        await Task.Delay(settings.Value.ToastDuration, cancellationToken)
+            .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+        if (cancellationToken.IsCancellationRequested)
         {
             return;
         }

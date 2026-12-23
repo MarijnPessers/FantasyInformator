@@ -70,7 +70,7 @@
   </data>
   <data name="LimitedCallDataNotSavedMessage" xml:space="preserve">
     <value>The data of {0} isn't saved yet.</value>
-    <comment>Message of the warning when a limited call has a file with data that isn't saved yet; {0} is the caller name, such as FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync. --- UnsavedLimitedCallDataChecker.cs</comment>
+    <comment>Message of the warning when a limited call has a file with data that isn't saved yet; {0} is the data name, such as Sleeper players. --- UnsavedLimitedCallDataChecker.cs</comment>
   </data>
   <data name="LimitedCallDataReadFailedHeader" xml:space="preserve">
     <value>Limited-call data not read</value>

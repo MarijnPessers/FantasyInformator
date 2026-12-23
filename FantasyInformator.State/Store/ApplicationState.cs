@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using FantasyInformator.Domain.Administration;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using TimeWarp.State;
 
@@ -14,9 +15,9 @@ public sealed partial class ApplicationState : State<ApplicationState>
     public ImmutableList<LastApiCall> LastApiCalls { get; private set; } = [];
 
     /// <summary>
-    /// The caller names whose data is fetched but not yet saved.
+    /// The limited calls whose data is received but not yet saved.
     /// </summary>
-    public ImmutableList<string> LimitedCallsWithUnsavedData { get; private set; } = [];
+    public ImmutableList<UnsavedLimitedCall> LimitedCallsWithUnsavedData { get; private set; } = [];
 
     public bool IsBroken { get; private set; }
 

@@ -61,6 +61,29 @@ public sealed class LimitedCallerNamesTests
     }
 
     /// <summary>
+    /// Checks that the attribute is returned for the caller name of its method.
+    /// </summary>
+    [TestMethod]
+    public void FindLimitedCall_ShouldReturnAttribute_WhenMethodHasAttribute()
+    {
+        var callerName =
+            $"{typeof(TestLimitedCallService).FullName}.{nameof(TestLimitedCallService.GetDecoratedAsync)}";
+
+        var limitedCall = _limitedCallerNames.FindLimitedCall(callerName);
+
+        Assert.IsNotNull(limitedCall);
+        Assert.AreEqual("TestDataName", limitedCall.DataName);
+        Assert.AreEqual("TestLoadInstruction", limitedCall.LoadInstruction);
+    }
+
+    /// <summary>
+    /// Checks that null is returned for a caller name that no limited call has.
+    /// </summary>
+    [TestMethod]
+    public void FindLimitedCall_ShouldReturnNull_WhenCallerNameIsUnknown() =>
+        Assert.IsNull(_limitedCallerNames.FindLimitedCall("TestCallerName"));
+
+    /// <summary>
     /// A limited-call service with one method that has <see cref="LimitedCallAttribute"/> and one that has not.
     /// </summary>
     public sealed class TestLimitedCallService(
@@ -69,7 +92,7 @@ public sealed class LimitedCallerNamesTests
         INoticeBoard noticeBoard)
         : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard)
     {
-        [LimitedCall]
+        [LimitedCall("TestDataName", "TestLoadInstruction")]
         public static Task GetDecoratedAsync() => Task.CompletedTask;
 
         public static Task GetPlainAsync() => Task.CompletedTask;

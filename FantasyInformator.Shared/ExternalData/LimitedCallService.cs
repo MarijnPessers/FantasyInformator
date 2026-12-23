@@ -254,7 +254,7 @@ public abstract class LimitedCallService(
             return false;
         }
 
-        limitedCallRegister.AddLimitedCallWithUnsavedData(callerName);
+        limitedCallRegister.AddLimitedCallWithUnsavedData(callerName, rawData.Timestamp);
 
         return true;
     }

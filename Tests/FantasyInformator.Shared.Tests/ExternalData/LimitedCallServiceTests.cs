@@ -172,7 +172,8 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the service adds its caller name to the limited calls with unsaved data when the file is written.
+    /// Checks that the service adds its caller name and a time to the limited calls with unsaved data when the file is
+    /// written.
     /// </summary>
     [TestMethod]
     public async Task GetDataAsync_ShouldAddLimitedCallWithUnsavedData_WhenFileIsWritten()
@@ -181,7 +182,9 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
-        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(CallerName);
+        _limitedCallRegister.Received(1).AddLimitedCallWithUnsavedData(
+            CallerName,
+            Arg.Is<DateTime?>(receivedAtUtc => receivedAtUtc != null));
     }
 
     /// <summary>
@@ -227,7 +230,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
-        _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>());
+        _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>(), Arg.Any<DateTime?>());
     }
 
     /// <summary>
@@ -482,7 +485,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
                 texts => texts,
                 cancellationToken);
 
-        [LimitedCall]
+        [LimitedCall("TestDataName", "TestLoadInstruction")]
         public Task<ImportedData<string>?> GetLimitedTextsAsync(CancellationToken cancellationToken) =>
             GetDataAsync<string, string>(
                 _ => Task.FromResult(answerText),

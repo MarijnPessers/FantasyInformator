@@ -16,6 +16,9 @@ public class UpdateLimitedCallsWithUnsavedDataHandlerTests
     private const string FirstCallerName = "TestFirstCallerName";
     private const string SecondCallerName = "TestSecondCallerName";
 
+    private static readonly DateTime FirstTime = new(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+    private static readonly DateTime SecondTime = new(2020, 6, 7, 8, 9, 10, DateTimeKind.Utc);
+
     private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
     private IStore _store = null!;
@@ -47,16 +50,19 @@ public class UpdateLimitedCallsWithUnsavedDataHandlerTests
     public async Task Handle_ShouldReplaceTheLimitedCallsWithUnsavedData_WhenSentTwiceAsync()
     {
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([FirstCallerName, SecondCallerName]),
+            new UpdateLimitedCallsWithUnsavedDataAction(
+                new Dictionary<string, DateTime?> { [FirstCallerName] = FirstTime, [SecondCallerName] = null }),
             TestContext.CancellationToken);
 
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([SecondCallerName]),
+            new UpdateLimitedCallsWithUnsavedDataAction(
+                new Dictionary<string, DateTime?> { [SecondCallerName] = SecondTime }),
             TestContext.CancellationToken);
 
         var limitedCallsWithUnsavedData = _store.GetState<ApplicationState>().LimitedCallsWithUnsavedData;
         Assert.HasCount(1, limitedCallsWithUnsavedData);
-        Assert.AreEqual(SecondCallerName, limitedCallsWithUnsavedData[0]);
+        Assert.AreEqual(SecondCallerName, limitedCallsWithUnsavedData[0].CallerName);
+        Assert.AreEqual(SecondTime, limitedCallsWithUnsavedData[0].ReceivedAtUtc);
     }
 
     private static ServiceProvider CreateServices()

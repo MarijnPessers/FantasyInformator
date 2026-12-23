@@ -1,3 +1,4 @@
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using TimeWarp.Mediator;
 using TimeWarp.State;
 
@@ -6,14 +7,17 @@ namespace FantasyInformator.State.Store;
 public partial class ApplicationState
 {
     /// <summary>
-    /// The action that replaces <see cref="LimitedCallsWithUnsavedData"/> with the caller names whose data is fetched but
-    /// not yet saved.
+    /// The action that replaces <see cref="LimitedCallsWithUnsavedData"/> with the limited calls whose data is
+    /// received but not yet saved.
     /// </summary>
-    /// <param name="CallerNames">The caller names of all limited calls with unsaved data.</param>
-    public record UpdateLimitedCallsWithUnsavedDataAction(IReadOnlyCollection<string> CallerNames) : IAction;
+    /// <param name="ReceivedTimes">The UTC time at which the data was received, per caller name; null when it isn't
+    /// known.</param>
+    public record UpdateLimitedCallsWithUnsavedDataAction(IReadOnlyDictionary<string, DateTime?> ReceivedTimes)
+        : IAction;
 
     /// <summary>
-    /// Replaces <see cref="LimitedCallsWithUnsavedData"/> with the caller names in the action.
+    /// Replaces <see cref="LimitedCallsWithUnsavedData"/> with one <see cref="UnsavedLimitedCall"/> per caller name
+    /// in the action.
     /// </summary>
     public class UpdateLimitedCallsWithUnsavedDataHandler(IStore store)
         : ActionHandler<UpdateLimitedCallsWithUnsavedDataAction>
@@ -25,7 +29,14 @@ public partial class ApplicationState
             UpdateLimitedCallsWithUnsavedDataAction request,
             CancellationToken cancellationToken)
         {
-            ApplicationState.LimitedCallsWithUnsavedData = [.. request.CallerNames];
+            ApplicationState.LimitedCallsWithUnsavedData =
+            [
+                .. request.ReceivedTimes.Select(receivedTime => new UnsavedLimitedCall
+                {
+                    CallerName = receivedTime.Key,
+                    ReceivedAtUtc = receivedTime.Value,
+                }),
+            ];
 
             return ValueTask.CompletedTask;
         }

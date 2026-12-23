@@ -1,8 +1,8 @@
 namespace FantasyInformator.Shared.SessionRecords.LimitedCalls;
 
 /// <summary>
-/// Holds the last-call time of each limited call, per caller name, and the caller names whose data is fetched but not
-/// yet saved.
+/// Holds the last-call time of each limited call, per caller name, and the limited calls whose data is received but
+/// not yet saved.
 /// </summary>
 public interface ILimitedCallRegister
 {
@@ -19,9 +19,11 @@ public interface ILimitedCallRegister
 
     /// <summary>
     /// Adds <paramref name="callerName"/> to the limited calls with unsaved data. A caller name that is already in it
-    /// isn't added again.
+    /// only gets the new time.
     /// </summary>
-    void AddLimitedCallWithUnsavedData(string callerName);
+    /// <param name="callerName">The caller name of the limited call.</param>
+    /// <param name="receivedAtUtc">The UTC time at which the data was received, or null when it isn't known.</param>
+    void AddLimitedCallWithUnsavedData(string callerName, DateTime? receivedAtUtc);
 
     /// <summary>
     /// Removes a caller name from the limited calls with unsaved data.

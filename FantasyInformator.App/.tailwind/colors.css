@@ -18,6 +18,7 @@
 
     --color-dls-navy: #00173a;
     --color-dls-primary-300: #00fff9;
+    --color-dls-warning-300: #d26200;
 
     --color-dls-toast-surface: var(--color-dls-gray-700);
     --color-dls-toast-text: var(--color-dls-gray-200);

@@ -25,7 +25,7 @@ public class StartupLogic(
             return false;
         }
 
-        unsavedLimitedCallDataChecker.RegisterLimitedCallsWithUnsavedData();
+        await unsavedLimitedCallDataChecker.RegisterLimitedCallsWithUnsavedDataAsync(cancellationToken);
 
         return true;
     }

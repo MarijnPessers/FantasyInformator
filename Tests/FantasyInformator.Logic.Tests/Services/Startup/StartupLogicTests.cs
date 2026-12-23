@@ -51,7 +51,8 @@ public sealed class StartupLogicTests(TestContext testContext)
 
         _ = await _logic.StartUpAsync(testContext.CancellationToken);
 
-        _unsavedLimitedCallDataChecker.Received(1).RegisterLimitedCallsWithUnsavedData();
+        await _unsavedLimitedCallDataChecker.Received(1)
+            .RegisterLimitedCallsWithUnsavedDataAsync(testContext.CancellationToken);
     }
 
     /// <summary>
@@ -64,6 +65,7 @@ public sealed class StartupLogicTests(TestContext testContext)
 
         _ = await _logic.StartUpAsync(testContext.CancellationToken);
 
-        _unsavedLimitedCallDataChecker.DidNotReceive().RegisterLimitedCallsWithUnsavedData();
+        await _unsavedLimitedCallDataChecker.DidNotReceive()
+            .RegisterLimitedCallsWithUnsavedDataAsync(Arg.Any<CancellationToken>());
     }
 }

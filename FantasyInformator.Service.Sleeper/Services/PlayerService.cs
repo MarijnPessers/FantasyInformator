@@ -43,7 +43,10 @@ internal class PlayerService(
     : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard), IPlayerService
 {
     /// <inheritdoc/>
-    [LimitedCall(86_400_000)]
+    [LimitedCall(
+        "Sleeper players",
+        "Import the players again. The app then saves the players in this file, without calling Sleeper.",
+        86_400_000)]
     public Task<ImportedData<Player>?> GetPlayersAsync(CancellationToken cancellationToken) =>
         GetDataAsync(
             GetSleeperPlayersTextAsync,

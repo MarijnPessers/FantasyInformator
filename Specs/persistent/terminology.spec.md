@@ -14,6 +14,7 @@ The terms used in the method and property names, with their meaning in this appl
 | Command | A call that changes or loads something and answers only `true` or `false`. |
 | Current week | The week the NFL season is in now. It comes from Sleeper and is never saved. |
 | Database model | The class of a table, such as `PlayerDb`. |
+| Data name | What a limited call gets, as shown to the user, such as "Sleeper players". |
 | Display level | The lowest severity a notice needs to show as a toast. |
 | Dominant position | A position that beats the other positions of a player: DL and DE. |
 | EF connection string | The connection string of the database user that creates and changes tables. |
@@ -44,6 +45,7 @@ The terms used in the method and property names, with their meaning in this appl
 | Limited call data folder | The folder where the raw data of a limited call is written before anything is done with it, so it can't get lost. |
 | Limited call proxy | Stands between Logic and a Sleeper service. When a last-call time isn't known, it loads that time and calls the service again. |
 | Limited call register | Holds the last-call times and which limited calls have unsaved data, in memory, for one user session. |
+| Load instruction | How you get the unsaved data of a limited call into the database, as shown to the user. |
 | Map | Copy an object of one class into a new object of another class, such as `Player` into `PlayerDb`. |
 | Mapper | The class that does this for 2 classes. |
 | Matchup | One fantasy team's side of a week in a league. We use only the points of its players. |

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.Settings;
 using Microsoft.Extensions.Options;
@@ -25,6 +26,11 @@ public interface ILimitedCallDataFile
     Task<string> ReadAsync(string callerName, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Returns when the data in the data file of a limited call was received, or null when the file can't be read.
+    /// </summary>
+    Task<DateTime?> ReadTimestampAsync(string callerName, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Writes the data file of a limited call, and replaces it when it exists.
     /// </summary>
     Task WriteAsync(string callerName, string json, CancellationToken cancellationToken);
@@ -43,6 +49,12 @@ public class LimitedCallDataFile(
     ITextFileReader textFileReader,
     ITextFileWriter textFileWriter) : ILimitedCallDataFile
 {
+    // Throws when the field Timestamp is missing from the data file.
+    private static readonly JsonSerializerOptions TimestampSerializerOptions = new()
+    {
+        RespectRequiredConstructorParameters = true,
+    };
+
     /// <inheritdoc/>
     public string GetPath(string callerName) =>
         Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
@@ -55,9 +67,46 @@ public class LimitedCallDataFile(
         textFileReader.ReadAsync(GetPath(callerName), cancellationToken);
 
     /// <inheritdoc/>
+    public async Task<DateTime?> ReadTimestampAsync(string callerName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return ParseTimestamp(await ReadAsync(callerName, cancellationToken));
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <inheritdoc/>
     public Task WriteAsync(string callerName, string json, CancellationToken cancellationToken) =>
         textFileWriter.WriteAsync(GetPath(callerName), json, cancellationToken);
 
     /// <inheritdoc/>
     public void Delete(string callerName) => textFileWriter.Delete(GetPath(callerName));
+
+    /// <summary>
+    /// Returns the timestamp in the text of a data file, or null when the text can't be parsed.
+    /// </summary>
+    private static DateTime? ParseTimestamp(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<DataFileTimestamp>(json, TimestampSerializerOptions)?.Timestamp;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The timestamp of a data file, without its other fields.
+    /// </summary>
+    private sealed record DataFileTimestamp(DateTime Timestamp);
 }

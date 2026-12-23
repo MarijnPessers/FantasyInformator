@@ -61,6 +61,15 @@ namespace FantasyInformator.App.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Collapse or expand the menu.
+        /// </summary>
+        public static string CollapseMenuTitle {
+            get {
+                return ResourceManager.GetString("CollapseMenuTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Connecting to database.
         /// </summary>
         public static string ConnectingToDatabase {
@@ -223,11 +232,191 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Everything is saved..
+        /// </summary>
+        public static string NoUnsavedDataMessage {
+            get {
+                return ResourceManager.GetString("NoUnsavedDataMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
         public static string SpinnerImageDescription {
             get {
                 return ResourceManager.GetString("SpinnerImageDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to day.
+        /// </summary>
+        public static string UnitDay {
+            get {
+                return ResourceManager.GetString("UnitDay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to days.
+        /// </summary>
+        public static string UnitDays {
+            get {
+                return ResourceManager.GetString("UnitDays", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to hour.
+        /// </summary>
+        public static string UnitHour {
+            get {
+                return ResourceManager.GetString("UnitHour", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to hours.
+        /// </summary>
+        public static string UnitHours {
+            get {
+                return ResourceManager.GetString("UnitHours", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to minute.
+        /// </summary>
+        public static string UnitMinute {
+            get {
+                return ResourceManager.GetString("UnitMinute", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to minutes.
+        /// </summary>
+        public static string UnitMinutes {
+            get {
+                return ResourceManager.GetString("UnitMinutes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to second.
+        /// </summary>
+        public static string UnitSecond {
+            get {
+                return ResourceManager.GetString("UnitSecond", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to seconds.
+        /// </summary>
+        public static string UnitSeconds {
+            get {
+                return ResourceManager.GetString("UnitSeconds", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Age.
+        /// </summary>
+        public static string UnsavedDataAgeLabel {
+            get {
+                return ResourceManager.GetString("UnsavedDataAgeLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Caller name.
+        /// </summary>
+        public static string UnsavedDataCallerNameLabel {
+            get {
+                return ResourceManager.GetString("UnsavedDataCallerNameLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Can be reloaded.
+        /// </summary>
+        public static string UnsavedDataCanReload {
+            get {
+                return ResourceManager.GetString("UnsavedDataCanReload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The app received this data, but it isn&apos;t in the database yet. It was written to a file first, so it can&apos;t get lost: this call may only be made once per period..
+        /// </summary>
+        public static string UnsavedDataExplanation {
+            get {
+                return ResourceManager.GetString("UnsavedDataExplanation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to File location.
+        /// </summary>
+        public static string UnsavedDataFileLocationLabel {
+            get {
+                return ResourceManager.GetString("UnsavedDataFileLocationLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to How to get it into the database.
+        /// </summary>
+        public static string UnsavedDataLoadInstructionHeader {
+            get {
+                return ResourceManager.GetString("UnsavedDataLoadInstructionHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum time to reload.
+        /// </summary>
+        public static string UnsavedDataMinimumTimeLabel {
+            get {
+                return ResourceManager.GetString("UnsavedDataMinimumTimeLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Received.
+        /// </summary>
+        public static string UnsavedDataReceivedLabel {
+            get {
+                return ResourceManager.GetString("UnsavedDataReceivedLabel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string UnsavedDataTimeUnknown {
+            get {
+                return ResourceManager.GetString("UnsavedDataTimeUnknown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unsaved data.
+        /// </summary>
+        public static string UnsavedDataTitle {
+            get {
+                return ResourceManager.GetString("UnsavedDataTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Too soon.
+        /// </summary>
+        public static string UnsavedDataTooSoon {
+            get {
+                return ResourceManager.GetString("UnsavedDataTooSoon", resourceCulture);
             }
         }
     }

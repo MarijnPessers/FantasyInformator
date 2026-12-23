@@ -55,7 +55,8 @@ public class ApplicationStateTests
             new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [CallerName] = CalledAtUtc }),
             TestContext.CancellationToken);
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction([CallerName]),
+            new UpdateLimitedCallsWithUnsavedDataAction(
+                new Dictionary<string, DateTime?> { [CallerName] = CalledAtUtc }),
             TestContext.CancellationToken);
         var applicationState = _store.GetState<ApplicationState>();
 
