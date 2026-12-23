@@ -1,9 +1,9 @@
 using System.Reflection;
 using FantasyInformator.Database.Extensions;
 using FantasyInformator.Logic.LimitedCalls;
-using FantasyInformator.Logic.Services.Databases;
 using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Players;
+using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Shared.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -29,7 +29,7 @@ public static class LogicServiceCollectionExtensions
             // Wraps each Sleeper service in a LimitedCallProxy, so it only works after AddSleeperServices has
             // registered them.
             WrapInLimitedCallProxies(services, typeof(SleeperServiceCollectionExtensions).Assembly);
-            _ = services.AddScoped<IDatabaseWakeUpLogic, DatabaseWakeUpLogic>();
+            _ = services.AddScoped<IStartupLogic, StartupLogic>();
             _ = services.AddScoped<IOwnerLogic, OwnerLogic>();
             _ = services.AddScoped<IPlayerLogic, PlayerLogic>();
 

@@ -26,6 +26,6 @@
   </data>
   <data name="UncaughtExceptionMessage" xml:space="preserve">
     <value>{0} threw {1}, which nothing caught.</value>
-    <comment>Message of the critical notice when the handler of an action throws an exception that nothing caught; {0} is the name of the action, such as DatabaseWakeUpAction; {1} is the full name of the exception, such as System.NullReferenceException. --- UncaughtExceptionBehavior.cs</comment>
+    <comment>Message of the critical notice when the handler of an action throws an exception that nothing caught; {0} is the name of the action, such as StartUpAction; {1} is the full name of the exception, such as System.NullReferenceException. --- UncaughtExceptionBehavior.cs</comment>
   </data>
 </root>

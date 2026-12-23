@@ -176,6 +176,19 @@ Light, then dark.
 | `surface-toggle-track` | gray 10 | gray 800 |
 | `surface-toggle-active` | gray 0 | gray 600 |
 
+### Toast colors
+
+Light, then dark. The toast has the opposite brightness of its theme: a dark toast on the light site, a light toast on the dark site. ❌ Not known: a warning color (there is no variable for it), and what a toast looks like on the site; only its colors are read.
+
+| Variable | Light | Dark |
+|----------|-------|------|
+| `toast-surface` | gray 700 | gray 10 |
+| `toast-text` | gray 0 | gray 900 |
+| `toast-border` | gray 600 | gray 100 |
+| `toast-neutral` | gray 0 | gray 700 |
+| `toast-success` | success 50 | success 100 |
+| `toast-error` | decoration red 100 | decoration red 100 |
+
 ### Draft board
 
 - The manager row is sticky at the top of the board (`sticky top-0`), 10 columns: `grid-template-columns: repeat(10, minmax(7rem, 1fr))`, `gap-1` (4 px). Its background: gray 5 in the light theme, `surface-base` in the dark theme.

@@ -8,7 +8,7 @@ The front end. It shows state and starts actions. It holds no retrieval, databas
 - The overview has one tab per season, current year first. Leagues are styled divs.
 - Opening the overview loads the stored seasons, leagues and rosters from the database. Sleeper calls and saves need a button.
 - The browser warns when you leave with unsaved changes.
-- `MainLayout` wakes the database first and shows a spinner with "Connecting to database". If it fails, it shows that the database isn't available.
+- `MainLayout` wakes the database first and shows a spinner with "Connecting to database". If it fails, it shows that the database isn't available. Once the database answers, a warning shows for each limited call, such as the players call, whose data was fetched but isn't saved yet.
 - The app finds you in the list of owners by the name in `FocusOwnerName` (in `appsettings.json`, under `State`), for example `GoudaCheesewizz`. That owner is the focus owner.
 
 References `FantasyInformator.Domain` and `FantasyInformator.State` (the latter to register the services).
@@ -60,13 +60,13 @@ While something runs, the app shows a dark layer over the whole page with a spin
 
 The App starts spinners in two ways. How both work, and how to add one, is in the State README, under "Spinners".
 
-- An action that implements `ISpinnerAction` starts its own spinner. `MainLayout` gives the wake-up action its text:
+- An action that implements `ISpinnerAction` starts its own spinner. `MainLayout` gives the startup action its text:
 
   ```csharp
-  await sender.Send(new DatabaseState.DatabaseWakeUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
+  await sender.Send(new DatabaseState.StartUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
   ```
 
-  "Connecting to database" shows until the wake-up call is done.
+  "Connecting to database" shows until the startup is done.
 - `sender.StartSpinnerAsync(text, cancellationToken)` starts one spinner around several calls.
 
 ## Toasts
@@ -75,15 +75,16 @@ Any project pins a `Notice` on the `INoticeBoard`, and State stores it in `Notic
 
 - A notice shows as a toast when its level is at or above `DisplayLevel`, or when it's marked to show to the user (`ShowToUser`).
 - A toast disappears after 15 seconds (`ToastDuration`), or when you click it.
-- The color follows the notice's level:
+- A toast is a dark blue card with a thin border, like Sleeper's cards, and a colored bar on the left. Long text wraps, and the toast grows with it.
+- The color of the bar follows the notice's level:
 
 | Level | Color |
 |---|---|
 | Debug | gray |
 | Information | light blue |
 | Success | green |
-| Warning | yellow |
-| Error | red |
+| Warning | orange |
+| Error, Critical | red |
 
 Both settings are in the `App` section of `appsettings.json`. `appsettings.json` sets `DisplayLevel` to `Warning`, so Debug, Information and Success notices stay hidden unless they're marked to show to the user. Without the setting, it's `Success`. To see every notice while developing, set it to `Debug`:
 

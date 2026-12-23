@@ -26,6 +26,7 @@ public static class SharedServiceCollectionExtensions
             _ = services.AddSingleton<ITextFileReader, TextFileReader>();
             _ = services.AddSingleton<ITextFileWriter, TextFileWriter>();
             _ = services.AddSingleton<ILimitedCallDataFile, LimitedCallDataFile>();
+            _ = services.AddScoped<IUnsavedLimitedCallDataChecker, UnsavedLimitedCallDataChecker>();
 
             return services;
         }

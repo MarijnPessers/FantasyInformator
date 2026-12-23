@@ -133,15 +133,15 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 ### C. Startup
 
-- `WakeUpAsync` in Logic (`FantasyInformator.Logic/Services/Databases/DatabaseWakeUpLogic.cs`) also asks all services that have limited-call methods (2 now: Sleeper and Nflverse) to check for waiting files. A service knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`), and returns the caller names that have a file.
-- Those caller names go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
+- `StartUpAsync` in Logic (`FantasyInformator.Logic/Services/Startup/StartupLogic.cs`) also checks for waiting files once the database answers, with one check in Shared for all services: `UnsavedLimitedCallDataChecker`. It knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`).
+- The caller names that have a file go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
 - A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
 - When the database wake-up fails the app is killed; do nothing special.
 
-To build:
+Built:
 
-- The startup file check (Services)
-- `WakeUpAsync` extended (Logic)
+- ✅ The startup file check: `UnsavedLimitedCallDataChecker` (Shared)
+- ✅ `StartUpAsync` extended (Logic)
 
 ### D. Locking
 

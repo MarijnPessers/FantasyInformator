@@ -1,4 +1,4 @@
-using FantasyInformator.Logic.Services.Databases;
+using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Enums;
 using FantasyInformator.State.Store;
@@ -16,7 +16,7 @@ namespace FantasyInformator.State.Tests.Store;
 [TestClass]
 public class DatabaseStateTests
 {
-    private IDatabaseWakeUpLogic _databaseWakeUpLogic = null!;
+    private IStartupLogic _startupLogic = null!;
     private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
     private IStore _store = null!;
@@ -24,13 +24,13 @@ public class DatabaseStateTests
     public TestContext TestContext { get; set; } = null!;
 
     /// <summary>
-    /// Makes the services, with a stand-in wake-up logic that says the database is awake.
+    /// Makes the services, with a stand-in startup logic that says the database is awake.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
-        _databaseWakeUpLogic = Substitute.For<IDatabaseWakeUpLogic>();
-        _ = _databaseWakeUpLogic.WakeUpAsync(Arg.Any<CancellationToken>()).Returns(true);
+        _startupLogic = Substitute.For<IStartupLogic>();
+        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(true);
         _serviceProvider = CreateServices();
         _sender = _serviceProvider.GetRequiredService<ISender<ClientPipeline>>();
         _store = _serviceProvider.GetRequiredService<IStore>();
@@ -50,7 +50,7 @@ public class DatabaseStateTests
     [TestMethod]
     public async Task Initialize_ShouldResetTheState_WhenTheStateWasChangedAsync()
     {
-        await _sender.Send(new DatabaseWakeUpAction(), TestContext.CancellationToken);
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
         var databaseState = _store.GetState<DatabaseState>();
 
         databaseState.Initialize();
@@ -69,7 +69,7 @@ public class DatabaseStateTests
         });
         _ = services.AddTimeWarpStateBlazor();
         _ = services.AddScoped<StateLocks>();
-        _ = services.AddSingleton(_databaseWakeUpLogic);
+        _ = services.AddSingleton(_startupLogic);
 
         return services.BuildServiceProvider();
     }

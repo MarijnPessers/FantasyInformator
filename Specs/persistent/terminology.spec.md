@@ -77,6 +77,7 @@ The terms used in the method and property names, with their meaning in this appl
 | Stack tracing level | The lowest severity a notice needs for its stack trace to go in the log. |
 | Stage | Tell EF that a database model must be added, updated or deleted at the next save. |
 | Starter | A player in a slot that scores points, so not on the bench, IR or taxi. |
+| Startup | What the application does first: the wake-up, then the check for unsaved limited-call data. |
 | State | A class that holds data for the screen, such as `PlayerState`. |
 | State cycle | States that wait for each other in a circle, so none of them ever finishes. |
 | State of Sleeper | The current NFL season and week. |

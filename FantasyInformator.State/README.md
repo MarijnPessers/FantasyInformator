@@ -36,7 +36,7 @@ Every pinned notice is logged at its own level, with its header, message, trace 
 
 ## Uncaught exceptions
 
-`UncaughtExceptionBehavior`, at order 50, wraps every action. When the handler throws an exception that nothing caught, it pins a Critical notice that names the action and the exception, such as "DatabaseWakeUpAction threw System.NullReferenceException, which nothing caught." The Critical notice marks the application as broken, so the Error page shows it.
+`UncaughtExceptionBehavior`, at order 50, wraps every action. When the handler throws an exception that nothing caught, it pins a Critical notice that names the action and the exception, such as "StartUpAction threw System.NullReferenceException, which nothing caught." The Critical notice marks the application as broken, so the Error page shows it.
 
 - A cancel (`OperationCanceledException`) that reaches the behavior also gives a Critical notice, and so breaks the application.
 - When a handler sends a second action that throws, the behavior around that second action pins the notice and returns normally. The first handler doesn't see the failure and goes on.
@@ -64,9 +64,9 @@ public record LoadAllOwnersAction : ISpinnerAction;
 With a text, give the action a `SpinnerMessage` property. The App passes the text, because the texts live in the App's `Texts.resx`:
 
 ```csharp
-public record DatabaseWakeUpAction(string? SpinnerMessage = null) : ISpinnerAction;
+public record StartUpAction(string? SpinnerMessage = null) : ISpinnerAction;
 
-await sender.Send(new DatabaseState.DatabaseWakeUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
+await sender.Send(new DatabaseState.StartUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
 ```
 
 ### One spinner around several calls

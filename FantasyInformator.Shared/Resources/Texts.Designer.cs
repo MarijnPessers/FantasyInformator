@@ -187,6 +187,15 @@ namespace FantasyInformator.Shared.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The data of {0} isn&apos;t saved yet..
+        /// </summary>
+        public static string LimitedCallDataNotSavedMessage {
+            get {
+                return ResourceManager.GetString("LimitedCallDataNotSavedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Limited-call data not read.
         /// </summary>
         public static string LimitedCallDataReadFailedHeader {

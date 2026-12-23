@@ -3,9 +3,9 @@
 <div class="fixed top-4 right-4 z-950 flex w-80 flex-col gap-2">
     @foreach (var toast in Toasts)
     {
-        <div class="cursor-pointer rounded-md px-4 py-3 shadow-lg @toast.ColorClasses" @onclick="() => RemoveToast(toast)">
-            <p class="font-bold">@toast.Header</p>
-            <p>@toast.Message</p>
+        <div class="cursor-pointer wrap-break-word rounded-xl border border-l-3 border-dls-toast-border bg-dls-toast-surface px-4 py-3 shadow-lg @toast.BarColorClass" @onclick="() => RemoveToast(toast)">
+            <p class="font-bold text-white">@toast.Header</p>
+            <p class="mt-1 text-sm text-dls-toast-text">@toast.Message</p>
         </div>
     }
 </div>

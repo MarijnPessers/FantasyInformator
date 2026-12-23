@@ -40,7 +40,7 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
 
         foreach (var notice in notices.Skip(_handledNoticeCount).Where(IsShownToUser))
         {
-            var toast = new Toast(notice, notice.Severity.ToColorVariant().ToColorClasses());
+            var toast = new Toast(notice, notice.Severity.ToToastBarColorClass());
             _toasts.Add(toast);
             _ = RemoveAfterToastDurationAsync(toast);
         }
@@ -69,12 +69,12 @@ public sealed partial class Toaster(IOptions<AppSettings> settings) : TimeWarpSt
         });
     }
 
-    private sealed class Toast(Notice notice, string colorClasses)
+    private sealed class Toast(Notice notice, string barColorClass)
     {
         public string Header => notice.Header;
 
         public string Message => notice.Message;
 
-        public string ColorClasses => colorClasses;
+        public string BarColorClass => barColorClass;
     }
 }

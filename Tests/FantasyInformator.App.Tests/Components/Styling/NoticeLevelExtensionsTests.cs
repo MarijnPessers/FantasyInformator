@@ -10,17 +10,17 @@ namespace FantasyInformator.App.Tests.Components.Styling;
 public class NoticeLevelExtensionsTests
 {
     /// <summary>
-    /// Checks that each notice level gives its color, such as <see cref="ColorVariant.Danger"/> for an error.
+    /// Checks that each notice level gives the class for the color of its toast bar.
     /// </summary>
     [TestMethod]
-    [DataRow(NoticeLevel.Debug, ColorVariant.Secondary)]
-    [DataRow(NoticeLevel.Information, ColorVariant.Info)]
-    [DataRow(NoticeLevel.Success, ColorVariant.Success)]
-    [DataRow(NoticeLevel.Warning, ColorVariant.Warning)]
-    [DataRow(NoticeLevel.Error, ColorVariant.Danger)]
-    [DataRow(NoticeLevel.Critical, ColorVariant.Dark)]
-    public void ToColorVariant_ShouldGiveTheColorOfTheLevel_WhenCalled(
+    [DataRow(NoticeLevel.Debug, "border-l-dls-toast-debug")]
+    [DataRow(NoticeLevel.Information, "border-l-dls-toast-information")]
+    [DataRow(NoticeLevel.Success, "border-l-dls-toast-success")]
+    [DataRow(NoticeLevel.Warning, "border-l-dls-toast-warning")]
+    [DataRow(NoticeLevel.Error, "border-l-dls-toast-error")]
+    [DataRow(NoticeLevel.Critical, "border-l-dls-toast-error")]
+    public void ToToastBarColorClass_ShouldGiveTheClassOfTheLevel_WhenCalled(
         NoticeLevel noticeLevel,
-        ColorVariant expectedColorVariant) =>
-        Assert.AreEqual(expectedColorVariant, noticeLevel.ToColorVariant());
+        string expectedClass) =>
+        Assert.AreEqual(expectedClass, noticeLevel.ToToastBarColorClass());
 }

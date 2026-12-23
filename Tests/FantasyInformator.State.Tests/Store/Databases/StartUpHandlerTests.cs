@@ -1,4 +1,4 @@
-using FantasyInformator.Logic.Services.Databases;
+using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Enums;
 using FantasyInformator.State.Store;
@@ -11,12 +11,12 @@ using static FantasyInformator.State.Store.DatabaseState;
 namespace FantasyInformator.State.Tests.Store.Databases;
 
 /// <summary>
-/// Tests <see cref="DatabaseWakeUpHandler"/> by sending its action through the mediator.
+/// Tests <see cref="StartUpHandler"/> by sending its action through the mediator.
 /// </summary>
 [TestClass]
-public class DatabaseWakeUpHandlerTests
+public class StartUpHandlerTests
 {
-    private IDatabaseWakeUpLogic _databaseWakeUpLogic = null!;
+    private IStartupLogic _startupLogic = null!;
     private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
     private IStore _store = null!;
@@ -24,12 +24,12 @@ public class DatabaseWakeUpHandlerTests
     public TestContext TestContext { get; set; } = null!;
 
     /// <summary>
-    /// Makes the services, with a stand-in wake-up logic.
+    /// Makes the services, with a stand-in startup logic.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
-        _databaseWakeUpLogic = Substitute.For<IDatabaseWakeUpLogic>();
+        _startupLogic = Substitute.For<IStartupLogic>();
         _serviceProvider = CreateServices();
         _sender = _serviceProvider.GetRequiredService<ISender<ClientPipeline>>();
         _store = _serviceProvider.GetRequiredService<IStore>();
@@ -55,9 +55,9 @@ public class DatabaseWakeUpHandlerTests
     [TestMethod]
     public async Task Handle_ShouldSetAwake_WhenTheDatabaseAnswersAsync()
     {
-        _ = _databaseWakeUpLogic.WakeUpAsync(Arg.Any<CancellationToken>()).Returns(true);
+        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(true);
 
-        await _sender.Send(new DatabaseWakeUpAction(), TestContext.CancellationToken);
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
 
         Assert.AreEqual(DatabaseWakeUpStatus.Awake, _store.GetState<DatabaseState>().DatabaseWakeUpStatus);
     }
@@ -69,9 +69,9 @@ public class DatabaseWakeUpHandlerTests
     [TestMethod]
     public async Task Handle_ShouldSetUnavailable_WhenTheDatabaseDoesNotAnswerAsync()
     {
-        _ = _databaseWakeUpLogic.WakeUpAsync(Arg.Any<CancellationToken>()).Returns(false);
+        _ = _startupLogic.StartUpAsync(Arg.Any<CancellationToken>()).Returns(false);
 
-        await _sender.Send(new DatabaseWakeUpAction(), TestContext.CancellationToken);
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
 
         Assert.AreEqual(DatabaseWakeUpStatus.Unavailable, _store.GetState<DatabaseState>().DatabaseWakeUpStatus);
     }
@@ -89,7 +89,7 @@ public class DatabaseWakeUpHandlerTests
         });
         _ = services.AddTimeWarpStateBlazor();
         _ = services.AddScoped<StateLocks>();
-        _ = services.AddSingleton(_databaseWakeUpLogic);
+        _ = services.AddSingleton(_startupLogic);
 
         return services.BuildServiceProvider();
     }

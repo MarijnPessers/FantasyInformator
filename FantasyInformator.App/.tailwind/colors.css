@@ -18,4 +18,13 @@
 
     --color-dls-navy: #00173a;
     --color-dls-primary-300: #00fff9;
+
+    --color-dls-toast-surface: var(--color-dls-gray-700);
+    --color-dls-toast-text: var(--color-dls-gray-200);
+    --color-dls-toast-border: var(--color-dls-gray-600);
+    --color-dls-toast-debug: var(--color-dls-gray-300);
+    --color-dls-toast-information: #00d7ff;
+    --color-dls-toast-success: #28e757;
+    --color-dls-toast-warning: #ffab0e;
+    --color-dls-toast-error: #ff6482;
 }

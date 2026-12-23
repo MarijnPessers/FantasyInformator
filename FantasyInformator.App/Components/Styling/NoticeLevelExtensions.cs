@@ -3,24 +3,23 @@ using FantasyInformator.Shared.SessionRecords.Notices;
 namespace FantasyInformator.App.Components.Styling;
 
 /// <summary>
-/// Turns a <see cref="NoticeLevel"/> into a color.
+/// Turns a <see cref="NoticeLevel"/> into a Tailwind class.
 /// </summary>
 public static class NoticeLevelExtensions
 {
     extension(NoticeLevel noticeLevel)
     {
         /// <summary>
-        /// Returns the color that shows this level, such as <see cref="ColorVariant.Danger"/> for an error.
+        /// Returns the Tailwind class for the color of the bar at the left of a toast.
         /// </summary>
-        public ColorVariant ToColorVariant() =>
+        public string ToToastBarColorClass() =>
             noticeLevel switch
             {
-                NoticeLevel.Debug => ColorVariant.Secondary,
-                NoticeLevel.Information => ColorVariant.Info,
-                NoticeLevel.Success => ColorVariant.Success,
-                NoticeLevel.Warning => ColorVariant.Warning,
-                NoticeLevel.Error => ColorVariant.Danger,
-                NoticeLevel.Critical => ColorVariant.Dark,
+                NoticeLevel.Debug => "border-l-dls-toast-debug",
+                NoticeLevel.Information => "border-l-dls-toast-information",
+                NoticeLevel.Success => "border-l-dls-toast-success",
+                NoticeLevel.Warning => "border-l-dls-toast-warning",
+                NoticeLevel.Error or NoticeLevel.Critical => "border-l-dls-toast-error",
                 _ => throw new ArgumentOutOfRangeException(nameof(noticeLevel), noticeLevel, null),
             };
     }
