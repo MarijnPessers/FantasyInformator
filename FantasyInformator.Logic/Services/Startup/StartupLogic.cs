@@ -5,9 +5,14 @@ namespace FantasyInformator.Logic.Services.Startup;
 public interface IStartupLogic
 {
     /// <summary>
-    /// Wakes the database, then checks for unsaved limited-call data; returns false when the database doesn't answer.
+    /// Wakes the database, and returns false when it doesn't answer.
     /// </summary>
-    Task<bool> StartUpAsync(CancellationToken cancellationToken);
+    Task<bool> WakeUpDatabaseAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Checks for unsaved limited-call data.
+    /// </summary>
+    Task CheckForUnsavedLimitedCallDataAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -18,15 +23,10 @@ public class StartupLogic(
     IUnsavedLimitedCallDataChecker unsavedLimitedCallDataChecker) : IStartupLogic
 {
     /// <inheritdoc/>
-    public async Task<bool> StartUpAsync(CancellationToken cancellationToken)
-    {
-        if (!await databaseWakeUpService.WakeUpAsync(cancellationToken))
-        {
-            return false;
-        }
+    public Task<bool> WakeUpDatabaseAsync(CancellationToken cancellationToken) =>
+        databaseWakeUpService.WakeUpAsync(cancellationToken);
 
-        await unsavedLimitedCallDataChecker.RegisterLimitedCallsWithUnsavedDataAsync(cancellationToken);
-
-        return true;
-    }
+    /// <inheritdoc/>
+    public Task CheckForUnsavedLimitedCallDataAsync(CancellationToken cancellationToken) =>
+        unsavedLimitedCallDataChecker.RegisterLimitedCallsWithUnsavedDataAsync(cancellationToken);
 }

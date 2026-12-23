@@ -26,9 +26,14 @@ public partial class DatabaseState
         {
             DatabaseState.DatabaseWakeUpStatus = DatabaseWakeUpStatus.Waiting;
 
-            var isAwake = await startupLogic.StartUpAsync(cancellationToken);
+            var isAwake = await startupLogic.WakeUpDatabaseAsync(cancellationToken);
 
             DatabaseState.DatabaseWakeUpStatus = isAwake ? DatabaseWakeUpStatus.Awake : DatabaseWakeUpStatus.Unavailable;
+
+            if (isAwake)
+            {
+                await startupLogic.CheckForUnsavedLimitedCallDataAsync(cancellationToken);
+            }
         }
     }
 }
