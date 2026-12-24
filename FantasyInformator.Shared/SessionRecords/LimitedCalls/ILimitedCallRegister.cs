@@ -1,32 +1,40 @@
 namespace FantasyInformator.Shared.SessionRecords.LimitedCalls;
 
 /// <summary>
-/// Holds the last-call time of each API call, per caller name, and the limited calls whose data is received but not yet
-/// saved.
+/// Knows when each API call was last made, and which limited calls have unsaved data.
 /// </summary>
 public interface ILimitedCallRegister
 {
     /// <summary>
-    /// Gets the UTC time of the last call of <paramref name="callerName"/>, and returns false when it isn't known.
+    /// Gets when a call was last made; returns false when that isn't known.
     /// </summary>
     bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc);
 
     /// <summary>
-    /// Sets the UTC time of the last call of <paramref name="callerName"/>, and returns false with a notice pinned when
-    /// the caller name is empty.
+    /// Sets when a call was last made for one league; returns false when the caller name is empty.
     /// </summary>
-    bool SetLastCallTime(string callerName, DateTime lastCallUtc);
+    Task<bool> SetLastCallTimeAsync(
+        string callerName,
+        string leagueInstanceExternalId,
+        DateTime lastCallUtc,
+        CancellationToken cancellationToken);
 
     /// <summary>
-    /// Adds <paramref name="callerName"/> to the limited calls with unsaved data. A caller name that is already in it
-    /// only gets the new time.
+    /// Sets when a call without a league was last made; returns false when the caller name is empty.
     /// </summary>
-    /// <param name="callerName">The caller name of the limited call.</param>
-    /// <param name="receivedAtUtc">The UTC time at which the data was received, or null when it isn't known.</param>
+    Task<bool> SetLastCallTimeAsync(
+        string callerName,
+        DateTime lastCallUtc,
+        CancellationToken cancellationToken) =>
+        SetLastCallTimeAsync(callerName, string.Empty, lastCallUtc, cancellationToken);
+
+    /// <summary>
+    /// Marks a limited call as having unsaved data; the received time is null when it isn't known.
+    /// </summary>
     void AddLimitedCallWithUnsavedData(string callerName, DateTime? receivedAtUtc);
 
     /// <summary>
-    /// Removes a caller name from the limited calls with unsaved data.
+    /// Marks a limited call as no longer having unsaved data.
     /// </summary>
     void RemoveLimitedCallWithUnsavedData(string callerName);
 }

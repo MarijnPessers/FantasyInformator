@@ -34,7 +34,7 @@ public static class StateServiceCollectionExtensions
             _ = services.AddTimeWarpStateBlazor();
             _ = services.AddScoped<StateLocks>();
             _ = services.AddScoped<INoticeBoard, NoticeBoard>();
-            _ = services.AddScoped<ILimitedCallRegister, LimitedCallRegister>();
+            _ = services.AddTransient<ILimitedCallRegister, LimitedCallRegister>();
             _ = services.AddOptions<StateLoggingSettings>()
                 .Bind(configuration.GetSection(StateLoggingSettings.SectionName))
                 .ValidateDataAnnotations()

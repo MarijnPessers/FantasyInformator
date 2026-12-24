@@ -1,3 +1,4 @@
+using FantasyInformator.Domain.Administration;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public class UpdateLastApiCallsHandlerTests
 {
     private const string FirstCallerName = "TestFirstCallerName";
     private const string SecondCallerName = "TestSecondCallerName";
+    private const string LeagueInstanceExternalId = "TestLeagueInstance";
 
     private static readonly DateTime FirstTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
     private static readonly DateTime SecondTime = new(2026, 6, 7, 8, 9, 10, DateTimeKind.Utc);
@@ -44,28 +46,45 @@ public class UpdateLastApiCallsHandlerTests
         await _serviceProvider.DisposeAsync();
 
     /// <summary>
-    /// Checks that a second action replaces the last API calls of the first one.
+    /// Checks that a second action with the same caller name and league instance replaces only that last API call.
     /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldReplaceTheLastApiCalls_WhenSentTwiceAsync()
+    public async Task Handle_ShouldReplaceOnlyTheSameLastApiCall_WhenSentAgainAsync()
     {
         await _sender.Send(
-            new UpdateLastApiCallsAction(new Dictionary<string, DateTime>
-            {
-                [FirstCallerName] = FirstTime,
-                [SecondCallerName] = SecondTime,
-            }),
+            new UpdateLastApiCallsAction(CreateLastApiCall(FirstCallerName, string.Empty, FirstTime)),
+            TestContext.CancellationToken);
+        await _sender.Send(
+            new UpdateLastApiCallsAction(CreateLastApiCall(FirstCallerName, LeagueInstanceExternalId, FirstTime)),
+            TestContext.CancellationToken);
+        await _sender.Send(
+            new UpdateLastApiCallsAction(CreateLastApiCall(SecondCallerName, string.Empty, FirstTime)),
             TestContext.CancellationToken);
 
         await _sender.Send(
-            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [SecondCallerName] = FirstTime }),
+            new UpdateLastApiCallsAction(CreateLastApiCall(FirstCallerName, LeagueInstanceExternalId, SecondTime)),
             TestContext.CancellationToken);
 
         var lastApiCalls = _store.GetState<ApplicationState>().LastApiCalls;
-        Assert.HasCount(1, lastApiCalls);
-        Assert.AreEqual(SecondCallerName, lastApiCalls[0].CallerName);
-        Assert.AreEqual(FirstTime, lastApiCalls[0].CalledAtUtc);
+        Assert.HasCount(3, lastApiCalls);
+        Assert.AreEqual(
+            LeagueInstanceExternalId,
+            lastApiCalls.Single(lastApiCall => lastApiCall.CalledAtUtc == SecondTime).LeagueInstanceExternalId);
     }
+
+    /// <summary>
+    /// Creates a last API call with the given values.
+    /// </summary>
+    private static LastApiCall CreateLastApiCall(
+        string callerName,
+        string leagueInstanceExternalId,
+        DateTime calledAtUtc) =>
+        new()
+        {
+            CallerName = callerName,
+            LeagueInstanceExternalId = leagueInstanceExternalId,
+            CalledAtUtc = calledAtUtc,
+        };
 
     private static ServiceProvider CreateServices()
     {

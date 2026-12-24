@@ -1,3 +1,4 @@
+using FantasyInformator.Domain.Administration;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.Store;
@@ -52,11 +53,10 @@ public class ApplicationStateTests
         var notice = new Notice(NoticeLevel.Critical, "Database", "A waiting file can't be saved.", true, null);
         await _sender.Send(new MarkApplicationBrokenAction(notice), TestContext.CancellationToken);
         await _sender.Send(
-            new UpdateLastApiCallsAction(new Dictionary<string, DateTime> { [CallerName] = CalledAtUtc }),
+            new UpdateLastApiCallsAction(new LastApiCall { CallerName = CallerName, CalledAtUtc = CalledAtUtc }),
             TestContext.CancellationToken);
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction(
-                new Dictionary<string, DateTime?> { [CallerName] = CalledAtUtc }),
+            new UpdateLimitedCallsWithUnsavedDataAction(CallerName, CalledAtUtc, IsSaved: false),
             TestContext.CancellationToken);
         var applicationState = _store.GetState<ApplicationState>();
 

@@ -14,7 +14,8 @@ public partial class DatabaseState
     public record StartUpAction(string? SpinnerMessage = null) : ISpinnerAction;
 
     /// <summary>
-    /// Wakes the database and, when it answers, checks for unsaved limited-call data and loads the seasons.
+    /// Wakes the database and, when it answers, loads the last-call times, checks for unsaved limited-call data and
+    /// loads the seasons.
     /// </summary>
     public class StartUpHandler(IStore store, ISender<ClientPipeline> sender, IStartupLogic startupLogic)
         : ActionHandler<StartUpAction>
@@ -32,6 +33,7 @@ public partial class DatabaseState
 
             if (isAwake)
             {
+                _ = await startupLogic.LoadLastCallTimesAsync(cancellationToken);
                 await startupLogic.CheckForUnsavedLimitedCallDataAsync(cancellationToken);
                 await LoadAllSeasonsAsync(cancellationToken);
             }

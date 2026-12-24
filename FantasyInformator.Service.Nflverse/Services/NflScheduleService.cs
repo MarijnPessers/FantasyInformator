@@ -1,4 +1,5 @@
 using FantasyInformator.Domain.Nfl;
+using FantasyInformator.Shared.ExternalData;
 
 namespace FantasyInformator.Service.Nflverse.Services;
 
@@ -10,11 +11,11 @@ namespace FantasyInformator.Service.Nflverse.Services;
 public interface INflScheduleService
 {
     /// <summary>
-    /// Gets the games of <paramref name="season"/>, played and still to play.
+    /// Gets the games of <paramref name="season"/>, played and still to play, or null when that fails.
     /// </summary>
-    Task<IReadOnlyList<Game>> GetScheduleAsync(int season, CancellationToken cancellationToken);
+    Task<ImportedData<Game>?> GetScheduleAsync(int season, CancellationToken cancellationToken);
 
     /// <inheritdoc cref="GetScheduleAsync(int, CancellationToken)"/>
-    Task<IReadOnlyList<Game>> GetScheduleAsync(int season) =>
+    Task<ImportedData<Game>?> GetScheduleAsync(int season) =>
         GetScheduleAsync(season, CancellationToken.None);
 }

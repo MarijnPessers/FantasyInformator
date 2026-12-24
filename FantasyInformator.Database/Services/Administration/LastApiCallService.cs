@@ -1,6 +1,7 @@
 using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Models.Administration;
 using FantasyInformator.Shared.ExternalCalls;
+using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,12 @@ public interface ILastApiCallService
     Task<bool> LoadAsync(string callerName, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Loads the last-call times of all existing API calls from the database into the limited-call register, and returns
+    /// false when that fails.
+    /// </summary>
+    Task<bool> LoadAllAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Saves the last-call time of a caller name in the database and in the limited-call register, and returns true when
     /// both have it.
     /// </summary>
@@ -31,6 +38,7 @@ public interface ILastApiCallService
 internal class LastApiCallService(
     IDbContextFactory<FantasyInformatorDbContext> contextFactory,
     ILimitedCallRegister limitedCallRegister,
+    IApiCallerNames apiCallerNames,
     INoticeBoard noticeBoard) : ILastApiCallService
 {
     private const string NoLeagueInstance = "";
@@ -44,7 +52,27 @@ internal class LastApiCallService(
         {
             var lastCallUtc = await GetLastCallTimeAsync(callerName, token);
 
-            return limitedCallRegister.SetLastCallTime(callerName, lastCallUtc);
+            return await limitedCallRegister.SetLastCallTimeAsync(callerName, lastCallUtc, token);
+        }
+    }
+
+    /// <inheritdoc/>
+    public Task<bool> LoadAllAsync(CancellationToken cancellationToken)
+    {
+        return ExternalCallHandler.RunCommandAsync(LoadAllAsync, this, noticeBoard, cancellationToken);
+
+        async Task<bool> LoadAllAsync(CancellationToken token)
+        {
+            foreach (var lastApiCall in await GetAllLastApiCallsAsync(token))
+            {
+                _ = await limitedCallRegister.SetLastCallTimeAsync(
+                    lastApiCall.CallerName,
+                    lastApiCall.LeagueInstanceExternalId,
+                    lastApiCall.CalledAtUtc,
+                    token);
+            }
+
+            return true;
         }
     }
 
@@ -73,7 +101,7 @@ internal class LastApiCallService(
 
             _ = await context.SaveChangesAsync(token);
 
-            return limitedCallRegister.SetLastCallTime(callerName, calledAtUtc);
+            return await limitedCallRegister.SetLastCallTimeAsync(callerName, calledAtUtc, token);
         }
     }
 
@@ -92,5 +120,20 @@ internal class LastApiCallService(
             .FirstOrDefaultAsync(cancellationToken);
 
         return calledAtUtc ?? DateTime.UtcNow.AddYears(-1);
+    }
+
+    /// <summary>
+    /// Gets the last API calls of all existing caller names, per league instance.
+    /// </summary>
+    private async Task<IReadOnlyList<LastApiCallDb>> GetAllLastApiCallsAsync(CancellationToken cancellationToken)
+    {
+        var callerNames = apiCallerNames.FindAllCallerNames();
+
+        await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+        return await context.LastApiCalls
+            .AsNoTracking()
+            .Where(lastApiCall => callerNames.Contains(lastApiCall.CallerName))
+            .ToListAsync(cancellationToken);
     }
 }

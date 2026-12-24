@@ -7,17 +7,17 @@ namespace FantasyInformator.State.Store;
 public partial class ApplicationState
 {
     /// <summary>
-    /// The action that replaces <see cref="LimitedCallsWithUnsavedData"/> with the limited calls whose data is
-    /// received but not yet saved.
+    /// The action that puts one limited call in <see cref="LimitedCallsWithUnsavedData"/>, or removes it once its data
+    /// is saved.
     /// </summary>
-    /// <param name="ReceivedTimes">The UTC time at which the data was received, per caller name; null when it isn't
-    /// known.</param>
-    public record UpdateLimitedCallsWithUnsavedDataAction(IReadOnlyDictionary<string, DateTime?> ReceivedTimes)
+    /// <param name="CallerName">The caller name of the limited call.</param>
+    /// <param name="ReceivedAtUtc">The UTC time at which the data was received, or null when it isn't known.</param>
+    /// <param name="IsSaved">Whether the data is saved, so the limited call is removed.</param>
+    public record UpdateLimitedCallsWithUnsavedDataAction(string CallerName, DateTime? ReceivedAtUtc, bool IsSaved)
         : IAction;
 
     /// <summary>
-    /// Replaces <see cref="LimitedCallsWithUnsavedData"/> with one <see cref="UnsavedLimitedCall"/> per caller name
-    /// in the action.
+    /// Puts one limited call in <see cref="LimitedCallsWithUnsavedData"/>, or removes it once its data is saved.
     /// </summary>
     public class UpdateLimitedCallsWithUnsavedDataHandler(IStore store)
         : ActionHandler<UpdateLimitedCallsWithUnsavedDataAction>
@@ -29,14 +29,16 @@ public partial class ApplicationState
             UpdateLimitedCallsWithUnsavedDataAction request,
             CancellationToken cancellationToken)
         {
-            ApplicationState.LimitedCallsWithUnsavedData =
-            [
-                .. request.ReceivedTimes.Select(receivedTime => new UnsavedLimitedCall
+            var otherLimitedCalls = ApplicationState.LimitedCallsWithUnsavedData
+                .RemoveAll(limitedCall => limitedCall.CallerName == request.CallerName);
+
+            ApplicationState.LimitedCallsWithUnsavedData = request.IsSaved
+                ? otherLimitedCalls
+                : otherLimitedCalls.Add(new UnsavedLimitedCall
                 {
-                    CallerName = receivedTime.Key,
-                    ReceivedAtUtc = receivedTime.Value,
-                }),
-            ];
+                    CallerName = request.CallerName,
+                    ReceivedAtUtc = request.ReceivedAtUtc,
+                });
 
             return ValueTask.CompletedTask;
         }

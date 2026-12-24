@@ -1,5 +1,4 @@
-using System.Collections.Concurrent;
-using System.Collections.Immutable;
+using FantasyInformator.Domain.Administration;
 using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using FantasyInformator.State.Resources;
@@ -10,26 +9,27 @@ using TimeWarp.State;
 namespace FantasyInformator.State.LimitedCalls;
 
 /// <summary>
-/// Used to communicate between deeper parts of the application and State.
-/// Holds the last-call time of each API call and the limited calls whose data is received but not yet saved. After
-/// every change it sends <see cref="ApplicationState.UpdateLastApiCallsAction"/> or
-/// <see cref="ApplicationState.UpdateLimitedCallsWithUnsavedDataAction"/> with all of them, without waiting for it.
+/// Reads last-call times from the state, and passes changed last-call times and limited calls with unsaved data on to
+/// it.
 /// </summary>
-public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallRegister
+public class LimitedCallRegister(ISender<ClientPipeline> sender, IStore store) : ILimitedCallRegister
 {
-    private readonly ConcurrentDictionary<string, DateTime> _lastCallTimes = new();
+    /// <inheritdoc/>
+    public bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc)
+    {
+        var lastApiCall = store.GetState<ApplicationState>().LastApiCalls.Find(lastApiCall =>
+            lastApiCall.CallerName == callerName && string.IsNullOrEmpty(lastApiCall.LeagueInstanceExternalId));
+        lastCallUtc = lastApiCall?.CalledAtUtc ?? default;
 
-    private readonly Lock _limitedCallsWithUnsavedDataLock = new();
-
-    private ImmutableDictionary<string, DateTime?> _limitedCallsWithUnsavedData =
-        [];
+        return lastApiCall is not null;
+    }
 
     /// <inheritdoc/>
-    public bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc) =>
-        _lastCallTimes.TryGetValue(callerName, out lastCallUtc);
-
-    /// <inheritdoc/>
-    public bool SetLastCallTime(string callerName, DateTime lastCallUtc)
+    public async Task<bool> SetLastCallTimeAsync(
+        string callerName,
+        string leagueInstanceExternalId,
+        DateTime lastCallUtc,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(callerName))
         {
@@ -38,45 +38,28 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
             return false;
         }
 
-        _lastCallTimes[callerName] = lastCallUtc;
-        _ = sender.Send(
-            new ApplicationState.UpdateLastApiCallsAction(_lastCallTimes.ToImmutableDictionary()),
-            CancellationToken.None).AsTask();
+        var lastApiCall = new LastApiCall
+        {
+            CallerName = callerName,
+            LeagueInstanceExternalId = leagueInstanceExternalId,
+            CalledAtUtc = lastCallUtc,
+        };
+        await sender.Send(new ApplicationState.UpdateLastApiCallsAction(lastApiCall), cancellationToken);
 
         return true;
     }
 
     /// <inheritdoc/>
-    public void AddLimitedCallWithUnsavedData(string callerName, DateTime? receivedAtUtc)
-    {
-        ImmutableDictionary<string, DateTime?> limitedCallsWithUnsavedData;
-
-        lock (_limitedCallsWithUnsavedDataLock)
-        {
-            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData =
-                _limitedCallsWithUnsavedData.SetItem(callerName, receivedAtUtc);
-        }
-
+    public void AddLimitedCallWithUnsavedData(string callerName, DateTime? receivedAtUtc) =>
         _ = sender.Send(
-            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(limitedCallsWithUnsavedData),
+            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(callerName, receivedAtUtc, IsSaved: false),
             CancellationToken.None).AsTask();
-    }
 
     /// <inheritdoc/>
-    public void RemoveLimitedCallWithUnsavedData(string callerName)
-    {
-        ImmutableDictionary<string, DateTime?> limitedCallsWithUnsavedData;
-
-        lock (_limitedCallsWithUnsavedDataLock)
-        {
-            limitedCallsWithUnsavedData = _limitedCallsWithUnsavedData =
-                _limitedCallsWithUnsavedData.Remove(callerName);
-        }
-
+    public void RemoveLimitedCallWithUnsavedData(string callerName) =>
         _ = sender.Send(
-            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(limitedCallsWithUnsavedData),
+            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(callerName, ReceivedAtUtc: null, IsSaved: true),
             CancellationToken.None).AsTask();
-    }
 
     /// <summary>
     /// Pins an Error notice that a last-call time isn't set, because it has no caller name.

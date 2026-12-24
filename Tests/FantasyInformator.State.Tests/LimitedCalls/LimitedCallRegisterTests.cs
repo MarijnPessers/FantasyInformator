@@ -1,6 +1,10 @@
+using FantasyInformator.Domain.Administration;
+using FantasyInformator.Shared.SessionRecords.LimitedCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
+using FantasyInformator.State.Behaviors;
 using FantasyInformator.State.LimitedCalls;
 using FantasyInformator.State.Store;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using TimeWarp.Mediator;
 using TimeWarp.State;
@@ -13,64 +17,105 @@ namespace FantasyInformator.State.Tests.LimitedCalls;
 [TestClass]
 public class LimitedCallRegisterTests
 {
-    private const string FirstCallerName = "TestFirstCallerName";
-    private const string SecondCallerName = "TestSecondCallerName";
+    private const string CallerName = "TestCallerName";
+    private const string LeagueInstanceExternalId = "TestLeagueInstance";
 
-    private static readonly DateTime FirstTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
-    private static readonly DateTime SecondTime = new(2026, 6, 7, 8, 9, 10, DateTimeKind.Utc);
+    private static readonly DateTime TestTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
+    private ServiceProvider _serviceProvider = null!;
     private ISender<ClientPipeline> _sender = null!;
-    private LimitedCallRegister _register = null!;
+    private ILimitedCallRegister _register = null!;
+
+    public TestContext TestContext { get; set; } = null!;
 
     /// <summary>
-    /// Makes the register with a stand-in sender.
+    /// Makes the register with a stand-in sender and a real store.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
+        _serviceProvider = CreateServices();
         _sender = Substitute.For<ISender<ClientPipeline>>();
-        _register = new LimitedCallRegister(_sender);
+        _register = new LimitedCallRegister(_sender, _serviceProvider.GetRequiredService<IStore>());
     }
 
     /// <summary>
-    /// Checks that a caller name without a last-call time gives false.
+    /// Disposes the services.
+    /// </summary>
+    [TestCleanup]
+    public async Task Cleanup() =>
+        await _serviceProvider.DisposeAsync();
+
+    /// <summary>
+    /// Checks that a caller name without a last-call time in the state gives false.
     /// </summary>
     [TestMethod]
-    public void TryGetLastCallTime_ShouldReturnFalse_WhenTheCallerNameIsNotSet()
+    public void TryGetLastCallTime_ShouldReturnFalse_WhenTheStateHasNoTime()
     {
-        var result = _register.TryGetLastCallTime(FirstCallerName, out _);
+        var result = _register.TryGetLastCallTime(CallerName, out _);
 
         Assert.IsFalse(result);
     }
 
     /// <summary>
-    /// Checks that a caller name with a last-call time gives true and that time.
+    /// Checks that a caller name with a last-call time in the state gives true and that time.
     /// </summary>
     [TestMethod]
-    public void TryGetLastCallTime_ShouldReturnTheTime_WhenTheCallerNameIsSet()
+    public async Task TryGetLastCallTime_ShouldReturnTheTime_WhenTheStateHasItAsync()
     {
-        _ = _register.SetLastCallTime(FirstCallerName, FirstTime);
+        await SetLastApiCallInStateAsync(string.Empty);
 
-        var result = _register.TryGetLastCallTime(FirstCallerName, out var lastCallUtc);
+        var result = _register.TryGetLastCallTime(CallerName, out var lastCallUtc);
 
         Assert.IsTrue(result);
-        Assert.AreEqual(FirstTime, lastCallUtc);
+        Assert.AreEqual(TestTime, lastCallUtc);
     }
 
     /// <summary>
-    /// Checks that after two caller names are set, the last send holds the times of both.
+    /// Checks that a caller name with only a last-call time for a league instance gives false.
     /// </summary>
     [TestMethod]
-    public async Task SetLastCallTime_ShouldSendTheTimesOfAllCallerNames_WhenCalledAsync()
+    public async Task TryGetLastCallTime_ShouldReturnFalse_WhenTheTimeIsForALeagueInstanceAsync()
     {
-        _ = _register.SetLastCallTime(FirstCallerName, FirstTime);
-        _ = _register.SetLastCallTime(SecondCallerName, SecondTime);
+        await SetLastApiCallInStateAsync(LeagueInstanceExternalId);
+
+        var result = _register.TryGetLastCallTime(CallerName, out _);
+
+        Assert.IsFalse(result);
+    }
+
+    /// <summary>
+    /// Checks that the time is sent with an empty league instance when none is given.
+    /// </summary>
+    [TestMethod]
+    public async Task SetLastCallTimeAsync_ShouldSendAnEmptyLeagueInstance_WhenNoneIsGivenAsync()
+    {
+        var result = await _register.SetLastCallTimeAsync(CallerName, TestTime, TestContext.CancellationToken);
+
+        Assert.IsTrue(result);
+        await _sender.Received(1).Send(
+            Arg.Is<ApplicationState.UpdateLastApiCallsAction>(action =>
+                action.LastApiCall.CallerName == CallerName
+                && action.LastApiCall.LeagueInstanceExternalId == string.Empty
+                && action.LastApiCall.CalledAtUtc == TestTime),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that a given league instance is sent with the time.
+    /// </summary>
+    [TestMethod]
+    public async Task SetLastCallTimeAsync_ShouldSendTheLeagueInstance_WhenOneIsGivenAsync()
+    {
+        _ = await _register.SetLastCallTimeAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            TestTime,
+            TestContext.CancellationToken);
 
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLastApiCallsAction>(action =>
-                action.LastCallTimes.Count == 2
-                && action.LastCallTimes[FirstCallerName] == FirstTime
-                && action.LastCallTimes[SecondCallerName] == SecondTime),
+                action.LastApiCall.LeagueInstanceExternalId == LeagueInstanceExternalId),
             Arg.Any<CancellationToken>());
     }
 
@@ -78,9 +123,9 @@ public class LimitedCallRegisterTests
     /// Checks that an empty caller name gives false and pins one Error notice.
     /// </summary>
     [TestMethod]
-    public async Task SetLastCallTime_ShouldReturnFalseAndPinError_WhenTheCallerNameIsEmpty()
+    public async Task SetLastCallTimeAsync_ShouldReturnFalseAndPinError_WhenTheCallerNameIsEmptyAsync()
     {
-        var result = _register.SetLastCallTime(string.Empty, FirstTime);
+        var result = await _register.SetLastCallTimeAsync(string.Empty, TestTime, TestContext.CancellationToken);
 
         Assert.IsFalse(result);
         await _sender.Received(1).Send(
@@ -89,51 +134,57 @@ public class LimitedCallRegisterTests
     }
 
     /// <summary>
-    /// Checks that after two caller names are added, the last send holds both with their times.
+    /// Checks that an added limited call is sent as not saved, with its time.
     /// </summary>
     [TestMethod]
-    public async Task AddLimitedCallWithUnsavedData_ShouldSendAllCallerNames_WhenCalledAsync()
+    public async Task AddLimitedCallWithUnsavedData_ShouldSendTheLimitedCallAsNotSaved_WhenCalledAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
-        _register.AddLimitedCallWithUnsavedData(SecondCallerName, SecondTime);
+        _register.AddLimitedCallWithUnsavedData(CallerName, TestTime);
 
         await _sender.Received(1).Send(
-            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
-                action.ReceivedTimes.Count == 2
-                && action.ReceivedTimes[FirstCallerName] == FirstTime
-                && action.ReceivedTimes[SecondCallerName] == SecondTime),
+            new ApplicationState.UpdateLimitedCallsWithUnsavedDataAction(CallerName, TestTime, IsSaved: false),
             Arg.Any<CancellationToken>());
     }
 
     /// <summary>
-    /// Checks that adding the same caller name twice sends it once in the list.
+    /// Checks that a removed limited call is sent as saved.
     /// </summary>
     [TestMethod]
-    public async Task AddLimitedCallWithUnsavedData_ShouldSendTheCallerNameOnce_WhenAddedTwiceAsync()
+    public async Task RemoveLimitedCallWithUnsavedData_ShouldSendTheLimitedCallAsSaved_WhenCalledAsync()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName, SecondTime);
+        _register.RemoveLimitedCallWithUnsavedData(CallerName);
 
-        await _sender.Received(2).Send(
-            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action => action.ReceivedTimes.Count == 1),
+        await _sender.Received(1).Send(
+            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
+                action.CallerName == CallerName && action.IsSaved),
             Arg.Any<CancellationToken>());
     }
 
     /// <summary>
-    /// Checks that after one of two caller names is removed, the last send holds only the other.
+    /// Puts a last API call of the test caller name in the state.
     /// </summary>
-    [TestMethod]
-    public async Task RemoveLimitedCallWithUnsavedData_ShouldSendTheOtherCallerName_WhenOneIsRemovedAsync()
+    private async Task SetLastApiCallInStateAsync(string leagueInstanceExternalId) =>
+        await _serviceProvider.GetRequiredService<ISender<ClientPipeline>>().Send(
+            new ApplicationState.UpdateLastApiCallsAction(new LastApiCall
+            {
+                CallerName = CallerName,
+                LeagueInstanceExternalId = leagueInstanceExternalId,
+                CalledAtUtc = TestTime,
+            }),
+            TestContext.CancellationToken);
+
+    private static ServiceProvider CreateServices()
     {
-        _register.AddLimitedCallWithUnsavedData(FirstCallerName, FirstTime);
-        _register.AddLimitedCallWithUnsavedData(SecondCallerName, SecondTime);
+        var services = new ServiceCollection();
+        _ = services.AddGeneratedMediator<ClientPipeline>();
+        _ = services.AddTimeWarpState(x =>
+        {
+            x.Assemblies = [typeof(ApplicationState).Assembly];
+            x.UseStateTransactionBehavior = false;
+        });
+        _ = services.AddTimeWarpStateBlazor();
+        _ = services.AddScoped<StateLocks>();
 
-        _register.RemoveLimitedCallWithUnsavedData(FirstCallerName);
-
-        await _sender.Received(1).Send(
-            Arg.Is<ApplicationState.UpdateLimitedCallsWithUnsavedDataAction>(action =>
-                action.ReceivedTimes.Count == 1
-                && action.ReceivedTimes[SecondCallerName] == SecondTime),
-            Arg.Any<CancellationToken>());
+        return services.BuildServiceProvider();
     }
 }

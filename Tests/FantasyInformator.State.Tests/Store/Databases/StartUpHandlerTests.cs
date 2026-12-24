@@ -78,6 +78,21 @@ public class StartUpHandlerTests
     }
 
     /// <summary>
+    /// Checks that the last-call times are loaded only when the database answers.
+    /// </summary>
+    [TestMethod]
+    [DataRow(true, 1)]
+    [DataRow(false, 0)]
+    public async Task Handle_ShouldLoadLastCallTimes_WhenTheDatabaseAnswersAsync(bool isAwake, int loadCount)
+    {
+        _ = _startupLogic.WakeUpDatabaseAsync(Arg.Any<CancellationToken>()).Returns(isAwake);
+
+        await _sender.Send(new StartUpAction(), TestContext.CancellationToken);
+
+        _ = await _startupLogic.Received(loadCount).LoadLastCallTimesAsync(Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
     /// Checks that unsaved data is checked for when the database answers.
     /// </summary>
     [TestMethod]

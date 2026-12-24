@@ -23,6 +23,7 @@ public static class SharedServiceCollectionExtensions
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             _ = services.AddSingleton<LimitedCallerNames>();
+            _ = services.AddSingleton<IApiCallerNames, ApiCallerNames>();
             _ = services.AddSingleton<ITextFileReader, TextFileReader>();
             _ = services.AddSingleton<ITextFileWriter, TextFileWriter>();
             _ = services.AddSingleton<ILimitedCallDataFile, LimitedCallDataFile>();

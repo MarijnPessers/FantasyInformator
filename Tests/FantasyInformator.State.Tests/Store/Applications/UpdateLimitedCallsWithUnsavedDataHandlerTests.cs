@@ -44,25 +44,44 @@ public class UpdateLimitedCallsWithUnsavedDataHandlerTests
         await _serviceProvider.DisposeAsync();
 
     /// <summary>
-    /// Checks that a second action replaces the limited calls with unsaved data of the first one.
+    /// Checks that a limited call that is added twice is in the state once, with the new time.
     /// </summary>
     [TestMethod]
-    public async Task Handle_ShouldReplaceTheLimitedCallsWithUnsavedData_WhenSentTwiceAsync()
+    public async Task Handle_ShouldReplaceTheTime_WhenTheCallerNameIsAddedTwiceAsync()
     {
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction(
-                new Dictionary<string, DateTime?> { [FirstCallerName] = FirstTime, [SecondCallerName] = null }),
+            new UpdateLimitedCallsWithUnsavedDataAction(FirstCallerName, FirstTime, IsSaved: false),
             TestContext.CancellationToken);
 
         await _sender.Send(
-            new UpdateLimitedCallsWithUnsavedDataAction(
-                new Dictionary<string, DateTime?> { [SecondCallerName] = SecondTime }),
+            new UpdateLimitedCallsWithUnsavedDataAction(FirstCallerName, SecondTime, IsSaved: false),
+            TestContext.CancellationToken);
+
+        var limitedCallsWithUnsavedData = _store.GetState<ApplicationState>().LimitedCallsWithUnsavedData;
+        Assert.HasCount(1, limitedCallsWithUnsavedData);
+        Assert.AreEqual(SecondTime, limitedCallsWithUnsavedData[0].ReceivedAtUtc);
+    }
+
+    /// <summary>
+    /// Checks that only the limited call whose data is saved is removed.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldRemoveOnlyTheSavedLimitedCall_WhenItsDataIsSavedAsync()
+    {
+        await _sender.Send(
+            new UpdateLimitedCallsWithUnsavedDataAction(FirstCallerName, FirstTime, IsSaved: false),
+            TestContext.CancellationToken);
+        await _sender.Send(
+            new UpdateLimitedCallsWithUnsavedDataAction(SecondCallerName, SecondTime, IsSaved: false),
+            TestContext.CancellationToken);
+
+        await _sender.Send(
+            new UpdateLimitedCallsWithUnsavedDataAction(FirstCallerName, ReceivedAtUtc: null, IsSaved: true),
             TestContext.CancellationToken);
 
         var limitedCallsWithUnsavedData = _store.GetState<ApplicationState>().LimitedCallsWithUnsavedData;
         Assert.HasCount(1, limitedCallsWithUnsavedData);
         Assert.AreEqual(SecondCallerName, limitedCallsWithUnsavedData[0].CallerName);
-        Assert.AreEqual(SecondTime, limitedCallsWithUnsavedData[0].ReceivedAtUtc);
     }
 
     private static ServiceProvider CreateServices()

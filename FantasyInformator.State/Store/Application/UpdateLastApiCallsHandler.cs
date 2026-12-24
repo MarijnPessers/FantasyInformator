@@ -7,13 +7,13 @@ namespace FantasyInformator.State.Store;
 public partial class ApplicationState
 {
     /// <summary>
-    /// The action that replaces <see cref="LastApiCalls"/> with the last-call time of each caller name.
+    /// The action that puts one last API call in <see cref="LastApiCalls"/>.
     /// </summary>
-    /// <param name="LastCallTimes">The UTC time of the last call, per caller name.</param>
-    public record UpdateLastApiCallsAction(IReadOnlyDictionary<string, DateTime> LastCallTimes) : IAction;
+    public record UpdateLastApiCallsAction(LastApiCall LastApiCall) : IAction;
 
     /// <summary>
-    /// Replaces <see cref="LastApiCalls"/> with one <see cref="LastApiCall"/> per caller name in the action.
+    /// Puts the last API call in <see cref="LastApiCalls"/>, in place of the one with the same caller name and league
+    /// instance.
     /// </summary>
     public class UpdateLastApiCallsHandler(IStore store) : ActionHandler<UpdateLastApiCallsAction>
     {
@@ -22,14 +22,11 @@ public partial class ApplicationState
         /// <inheritdoc/>
         public override ValueTask Handle(UpdateLastApiCallsAction request, CancellationToken cancellationToken)
         {
-            ApplicationState.LastApiCalls =
-            [
-                .. request.LastCallTimes.Select(lastCallTime => new LastApiCall
-                {
-                    CallerName = lastCallTime.Key,
-                    CalledAtUtc = lastCallTime.Value,
-                }),
-            ];
+            ApplicationState.LastApiCalls = ApplicationState.LastApiCalls
+                .RemoveAll(lastApiCall =>
+                    lastApiCall.CallerName == request.LastApiCall.CallerName
+                    && lastApiCall.LeagueInstanceExternalId == request.LastApiCall.LeagueInstanceExternalId)
+                .Add(request.LastApiCall);
 
             return ValueTask.CompletedTask;
         }
