@@ -260,4 +260,8 @@
     <value>Too soon</value>
     <comment>Label behind the age when the minimum time to reload has not passed, on the unsaved data page. --- UnsavedData.razor</comment>
   </data>
+  <data name="YearDropdownTitle" xml:space="preserve">
+    <value>Season</value>
+    <comment>Tooltip and screen reader text of the dropdown with the years, at the right of the top menu. --- YearDropdown.razor</comment>
+  </data>
 </root>

@@ -254,6 +254,9 @@
   .top-17 {
     top: calc(var(--spacing) * 17);
   }
+  .top-21 {
+    top: calc(var(--spacing) * 21);
+  }
   .right-2 {
     right: calc(var(--spacing) * 2);
   }
@@ -504,6 +507,9 @@
   }
   .border-transparent {
     border-color: transparent;
+  }
+  .border-white {
+    border-color: var(--color-white);
   }
   .border-l-\(--menu-color\) {
     border-left-color: var(--menu-color);

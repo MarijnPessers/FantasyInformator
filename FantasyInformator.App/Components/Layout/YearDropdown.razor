@@ -1,0 +1,16 @@
+@using FantasyInformator.App.Resources
+@inherits TimeWarpStateComponent
+
+@if (HasYears)
+{
+    <select title="@Texts.YearDropdownTitle"
+            aria-label="@Texts.YearDropdownTitle"
+            class="ml-auto cursor-pointer rounded-full border border-white bg-dls-gray-800 px-4 py-2 font-bold text-white"
+            @bind:get="Year"
+            @bind:set="ChangeYearAsync">
+        @foreach (var year in Years)
+        {
+            <option value="@year">@year</option>
+        }
+    </select>
+}

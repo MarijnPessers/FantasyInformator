@@ -617,5 +617,14 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataTooSoon", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Season.
+        /// </summary>
+        public static string YearDropdownTitle {
+            get {
+                return ResourceManager.GetString("YearDropdownTitle", resourceCulture);
+            }
+        }
     }
 }
