@@ -2,6 +2,7 @@ using System.Reflection;
 using FantasyInformator.Database.Extensions;
 using FantasyInformator.Logic.LimitedCalls;
 using FantasyInformator.Logic.Services.FantasyTeams;
+using FantasyInformator.Logic.Services.Nfl;
 using FantasyInformator.Logic.Services.Players;
 using FantasyInformator.Logic.Services.Startup;
 using FantasyInformator.Service.Sleeper.Extensions;
@@ -32,6 +33,7 @@ public static class LogicServiceCollectionExtensions
             _ = services.AddScoped<IStartupLogic, StartupLogic>();
             _ = services.AddScoped<IOwnerLogic, OwnerLogic>();
             _ = services.AddScoped<IPlayerLogic, PlayerLogic>();
+            _ = services.AddScoped<ISeasonLogic, SeasonLogic>();
 
             return services;
         }
