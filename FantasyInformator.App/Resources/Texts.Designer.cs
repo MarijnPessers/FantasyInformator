@@ -68,7 +68,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("CollapseMenuTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Connecting to database.
         /// </summary>
@@ -77,7 +77,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ConnectingToDatabase", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Copy.
         /// </summary>
@@ -86,7 +86,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("CopyButtonTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Copy failed.
         /// </summary>
@@ -95,7 +95,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("CopyFailedHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The text couldn&apos;t be put on the clipboard..
         /// </summary>
@@ -104,7 +104,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("CopyFailedMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
@@ -113,7 +113,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("DefaultSpinnerMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Action.
         /// </summary>
@@ -122,7 +122,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorActionLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Time.
         /// </summary>
@@ -131,7 +131,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorCreatedLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Data.
         /// </summary>
@@ -140,7 +140,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorDataLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Exception.
         /// </summary>
@@ -149,7 +149,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorExceptionLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Error..
         /// </summary>
@@ -158,7 +158,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to An error occurred while processing your request..
         /// </summary>
@@ -167,7 +167,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Error.
         /// </summary>
@@ -176,7 +176,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorPageTitle", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Request ID.
         /// </summary>
@@ -185,7 +185,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorRequestIdLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Stack trace.
         /// </summary>
@@ -194,7 +194,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ErrorStackTraceLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Circuit ID.
         /// </summary>
@@ -203,7 +203,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("FrontEndErrorCircuitIdLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Front-end error.
         /// </summary>
@@ -212,7 +212,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("FrontEndErrorHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to An uncaught exception stopped the connection with the server. The exception and its stack trace are in the server log, in the terminal window of the server: search it for the circuit ID below..
         /// </summary>
@@ -221,7 +221,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("FrontEndErrorMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Reload.
         /// </summary>
@@ -230,7 +230,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("FrontEndErrorReload", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Home page.
         /// </summary>
@@ -239,7 +239,25 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("HomeLinkTitle", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Age.
+        /// </summary>
+        public static string ImportAgeLabel {
+            get {
+                return ResourceManager.GetString("ImportAgeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Call.
+        /// </summary>
+        public static string ImportCallButtonText {
+            get {
+                return ResourceManager.GetString("ImportCallButtonText", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to API call.
         /// </summary>
@@ -248,7 +266,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportCallLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fantasy scores.
         /// </summary>
@@ -257,7 +275,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameFantasyScores", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fantasy teams.
         /// </summary>
@@ -266,7 +284,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameFantasyTeams", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Focus owner.
         /// </summary>
@@ -275,7 +293,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameFocusOwner", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Kickoff times.
         /// </summary>
@@ -284,7 +302,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameKickoffTimes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Leagues.
         /// </summary>
@@ -293,7 +311,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameLeagues", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to League users.
         /// </summary>
@@ -302,7 +320,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameLeagueUsers", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Players.
         /// </summary>
@@ -311,7 +329,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNamePlayers", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Previous leagues.
         /// </summary>
@@ -320,7 +338,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNamePreviousLeagues", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Season.
         /// </summary>
@@ -329,7 +347,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDataNameSeason", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Import first.
         /// </summary>
@@ -338,7 +356,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportDependenciesLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Import external data.
         /// </summary>
@@ -347,34 +365,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportExternalDataTitle", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Last call.
-        /// </summary>
-        public static string ImportLastCallLabel {
-            get {
-                return ResourceManager.GetString("ImportLastCallLabel", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Last call per league.
-        /// </summary>
-        public static string ImportLastCallPerLeagueLabel {
-            get {
-                return ResourceManager.GetString("ImportLastCallPerLeagueLabel", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Not known.
-        /// </summary>
-        public static string ImportLastCallUnknown {
-            get {
-                return ResourceManager.GetString("ImportLastCallUnknown", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to League.
         /// </summary>
@@ -383,16 +374,52 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportLeagueLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to Nothing.
+        ///   Looks up a localized string similar to Minimum time to reload.
+        /// </summary>
+        public static string ImportMinimumTimeLabel {
+            get {
+                return ResourceManager.GetString("ImportMinimumTimeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to -.
         /// </summary>
         public static string ImportNoDependencies {
             get {
                 return ResourceManager.GetString("ImportNoDependencies", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string ImportNoMinimumTime {
+            get {
+                return ResourceManager.GetString("ImportNoMinimumTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Received.
+        /// </summary>
+        public static string ImportReceivedLabel {
+            get {
+                return ResourceManager.GetString("ImportReceivedLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Received per league.
+        /// </summary>
+        public static string ImportReceivedPerLeagueLabel {
+            get {
+                return ResourceManager.GetString("ImportReceivedPerLeagueLabel", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Source.
         /// </summary>
@@ -401,7 +428,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportSourceLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Nflverse.
         /// </summary>
@@ -410,7 +437,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportSourceNflverse", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Sleeper.
         /// </summary>
@@ -419,7 +446,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportSourceSleeper", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Fills the tables.
         /// </summary>
@@ -428,7 +455,16 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportTablesLabel", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string ImportTimeUnknown {
+            get {
+                return ResourceManager.GetString("ImportTimeUnknown", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to There is no import call with this name..
         /// </summary>
@@ -437,7 +473,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("ImportUnknownMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Everything is saved..
         /// </summary>
@@ -446,7 +482,25 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("NoUnsavedDataMessage", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can be reloaded.
+        /// </summary>
+        public static string ReloadLabelCanReload {
+            get {
+                return ResourceManager.GetString("ReloadLabelCanReload", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too soon.
+        /// </summary>
+        public static string ReloadLabelTooSoon {
+            get {
+                return ResourceManager.GetString("ReloadLabelTooSoon", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Loading.
         /// </summary>
@@ -455,7 +509,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("SpinnerImageDescription", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to day.
         /// </summary>
@@ -464,7 +518,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitDay", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to days.
         /// </summary>
@@ -473,7 +527,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitDays", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to hour.
         /// </summary>
@@ -482,7 +536,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitHour", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to hours.
         /// </summary>
@@ -491,7 +545,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitHours", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to minute.
         /// </summary>
@@ -500,7 +554,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitMinute", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to minutes.
         /// </summary>
@@ -509,7 +563,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitMinutes", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to second.
         /// </summary>
@@ -518,7 +572,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitSecond", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to seconds.
         /// </summary>
@@ -527,7 +581,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnitSeconds", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Age.
         /// </summary>
@@ -536,7 +590,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataAgeLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Caller name.
         /// </summary>
@@ -545,16 +599,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataCallerNameLabel", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Can be reloaded.
-        /// </summary>
-        public static string UnsavedDataCanReload {
-            get {
-                return ResourceManager.GetString("UnsavedDataCanReload", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to The app received this data, but it isn&apos;t in the database yet. It was written to a file first, so it can&apos;t get lost: this call may only be made once per period..
         /// </summary>
@@ -563,7 +608,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataExplanation", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to File location.
         /// </summary>
@@ -572,7 +617,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataFileLocationLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to How to get it into the database.
         /// </summary>
@@ -581,7 +626,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataLoadInstructionHeader", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Minimum time to reload.
         /// </summary>
@@ -590,7 +635,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataMinimumTimeLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Received.
         /// </summary>
@@ -599,7 +644,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataReceivedLabel", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unknown.
         /// </summary>
@@ -608,7 +653,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataTimeUnknown", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Unsaved data.
         /// </summary>
@@ -617,16 +662,7 @@ namespace FantasyInformator.App.Resources {
                 return ResourceManager.GetString("UnsavedDataTitle", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Too soon.
-        /// </summary>
-        public static string UnsavedDataTooSoon {
-            get {
-                return ResourceManager.GetString("UnsavedDataTooSoon", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Season.
         /// </summary>

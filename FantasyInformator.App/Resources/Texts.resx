@@ -92,6 +92,14 @@
     <value>Home page</value>
     <comment>Tooltip and screen reader text of the logo at the left of the top menu, which opens the home page. --- TopMenu.razor</comment>
   </data>
+  <data name="ImportAgeLabel" xml:space="preserve">
+    <value>Age</value>
+    <comment>Label of the age of the data, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportCallButtonText" xml:space="preserve">
+    <value>Call</value>
+    <comment>Text of the button that makes the API call, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
   <data name="ImportCallLabel" xml:space="preserve">
     <value>API call</value>
     <comment>Label of the example of the API call, on the import external data page. --- ImportExternalData.razor</comment>
@@ -140,25 +148,29 @@
     <value>Import external data</value>
     <comment>Title of the import external data page, and text of the item in the left menu that opens the submenu of import calls. --- ImportExternalData.razor, LeftMenu.razor</comment>
   </data>
-  <data name="ImportLastCallLabel" xml:space="preserve">
-    <value>Last call</value>
-    <comment>Label of the local date and time of the last call, on the import external data page. --- ImportExternalData.razor, ImportExternalData.razor.cs</comment>
-  </data>
-  <data name="ImportLastCallPerLeagueLabel" xml:space="preserve">
-    <value>Last call per league</value>
-    <comment>Label of the list of leagues with the local date and time of their last call, on the import external data page. --- ImportExternalData.razor.cs</comment>
-  </data>
-  <data name="ImportLastCallUnknown" xml:space="preserve">
-    <value>Not known</value>
-    <comment>Text instead of the date and time of the last call when it isn't known, on the import external data page. --- ImportExternalData.razor.cs</comment>
-  </data>
   <data name="ImportLeagueLabel" xml:space="preserve">
     <value>League</value>
     <comment>Label of the leagues in the list of last calls, on the import external data page. --- ImportExternalData.razor</comment>
   </data>
+  <data name="ImportMinimumTimeLabel" xml:space="preserve">
+    <value>Minimum time to reload</value>
+    <comment>Label of the time that must pass before the data may be reloaded, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
   <data name="ImportNoDependencies" xml:space="preserve">
-    <value>Nothing</value>
+    <value>-</value>
     <comment>Text when no other import call must be done first, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportNoMinimumTime" xml:space="preserve">
+    <value>None</value>
+    <comment>Text when the data may be reloaded at any time, on the import external data page. --- ImportExternalData.razor.cs</comment>
+  </data>
+  <data name="ImportReceivedLabel" xml:space="preserve">
+    <value>Received</value>
+    <comment>Label of the local date and time at which the data was received, on the import external data page. --- ImportExternalData.razor</comment>
+  </data>
+  <data name="ImportReceivedPerLeagueLabel" xml:space="preserve">
+    <value>Received per league</value>
+    <comment>Label of the list of leagues with when their data was received and its age, on the import external data page. --- ImportExternalData.razor</comment>
   </data>
   <data name="ImportSourceLabel" xml:space="preserve">
     <value>Source</value>
@@ -176,6 +188,10 @@
     <value>Fills the tables</value>
     <comment>Label of the names of the tables the import fills, on the import external data page. --- ImportExternalData.razor</comment>
   </data>
+  <data name="ImportTimeUnknown" xml:space="preserve">
+    <value>Unknown</value>
+    <comment>Text instead of a date or time that isn't known, on the import external data page. --- ImportExternalData.razor.cs</comment>
+  </data>
   <data name="ImportUnknownMessage" xml:space="preserve">
     <value>There is no import call with this name.</value>
     <comment>Text when the address holds no known caller name, on the import external data page. --- ImportExternalData.razor</comment>
@@ -183,6 +199,14 @@
   <data name="NoUnsavedDataMessage" xml:space="preserve">
     <value>Everything is saved.</value>
     <comment>Text in the unsaved data submenu when no limited call has data that isn't saved yet. --- LeftMenu.razor.cs</comment>
+  </data>
+  <data name="ReloadLabelCanReload" xml:space="preserve">
+    <value>Can be reloaded</value>
+    <comment>Label behind the age of data when the minimum time to reload has passed. --- ReloadLabel.razor</comment>
+  </data>
+  <data name="ReloadLabelTooSoon" xml:space="preserve">
+    <value>Too soon</value>
+    <comment>Label behind the age of data when the minimum time to reload has not passed. --- ReloadLabel.razor</comment>
   </data>
   <data name="SpinnerImageDescription" xml:space="preserve">
     <value>Loading</value>
@@ -228,10 +252,6 @@
     <value>Caller name</value>
     <comment>Label of the caller name of the limited call, on the unsaved data page. --- UnsavedData.razor</comment>
   </data>
-  <data name="UnsavedDataCanReload" xml:space="preserve">
-    <value>Can be reloaded</value>
-    <comment>Label behind the age when the minimum time to reload has passed, on the unsaved data page. --- UnsavedData.razor</comment>
-  </data>
   <data name="UnsavedDataExplanation" xml:space="preserve">
     <value>The app received this data, but it isn't in the database yet. It was written to a file first, so it can't get lost: this call may only be made once per period.</value>
     <comment>Explanation of what unsaved data is, on the unsaved data page. --- UnsavedData.razor</comment>
@@ -259,10 +279,6 @@
   <data name="UnsavedDataTitle" xml:space="preserve">
     <value>Unsaved data</value>
     <comment>Title of the unsaved data page, and text of the item in the left menu that opens the submenu of limited calls with data that isn't saved yet. --- UnsavedData.razor, LeftMenu.razor</comment>
-  </data>
-  <data name="UnsavedDataTooSoon" xml:space="preserve">
-    <value>Too soon</value>
-    <comment>Label behind the age when the minimum time to reload has not passed, on the unsaved data page. --- UnsavedData.razor</comment>
   </data>
   <data name="YearDropdownTitle" xml:space="preserve">
     <value>Season</value>

@@ -1,18 +1,18 @@
-using System.Globalization;
+using FantasyInformator.App.Extensions;
 using FantasyInformator.App.ExternalData;
 using FantasyInformator.App.Resources;
+using FantasyInformator.Domain.Administration;
+using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.State.Store;
 using Microsoft.AspNetCore.Components;
 using TimeWarp.State;
 
 namespace FantasyInformator.App.Components.Pages;
 
-#warning ImportExternalData shows the external id of a league, because State doesn't hold the leagues yet.
-
 /// <summary>
 /// The page about one import call.
 /// </summary>
-public sealed partial class ImportExternalData : TimeWarpStateComponent
+public sealed partial class ImportExternalData(LimitedCallerNames limitedCallerNames) : TimeWarpStateComponent
 {
     [Parameter]
     public string CallerName { get; set; } = string.Empty;
@@ -20,10 +20,7 @@ public sealed partial class ImportExternalData : TimeWarpStateComponent
     private ImportCall? ImportCall =>
         ImportCalls.All.FirstOrDefault(importCall => importCall.CallerName == CallerName);
 
-    private bool HasDependencies => ImportCall?.Dependencies.Count > 0;
-
-    private string LastCallLabel =>
-        IsMadePerLeagueInstance ? Texts.ImportLastCallPerLeagueLabel : Texts.ImportLastCallLabel;
+    private bool IsSeason => ImportCall == ImportCalls.Season;
 
     private bool ShowLastCallPerLeague => IsMadePerLeagueInstance && LastCalls.Count > 0;
 
@@ -31,21 +28,56 @@ public sealed partial class ImportExternalData : TimeWarpStateComponent
     [
         .. ApplicationState.LastApiCalls
             .Where(lastApiCall => lastApiCall.CallerName == CallerName)
-            .Select(lastApiCall => new LastCall(lastApiCall.LeagueInstanceExternalId, lastApiCall.CalledAtUtc)),
+            .Select(CreateLastCall),
     ];
 
-    private string LastCallText =>
-        LastCalls is [var lastCall, ..] ? lastCall.CalledAtText : Texts.ImportLastCallUnknown;
+    private string ReceivedText => LastCallWithoutLeague?.ReceivedText ?? Texts.ImportTimeUnknown;
+
+    private string AgeText => LastCallWithoutLeague?.AgeText ?? Texts.ImportTimeUnknown;
+
+    /// <summary>
+    /// The last call when the call isn't made per league instance, or null when it was never made.
+    /// </summary>
+    private LastCall? LastCallWithoutLeague => IsMadePerLeagueInstance ? null : LastCalls.FirstOrDefault();
+
+    private string MinimumTimeText => MinimumTime?.ToLargestUnitText() ?? Texts.ImportNoMinimumTime;
+
+    /// <summary>
+    /// The time that must pass before the data may be reloaded, or null when it may be reloaded at any time.
+    /// </summary>
+    private TimeSpan? MinimumTime => limitedCallerNames.FindLimitedCall(CallerName)?.Timeout;
+
+    private DateTime OpenedAtUtc { get; set; }
 
     private bool IsMadePerLeagueInstance => ImportCall?.IsMadePerLeagueInstance == true;
 
     private ApplicationState ApplicationState => GetState<ApplicationState>();
 
-    private sealed record LastCall(string LeagueInstanceExternalId, DateTime CalledAtUtc)
+    /// <inheritdoc/>
+    protected override void OnParametersSet()
     {
-        private const string CalledAtFormat = "d MMMM yyyy, HH:mm";
+        base.OnParametersSet();
 
-        public string CalledAtText =>
-            CalledAtUtc.ToLocalTime().ToString(CalledAtFormat, CultureInfo.InvariantCulture);
+        OpenedAtUtc = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Creates a last call with its age and whether its data can be reloaded.
+    /// </summary>
+    private LastCall CreateLastCall(LastApiCall lastApiCall)
+    {
+        var age = OpenedAtUtc - lastApiCall.CalledAtUtc;
+
+        return new LastCall(
+            lastApiCall.LeagueInstanceExternalId,
+            lastApiCall.CalledAtUtc,
+            age,
+            IsOldEnoughToReload(age));
+    }
+
+    /// <summary>
+    /// Returns whether data of this age is old enough to be reloaded.
+    /// </summary>
+    private bool IsOldEnoughToReload(TimeSpan age) =>
+        MinimumTime is not { } minimumTime || age >= minimumTime;
 }

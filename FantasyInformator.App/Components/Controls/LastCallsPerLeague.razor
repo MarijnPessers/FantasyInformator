@@ -1,0 +1,26 @@
+@using FantasyInformator.App.Resources
+
+<table class="text-left">
+    <thead class="text-dls-gray-300">
+        <tr>
+            <th class="pr-6 pb-1 font-semibold">@Texts.ImportLeagueLabel</th>
+            <th class="pr-6 pb-1 font-semibold">@Texts.ImportReceivedLabel</th>
+            <th class="pb-1 font-semibold">@Texts.ImportAgeLabel</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var lastCall in LastCalls)
+        {
+            <tr>
+                <td class="py-1 pr-6">@lastCall.LeagueInstanceExternalId</td>
+                <td class="py-1 pr-6">@lastCall.ReceivedText</td>
+                <td class="py-1">
+                    <div class="flex items-center gap-3">
+                        @lastCall.AgeText
+                        <ReloadLabel CanReload="@lastCall.CanReload" />
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

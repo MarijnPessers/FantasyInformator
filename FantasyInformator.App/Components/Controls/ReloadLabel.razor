@@ -1,0 +1,10 @@
+@using FantasyInformator.App.Resources
+
+@if (CanReload)
+{
+    <span class="rounded-md border border-dls-toast-success bg-dls-toast-success px-2 py-0.5 text-xs font-bold text-dls-navy uppercase">@Texts.ReloadLabelCanReload</span>
+}
+else
+{
+    <span class="rounded-md border border-dls-toast-warning px-2 py-0.5 text-xs font-bold text-dls-toast-warning uppercase">@Texts.ReloadLabelTooSoon</span>
+}
