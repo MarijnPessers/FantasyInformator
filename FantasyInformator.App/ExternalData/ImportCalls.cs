@@ -11,6 +11,15 @@ public static class ImportCalls
 
     private const string NflverseServices = "FantasyInformator.Service.Nflverse.Services";
 
+    public static ImportCall Season { get; } = new()
+    {
+        CallerName = $"{SleeperServices}.NflService.GetStateAsync",
+        DataName = Texts.ImportDataNameSeason,
+        Source = Texts.ImportSourceSleeper,
+        ApiCallExample = "GET https://api.sleeper.app/v1/state/nfl",
+        Tables = ["Seasons"],
+    };
+
     public static ImportCall Players { get; } = new()
     {
         CallerName = $"{SleeperServices}.PlayerService.GetPlayersAsync",
@@ -94,6 +103,7 @@ public static class ImportCalls
 
     public static IReadOnlyList<ImportCall> All { get; } =
     [
+        Season,
         Players,
         FocusOwner,
         KickoffTimes,

@@ -1,16 +1,22 @@
+@using FantasyInformator.App.Components.Svg
 @using FantasyInformator.App.Resources
 @inherits TimeWarpStateComponent
 
 @if (HasYears)
 {
-    <select title="@Texts.YearDropdownTitle"
-            aria-label="@Texts.YearDropdownTitle"
-            class="ml-auto cursor-pointer rounded-full border border-white bg-dls-gray-800 px-4 py-2 font-bold text-white"
-            @bind:get="Year"
-            @bind:set="ChangeYearAsync">
-        @foreach (var year in Years)
-        {
-            <option value="@year">@year</option>
-        }
-    </select>
+    <div class="relative ml-auto">
+        <select title="@Texts.YearDropdownTitle"
+                aria-label="@Texts.YearDropdownTitle"
+                class="cursor-pointer appearance-none rounded-lg border border-dls-gray-600 bg-dls-gray-700 py-2 pr-10 pl-4 text-sm font-bold text-white scheme-dark outline-none hover:bg-dls-gray-600 focus-visible:border-white"
+                @bind:get="Year"
+                @bind:set="ChangeYearAsync">
+            @foreach (var year in Years)
+            {
+                <option value="@year" class="bg-dls-gray-700 text-white">@year</option>
+            }
+        </select>
+        <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rotate-90 text-dls-gray-200">
+            <ChevronIcon />
+        </span>
+    </div>
 }

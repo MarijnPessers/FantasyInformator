@@ -322,6 +322,15 @@ namespace FantasyInformator.App.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Season.
+        /// </summary>
+        public static string ImportDataNameSeason {
+            get {
+                return ResourceManager.GetString("ImportDataNameSeason", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Import first.
         /// </summary>
         public static string ImportDependenciesLabel {

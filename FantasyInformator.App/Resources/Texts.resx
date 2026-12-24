@@ -128,6 +128,10 @@
     <value>Previous leagues</value>
     <comment>Name of the data of the call for one league. --- ImportCalls.cs</comment>
   </data>
+  <data name="ImportDataNameSeason" xml:space="preserve">
+    <value>Season</value>
+    <comment>Name of the data of the state call. --- ImportCalls.cs</comment>
+  </data>
   <data name="ImportDependenciesLabel" xml:space="preserve">
     <value>Import first</value>
     <comment>Label of the links to the import calls that must be done before this one, on the import external data page. --- ImportExternalData.razor</comment>
