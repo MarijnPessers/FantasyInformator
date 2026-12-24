@@ -76,6 +76,7 @@ The App starts spinners in two ways. How both work, and how to add one, is in th
 - The logo at the left (`Components/Svg/Logo.razor`), as wide as the expanded left menu, opens the home page.
 - The bar has 4 dummy buttons, "Dummy 1" to "Dummy 4". The one whose page is open is teal.
 - Each opens `Components/Pages/Dummy.razor` (`/dummy/<number>`), which shows only the name of the button.
+- The dropdown at the right shows all years. Picking one changes `Year` in `SeasonState`.
 
 ## Left menu
 
