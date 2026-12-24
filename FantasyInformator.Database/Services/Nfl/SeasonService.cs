@@ -12,6 +12,11 @@ namespace FantasyInformator.Database.Services.Nfl;
 public interface ISeasonService
 {
     /// <summary>
+    /// Gets the season with the biggest year, or null when there is none or the read fails.
+    /// </summary>
+    Task<Season?> GetCurrentAsync(CancellationToken cancellationToken);
+
+    /// <summary>
     /// Saves the imported seasons and their last-call time, and returns false when that fails.
     /// </summary>
     Task<bool> SaveAllAsync(ImportedData<Season> importedData, CancellationToken cancellationToken);
@@ -25,6 +30,12 @@ internal class SeasonService(
     ISeasonService
 {
     /// <inheritdoc/>
+    public async Task<Season?> GetCurrentAsync(CancellationToken cancellationToken) =>
+        await GetAllAsync(cancellationToken) is { } seasons
+            ? FindSeasonWithBiggestYear(seasons)
+            : null;
+
+    /// <inheritdoc/>
     protected override IEnumerable<Season> Map(IEnumerable<SeasonDb> databaseModels) =>
         databaseModels.Map();
 
@@ -35,4 +46,10 @@ internal class SeasonService(
     /// <inheritdoc/>
     protected override IEnumerable<SeasonDb> Map(IEnumerable<Season> models, EntityMapContext context) =>
         models.Map(context);
+
+    /// <summary>
+    /// Returns the season with the biggest year, or null when there are no seasons.
+    /// </summary>
+    private static Season? FindSeasonWithBiggestYear(IEnumerable<Season> seasons) =>
+        seasons.MaxBy(season => season.Year);
 }
