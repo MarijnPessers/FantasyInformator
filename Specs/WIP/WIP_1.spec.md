@@ -135,7 +135,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 - `StartUpAsync` in Logic (`FantasyInformator.Logic/Services/Startup/StartupLogic.cs`) also checks for waiting files once the database answers, with one check in Shared for all services: `UnsavedLimitedCallDataChecker`. It knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`).
 - The caller names that have a file go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
-- A later screen will show the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
+- The unsaved-data screen shows the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
 - When the database wake-up fails the app is killed; do nothing special.
 
 Built:
@@ -164,8 +164,10 @@ To build:
 - `UncaughtExceptionBehavior` (State): its `catch (Exception)` still gives CA1031. Marijn turns S2221 and CA1031 off for that one file in `.editorconfig` (both stay on everywhere else); the `[SuppressMessage]` for S2221 on `Handle` then goes.
 - The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
-- READMEs: describe how uncaught exceptions are handled: `FrontEndError` (Blazor's error bar, with the circuit ID to search the server log for) and `UncaughtExceptionBehavior` (a Critical notice for an action's uncaught exception).
-- A screen that shows the waiting data. Later.
+- READMEs: describe how uncaught exceptions are handled:
+  - `FrontEndError` (Blazor's error bar, with the circuit ID to search the server log for)
+  - ✅ `UncaughtExceptionBehavior` (a Critical notice for an action's uncaught exception)
+- ✅ A screen that shows the waiting data.
 - An attribute on a database model (table) that makes a save read only the Ids it needs from that table, such as the 40 players of an imported fantasy team, instead of the Ids of the whole table (`GetKeyMappingsAsync` in `FantasyInformator.Shared/Database/BaseDatabaseReadService.cs`). How is decided later.
 
 ## Done in an earlier session
