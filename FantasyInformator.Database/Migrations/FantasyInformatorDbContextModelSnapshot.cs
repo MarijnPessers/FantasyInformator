@@ -16,7 +16,7 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223142021_Administration per league";
+    public override string LastMigrationId => "20261224005639_add CurrentWeek to season";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1286,6 +1286,9 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTime>("CreatedUtc")
                     .HasColumnType("datetime2");
+
+                b.Property<int?>("CurrentWeek")
+                    .HasColumnType("int");
 
                 b.Property<DateTime>("UpdatedUtc")
                     .HasColumnType("datetime2");
