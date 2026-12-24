@@ -45,7 +45,7 @@ public partial class Error
 
     private bool ShowStackTrace => !string.IsNullOrEmpty(StackTrace);
 
-    private string? StackTrace => Notice?.StackTrace ?? Exception?.StackTrace;
+    private string? StackTrace => Exception?.StackTrace ?? Notice?.StackTrace;
 
     private bool ShowData => !string.IsNullOrEmpty(Data);
 

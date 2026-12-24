@@ -70,7 +70,7 @@
   </data>
   <data name="ErrorStackTraceLabel" xml:space="preserve">
     <value>Stack trace</value>
-    <comment>Label of the stack trace of a notice, on the error page. --- Error.razor</comment>
+    <comment>Label of the stack trace of the exception, or of the notice when there is no exception, on the error page. --- Error.razor</comment>
   </data>
   <data name="FrontEndErrorCircuitIdLabel" xml:space="preserve">
     <value>Circuit ID</value>

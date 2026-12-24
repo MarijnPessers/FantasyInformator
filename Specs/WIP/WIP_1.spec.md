@@ -162,7 +162,7 @@ To build:
 
 - The read-1 rule (see "Rules that apply everywhere").
 - ✅ `UncaughtExceptionBehavior` (State): S2221 is off for that one file in `.editorconfig` (it stays on everywhere else), instead of a `[SuppressMessage]` on `Handle`.
-- The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
+- ✅ The Error page shows the stack where the exception was thrown, or `Notice.StackTrace` (the stack where the notice was made) when there is no exception or it has no stack (`Error.razor.cs:48`).
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
 - READMEs: describe how uncaught exceptions are handled:
   - `FrontEndError` (Blazor's error bar, with the circuit ID to search the server log for)
