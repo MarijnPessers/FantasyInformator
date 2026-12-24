@@ -192,7 +192,11 @@ internal sealed class DatabaseModelComparer(
 
             if (missingUniqueKeys.Count > 0)
             {
-                missingUniqueKeysByReferencedTable[referencedTable] = missingUniqueKeys;
+                missingUniqueKeysByReferencedTable[referencedTable] =
+                [
+                    .. missingUniqueKeysByReferencedTable.GetValueOrDefault(referencedTable, [])
+                        .Union(missingUniqueKeys),
+                ];
             }
         }
 
