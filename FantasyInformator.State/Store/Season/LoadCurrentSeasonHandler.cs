@@ -1,3 +1,4 @@
+using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Logic.Services.Nfl;
 using TimeWarp.Mediator;
 using TimeWarp.State;
@@ -12,7 +13,7 @@ public partial class SeasonState
     public record LoadCurrentSeasonAction : IAction;
 
     /// <summary>
-    /// Loads the current season into the state.
+    /// Loads the current season into the state, and imports it first when there is none.
     /// </summary>
     public class LoadCurrentSeasonHandler(IStore store, ISeasonLogic seasonLogic)
         : ActionHandler<LoadCurrentSeasonAction>
@@ -22,7 +23,8 @@ public partial class SeasonState
         /// <inheritdoc/>
         public override async ValueTask Handle(LoadCurrentSeasonAction request, CancellationToken cancellationToken)
         {
-            var season = await seasonLogic.GetCurrentSeasonAsync(cancellationToken);
+            var season = await seasonLogic.GetCurrentSeasonAsync(cancellationToken)
+                ?? await ImportCurrentSeasonAsync(cancellationToken);
 
             if (season is not null)
             {
@@ -32,5 +34,13 @@ public partial class SeasonState
                 SeasonState.Games = season.Games;
             }
         }
+
+        /// <summary>
+        /// Imports the current season and returns it, or null when that fails.
+        /// </summary>
+        private async Task<Season?> ImportCurrentSeasonAsync(CancellationToken cancellationToken) =>
+            await seasonLogic.ImportSeasonAsync(cancellationToken)
+                ? await seasonLogic.GetCurrentSeasonAsync(cancellationToken)
+                : null;
     }
 }

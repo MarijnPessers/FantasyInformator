@@ -33,21 +33,21 @@ public partial class DatabaseState
             if (isAwake)
             {
                 await startupLogic.CheckForUnsavedLimitedCallDataAsync(cancellationToken);
-                await LoadAllSeasonsAsync(cancellationToken);
                 await LoadCurrentSeasonAsync(cancellationToken);
+                await LoadAllSeasonsAsync(cancellationToken);
             }
         }
-
-        /// <summary>
-        /// Loads the years of all seasons.
-        /// </summary>
-        private async Task LoadAllSeasonsAsync(CancellationToken cancellationToken) =>
-            await sender.Send(new SeasonState.LoadAllSeasonsAction(), cancellationToken);
 
         /// <summary>
         /// Loads the current season.
         /// </summary>
         private async Task LoadCurrentSeasonAsync(CancellationToken cancellationToken) =>
             await sender.Send(new SeasonState.LoadCurrentSeasonAction(), cancellationToken);
+
+        /// <summary>
+        /// Loads the years of all seasons.
+        /// </summary>
+        private async Task LoadAllSeasonsAsync(CancellationToken cancellationToken) =>
+            await sender.Send(new SeasonState.LoadAllSeasonsAction(), cancellationToken);
     }
 }
