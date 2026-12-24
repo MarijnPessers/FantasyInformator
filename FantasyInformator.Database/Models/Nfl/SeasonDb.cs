@@ -9,6 +9,8 @@ internal class SeasonDb : BaseEntityDb
     /// </summary>
     public int Year { get; set; }
 
+    public int? CurrentWeek { get; set; }
+
     public List<LeagueInstanceDb>? LeagueInstances { get; init; }
 
     public List<GameDb>? Games { get; init; }

@@ -12,7 +12,7 @@ The terms used in the method and property names, with their meaning in this appl
 | Caller name | The full name of the service method that makes a call, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. |
 | Circuit | The Blazor connection between one browser tab and the server. |
 | Command | A call that changes or loads something and answers only `true` or `false`. |
-| Current week | The week the NFL season is in now. It comes from Sleeper and is never saved. |
+| Current week | The week the NFL season is in now. It comes from Sleeper and is saved with its season. |
 | Database model | The class of a table, such as `PlayerDb`. |
 | Data name | What a limited call gets, as shown to the user, such as "Sleeper players". |
 | Display level | The lowest severity a notice needs to show as a toast. |

@@ -60,8 +60,8 @@ Interface method: `INflService.GetStateAsync`. It returns the current season and
 
 Used for:
 
-- `season`: `Season.Year` of the current season. Kept in state, never saved.
-- `week`: `Season.CurrentWeek`, the current week. Kept in state, never saved.
+- `season`: `Season.Year` of the current season. Kept in state and saved in the Seasons table.
+- `week`: `Season.CurrentWeek`, the current week. Kept in state and saved in the Seasons table.
 
 Not used: `season_type`, `season_start_date`, `previous_season`, `leg`, `league_season`, `league_create_season`, `display_week`.
 

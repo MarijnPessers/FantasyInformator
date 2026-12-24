@@ -10,11 +10,13 @@ internal sealed class SeasonMapper : EntityMapper<Season, SeasonDb>
         new()
         {
             Year = source.Year,
+            CurrentWeek = source.CurrentWeek,
         };
 
     protected override SeasonDb Map(Season source, EntityMapContext context) =>
         new()
         {
             Year = source.Year,
+            CurrentWeek = source.CurrentWeek,
         };
 }

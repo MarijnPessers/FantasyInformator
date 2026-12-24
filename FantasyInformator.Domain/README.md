@@ -17,9 +17,9 @@ Some models also have an `ExternalId`, a separate value used only for matching r
 
 The diagram is `models.drawio.svg`. The base fields are not drawn.
 
-Each box has three columns: the field name, its type (with the length for text and the digits for decimals), and its key. `PK` is the primary key, `FK` a link to another table and `UK` a value that must be unique. `get` marks a value that is not stored: a read-only value that is worked out, or a value the application sets, such as `CurrentWeek`.
+Each box has three columns: the field name, its type (with the length for text and the digits for decimals), and its key. `PK` is the primary key, `FK` a link to another table and `UK` a value that must be unique. `get` marks a value that is not stored: a read-only value that is worked out, or a value the application sets.
 
-![Models](models.drawio.svg?t=20261223141654)
+![Models](models.drawio.svg?t=20261223235543)
 
 ## What the diagram shows
 
@@ -45,7 +45,7 @@ Each coloured block is a group of models that belong together.
 
 ### Nfl (orange)
 
-- **Season:** one year of NFL football. The current season also has the current week, which comes from Sleeper and is not stored.
+- **Season:** one year of NFL football. The current season also has the current week, which comes from Sleeper and is stored with it.
 - **NFL team:** a real team, such as the Chiefs.
 - **Game:** one real match between two NFL teams in a season.
 
