@@ -84,34 +84,6 @@ public sealed class SeasonLogicTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the logic returns the saved season without importing.
-    /// </summary>
-    [TestMethod]
-    public async Task GetSeasonAsync_ShouldReturnSavedSeasonWithoutImporting_WhenSeasonIsSaved()
-    {
-        var savedSeason = new Season { Year = 2001, CurrentWeek = 1 };
-        _ = _databaseSeasonService.GetCurrentSeasonAsync(testContext.CancellationToken).Returns(savedSeason);
-
-        var result = await _logic.GetCurrentSeasonAsync(testContext.CancellationToken);
-
-        Assert.AreSame(savedSeason, result);
-        _ = await _sleeperNflService.DidNotReceive().GetStateAsync(Arg.Any<CancellationToken>());
-    }
-
-    /// <summary>
-    /// Checks that the logic returns null when no season is saved.
-    /// </summary>
-    [TestMethod]
-    public async Task GetSeasonAsync_ShouldReturnNull_WhenNoSeasonIsSaved()
-    {
-        _ = _databaseSeasonService.GetCurrentSeasonAsync(testContext.CancellationToken).Returns((Season?)null);
-
-        var result = await _logic.GetCurrentSeasonAsync(testContext.CancellationToken);
-
-        Assert.IsNull(result);
-    }
-
-    /// <summary>
     /// Checks that the logic returns every saved season.
     /// </summary>
     [TestMethod]

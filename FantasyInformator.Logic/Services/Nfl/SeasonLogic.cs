@@ -10,18 +10,13 @@ public interface ISeasonLogic
     Task<bool> ImportSeasonAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Returns the current season from the database, or null when there is none or that fails.
-    /// </summary>
-    Task<Season?> GetCurrentSeasonAsync(CancellationToken cancellationToken);
-
-    /// <summary>
     /// Returns all seasons from the database, or null when that fails.
     /// </summary>
     Task<List<Season>?> GetAllSeasonsAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// Imports and saves the current season, and gets seasons.
+/// Imports and saves the current season, and gets all seasons.
 /// </summary>
 public class SeasonLogic(
     ISleeperNflService sleeperNflService,
@@ -31,10 +26,6 @@ public class SeasonLogic(
     public async Task<bool> ImportSeasonAsync(CancellationToken cancellationToken) =>
         await sleeperNflService.GetStateAsync(cancellationToken) is { Data: [_, ..] } importedSeasons
         && await databaseSeasonService.SaveAllAsync(importedSeasons, cancellationToken);
-
-    /// <inheritdoc/>
-    public Task<Season?> GetCurrentSeasonAsync(CancellationToken cancellationToken) =>
-        databaseSeasonService.GetCurrentSeasonAsync(cancellationToken);
 
     /// <inheritdoc/>
     public async Task<List<Season>?> GetAllSeasonsAsync(CancellationToken cancellationToken) =>
