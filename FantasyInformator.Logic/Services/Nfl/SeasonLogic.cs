@@ -5,9 +5,9 @@ namespace FantasyInformator.Logic.Services.Nfl;
 public interface ISeasonLogic
 {
     /// <summary>
-    /// Fetches the current season and saves it, and returns false when that fails.
+    /// Imports the current season and saves it, and returns false when that fails.
     /// </summary>
-    Task<bool> FetchSeasonAsync(CancellationToken cancellationToken);
+    Task<bool> ImportSeasonAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns the current season from the database, or null when there is none or that fails.
@@ -16,16 +16,16 @@ public interface ISeasonLogic
 }
 
 /// <summary>
-/// Fetches, saves and gets the current season.
+/// Imports, saves and gets the current season.
 /// </summary>
 public class SeasonLogic(
     ISleeperNflService sleeperNflService,
     IDatabaseSeasonService databaseSeasonService) : ISeasonLogic
 {
     /// <inheritdoc/>
-    public async Task<bool> FetchSeasonAsync(CancellationToken cancellationToken) =>
-        await sleeperNflService.GetStateAsync(cancellationToken) is { Data: [_, ..] } fetchedSeasons
-        && await databaseSeasonService.SaveAllAsync(fetchedSeasons, cancellationToken);
+    public async Task<bool> ImportSeasonAsync(CancellationToken cancellationToken) =>
+        await sleeperNflService.GetStateAsync(cancellationToken) is { Data: [_, ..] } importedSeasons
+        && await databaseSeasonService.SaveAllAsync(importedSeasons, cancellationToken);
 
     /// <inheritdoc/>
     public Task<Season?> GetSeasonAsync(CancellationToken cancellationToken) =>

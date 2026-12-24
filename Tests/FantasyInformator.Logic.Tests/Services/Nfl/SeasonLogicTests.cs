@@ -16,19 +16,19 @@ public sealed class SeasonLogicTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
 
-    private ImportedData<Season> _fetchedSeasons = null!;
+    private ImportedData<Season> _importedSeasons = null!;
     private ISleeperNflService _sleeperNflService = null!;
     private IDatabaseSeasonService _databaseSeasonService = null!;
     private SeasonLogic _logic = null!;
 
     /// <summary>
-    /// Makes the logic with a stand-in for each service it uses, and fetched data of one season.
+    /// Makes the logic with a stand-in for each service it uses, and imported data of one season.
     /// </summary>
     [TestInitialize]
     public void Initialize()
     {
         var fixture = new Fixture();
-        _fetchedSeasons = new ImportedData<Season>(
+        _importedSeasons = new ImportedData<Season>(
             [new Season { Year = 2002, CurrentWeek = 2 }],
             fixture.Create<DateTime>(),
             CallerName);
@@ -38,56 +38,56 @@ public sealed class SeasonLogicTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the logic saves the fetched season and returns the result of the save.
+    /// Checks that the logic saves the imported season and returns the result of the save.
     /// </summary>
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
-    public async Task FetchSeasonAsync_ShouldReturnSaveResult_WhenSeasonIsFetched(bool saveResult)
+    public async Task ImportSeasonAsync_ShouldReturnSaveResult_WhenSeasonIsImported(bool saveResult)
     {
-        SetFetchResult(_fetchedSeasons);
-        _ = _databaseSeasonService.SaveAllAsync(_fetchedSeasons, testContext.CancellationToken)
+        SetImportResult(_importedSeasons);
+        _ = _databaseSeasonService.SaveAllAsync(_importedSeasons, testContext.CancellationToken)
             .Returns(saveResult);
 
-        var result = await _logic.FetchSeasonAsync(testContext.CancellationToken);
+        var result = await _logic.ImportSeasonAsync(testContext.CancellationToken);
 
         Assert.AreEqual(saveResult, result);
-        _ = await _databaseSeasonService.Received(1).SaveAllAsync(_fetchedSeasons, testContext.CancellationToken);
+        _ = await _databaseSeasonService.Received(1).SaveAllAsync(_importedSeasons, testContext.CancellationToken);
     }
 
     /// <summary>
-    /// Checks that the logic returns false and saves nothing when the fetch returns null.
+    /// Checks that the logic returns false and saves nothing when the import returns null.
     /// </summary>
     [TestMethod]
-    public async Task FetchSeasonAsync_ShouldReturnFalseWithoutSaving_WhenFetchReturnsNull()
+    public async Task ImportSeasonAsync_ShouldReturnFalseWithoutSaving_WhenImportReturnsNull()
     {
-        SetFetchResult(null);
+        SetImportResult(null);
 
-        var result = await _logic.FetchSeasonAsync(testContext.CancellationToken);
+        var result = await _logic.ImportSeasonAsync(testContext.CancellationToken);
 
         Assert.IsFalse(result);
         await CheckNothingIsSavedAsync();
     }
 
     /// <summary>
-    /// Checks that the logic returns false and saves nothing when the fetched data holds no season.
+    /// Checks that the logic returns false and saves nothing when the imported data holds no season.
     /// </summary>
     [TestMethod]
-    public async Task FetchSeasonAsync_ShouldReturnFalseWithoutSaving_WhenFetchedDataIsEmpty()
+    public async Task ImportSeasonAsync_ShouldReturnFalseWithoutSaving_WhenImportedDataIsEmpty()
     {
-        SetFetchResult(_fetchedSeasons with { Data = [] });
+        SetImportResult(_importedSeasons with { Data = [] });
 
-        var result = await _logic.FetchSeasonAsync(testContext.CancellationToken);
+        var result = await _logic.ImportSeasonAsync(testContext.CancellationToken);
 
         Assert.IsFalse(result);
         await CheckNothingIsSavedAsync();
     }
 
     /// <summary>
-    /// Checks that the logic returns the saved season without fetching.
+    /// Checks that the logic returns the saved season without importing.
     /// </summary>
     [TestMethod]
-    public async Task GetSeasonAsync_ShouldReturnSavedSeasonWithoutFetching_WhenSeasonIsSaved()
+    public async Task GetSeasonAsync_ShouldReturnSavedSeasonWithoutImporting_WhenSeasonIsSaved()
     {
         var savedSeason = new Season { Year = 2001, CurrentWeek = 1 };
         _ = _databaseSeasonService.GetCurrentAsync(testContext.CancellationToken).Returns(savedSeason);
@@ -112,10 +112,10 @@ public sealed class SeasonLogicTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Lets the fetch return <paramref name="fetchedSeasons"/>.
+    /// Lets the import return <paramref name="importedSeasons"/>.
     /// </summary>
-    private void SetFetchResult(ImportedData<Season>? fetchedSeasons) =>
-        _ = _sleeperNflService.GetStateAsync(testContext.CancellationToken).Returns(fetchedSeasons);
+    private void SetImportResult(ImportedData<Season>? importedSeasons) =>
+        _ = _sleeperNflService.GetStateAsync(testContext.CancellationToken).Returns(importedSeasons);
 
     /// <summary>
     /// Checks that no season is saved.
