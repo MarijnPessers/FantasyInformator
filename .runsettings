@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="Code Coverage" uri="datacollector://Microsoft/CodeCoverage/2.0" assemblyQualifiedName="Microsoft.VisualStudio.Coverage.DynamicCoverageDataCollector, Microsoft.VisualStudio.TraceCollector, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+        <Configuration>
+          <CodeCoverage>
+            <ModulePaths>
+              <Include>
+                <!-- Measures only the DLLs whose name starts with "FantasyInformator.". -->
+                <ModulePath>.*\\FantasyInformator\.[^\\]*\.dll$</ModulePath>
+              </Include>
+            </ModulePaths>
+            <Functions>
+              <Exclude>
+                <!-- Leaves out the generated code that copies a state, because that copying is switched off. -->
+                <Function>^TimeWarp\.Features\.Cloning\..*</Function>
+                <Function>^TimeWarp\.State\.Cloning\.Generated\..*</Function>
+                <!-- Leaves out the generated mediator, because the tests use the one generated in their own project. -->
+                <Function>^TimeWarp\.Mediator\.Generated\..*</Function>
+                <!-- Leaves out the EF migrations, because EF generates them. -->
+                <Function>^FantasyInformator\.Database\.Migrations\..*</Function>
+              </Exclude>
+            </Functions>
+            <Sources>
+              <Exclude>
+                <!-- Leaves out every generated .g.cs file. -->
+                <Source>.*\.g\.cs$</Source>
+                <!-- Leaves out the C# generated from .razor files, but not the .razor.cs files. -->
+                <Source>.*\.razor$</Source>
+                <!-- Leaves out the Texts classes generated from .resx files. -->
+                <Source>.*\\Texts\.Designer\.cs$</Source>
+                <!-- Leaves out the generated assembly info. -->
+                <Source>.*\.AssemblyInfo\.cs$</Source>
+                <Source>.*\.AssemblyAttributes\.cs$</Source>
+                <!-- Leaves out the classes that read and write files, because tests never use the disk. -->
+                <Source>.*\\Files\\TextFile(Reader|Writer)\.cs$</Source>
+              </Exclude>
+            </Sources>
+          </CodeCoverage>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

@@ -4,7 +4,7 @@ Retrieval from Sleeper. It has its own models for what Sleeper returns and mappe
 
 - References `FantasyInformator.Domain`.
 - The username comes from the user secrets (required).
-- Nothing is called unless a button is pressed. Before the first call of a session, the NFL state call gives the season and week. They are kept in state and never saved.
+- Nothing is called unless a button is pressed, except the NFL state call: it also runs at startup when the database holds no seasons. It gives the season and week, which are saved in the database.
 - The leagues update calls only the user-leagues endpoint. The players update calls the rosters endpoint once, which gives player ids only. Owners come from the league-users endpoint.
 - The players list is imported only when needed and locked for a while after an import.
 - If a call fails, the rest of the application keeps working.

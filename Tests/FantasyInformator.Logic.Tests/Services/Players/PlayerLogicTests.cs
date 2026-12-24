@@ -129,6 +129,14 @@ public sealed class PlayerLogicTests(TestContext testContext)
     }
 
     /// <summary>
+    /// Checks that getting all players throws, because it isn't implemented.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAllPlayersAsync_ShouldThrow_WhenCalled() =>
+        _ = await Assert.ThrowsExactlyAsync<NotImplementedException>(
+            () => _logic.GetAllPlayersAsync(testContext.CancellationToken));
+
+    /// <summary>
     /// Lets the Sleeper player service return null.
     /// </summary>
     private void SetSleeperToReturnNull() =>

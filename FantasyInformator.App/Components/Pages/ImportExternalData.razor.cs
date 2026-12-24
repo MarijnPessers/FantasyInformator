@@ -38,7 +38,8 @@ public sealed partial class ImportExternalData(LimitedCallerNames limitedCallerN
     /// <summary>
     /// The last call when the call isn't made per league instance, or null when it was never made.
     /// </summary>
-    private LastCall? LastCallWithoutLeague => IsMadePerLeagueInstance ? null : LastCalls.FirstOrDefault();
+    private LastCall? LastCallWithoutLeague =>
+        !IsMadePerLeagueInstance && LastCalls is [var lastCall, ..] ? lastCall : null;
 
     private string MinimumTimeText => MinimumTime?.ToLargestUnitText() ?? Texts.ImportNoMinimumTime;
 

@@ -191,10 +191,12 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     /// Checks that the service returns null when the file can't be written.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldReturnNull_WhenFileCantBeWritten()
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public async Task GetDataAsync_ShouldReturnNull_WhenFileCantBeWritten(Type exceptionType)
     {
         SetLastCall(TimeSpan.FromDays(2));
-        SetWriteToFail();
+        SetWriteToFail(exceptionType);
 
         var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
@@ -205,10 +207,12 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     /// Checks that the service pins a critical notice that holds the JSON in its data when the file can't be written.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldPinCriticalWithJson_WhenFileCantBeWritten()
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public async Task GetDataAsync_ShouldPinCriticalWithJson_WhenFileCantBeWritten(Type exceptionType)
     {
         SetLastCall(TimeSpan.FromDays(2));
-        SetWriteToFail();
+        SetWriteToFail(exceptionType);
 
         _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
@@ -223,14 +227,31 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     /// written.
     /// </summary>
     [TestMethod]
-    public async Task GetDataAsync_ShouldNotAddLimitedCallWithUnsavedData_WhenFileCantBeWritten()
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public async Task GetDataAsync_ShouldNotAddLimitedCallWithUnsavedData_WhenFileCantBeWritten(Type exceptionType)
     {
         SetLastCall(TimeSpan.FromDays(2));
-        SetWriteToFail();
+        SetWriteToFail(exceptionType);
 
         _ = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         _limitedCallRegister.DidNotReceive().AddLimitedCallWithUnsavedData(Arg.Any<string>(), Arg.Any<DateTime?>());
+    }
+
+    /// <summary>
+    /// Checks that the service returns null and pins an error when the answer text can't be converted.
+    /// </summary>
+    [TestMethod]
+    public async Task GetDataAsync_ShouldReturnNullAndPinError_WhenAnswerTextCantBeConverted()
+    {
+        SetLastCall(TimeSpan.FromDays(2));
+        _service.ConvertException = new JsonException("TestMessage");
+
+        var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
+
+        Assert.IsNull(result);
+        _noticeBoard.Received(1).Pin(Arg.Is<Notice>(notice => notice.Severity == NoticeLevel.Error));
     }
 
     /// <summary>
@@ -452,12 +473,12 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         && importedData.CallerName is null;
 
     /// <summary>
-    /// Lets the file writer throw an <see cref="IOException"/>.
+    /// Lets the file writer throw an <paramref name="exceptionType"/>.
     /// </summary>
-    private void SetWriteToFail() =>
+    private void SetWriteToFail(Type exceptionType) =>
         _ = _textFileWriter
             .WriteAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new IOException("TestMessage")));
+            .Returns(Task.FromException((Exception)Activator.CreateInstance(exceptionType)!));
 
     /// <summary>
     /// Lets the file writer throw <paramref name="exception"/> when it deletes a file.
@@ -478,6 +499,11 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         INoticeBoard noticeBoard)
         : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard)
     {
+        /// <summary>
+        /// The exception the limited call throws while it converts the answer text, or null to let the converting work.
+        /// </summary>
+        public JsonException? ConvertException { get; set; }
+
         public Task<ImportedData<string>?> GetTextsAsync(CancellationToken cancellationToken) =>
             GetDataAsync<string, string>(
                 _ => Task.FromResult(answerText),
@@ -487,10 +513,16 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
 
         [LimitedCall("TestDataName", "TestLoadInstruction")]
         public Task<ImportedData<string>?> GetLimitedTextsAsync(CancellationToken cancellationToken) =>
-            GetDataAsync<string, string>(
+            GetDataAsync(
                 _ => Task.FromResult(answerText),
-                text => [text],
+                ConvertText,
                 texts => texts,
                 cancellationToken);
+
+        /// <summary>
+        /// Returns a list with only <paramref name="text"/>, or throws the exception in ConvertException when it's set.
+        /// </summary>
+        private IReadOnlyList<string> ConvertText(string text) =>
+            ConvertException is null ? [text] : throw ConvertException;
     }
 }

@@ -9,6 +9,8 @@ namespace FantasyInformator.App.Tests.Components.Styling;
 [TestClass]
 public class NoticeLevelExtensionsTests
 {
+    private const NoticeLevel UnknownNoticeLevel = (NoticeLevel)99;
+
     /// <summary>
     /// Checks that each notice level gives the class for the color of its toast bar.
     /// </summary>
@@ -23,4 +25,11 @@ public class NoticeLevelExtensionsTests
         NoticeLevel noticeLevel,
         string expectedClass) =>
         Assert.AreEqual(expectedClass, noticeLevel.ToToastBarColorClass());
+
+    /// <summary>
+    /// Checks that a notice level that doesn't exist throws.
+    /// </summary>
+    [TestMethod]
+    public void ToToastBarColorClass_ShouldThrow_WhenNoticeLevelDoesNotExist() =>
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = UnknownNoticeLevel.ToToastBarColorClass());
 }

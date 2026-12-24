@@ -67,10 +67,12 @@ public sealed class LimitedCallDataFileTests(TestContext testContext)
     /// Checks that null is returned when the file can't be read.
     /// </summary>
     [TestMethod]
-    public async Task ReadTimestampAsync_ShouldReturnNull_WhenFileCannotBeRead()
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    public async Task ReadTimestampAsync_ShouldReturnNull_WhenFileCannotBeRead(Type exceptionType)
     {
         _ = _textFileReader.ReadAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .ThrowsAsync(new IOException("TestMessage"));
+            .ThrowsAsync((Exception)Activator.CreateInstance(exceptionType)!);
 
         var result = await _limitedCallDataFile.ReadTimestampAsync(CallerName, testContext.CancellationToken);
 

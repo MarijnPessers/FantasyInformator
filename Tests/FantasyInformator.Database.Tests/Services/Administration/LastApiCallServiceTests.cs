@@ -225,16 +225,24 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that a saved last-call time also goes into the limited-call register.
+    /// Checks that the time goes into the database and the limited-call register, with and without an older time.
     /// </summary>
     [TestMethod]
-    public async Task SaveAsync_ShouldSetTheSavedTime_WhenTheTimeIsSaved()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task SaveAsync_ShouldSetTheSavedTime_WhenTheTimeIsSaved(bool hasOlderTime)
     {
+        if (hasOlderTime)
+        {
+            await AddLastApiCallAsync(MondayUtc.AddDays(-1));
+        }
+
         var service = CreateService(_contextFactory);
 
         var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
 
         Assert.IsTrue(result);
+        Assert.AreEqual(MondayUtc, await GetSavedLastCallTimeAsync());
         _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(CallerName, MondayUtc, Arg.Any<CancellationToken>());
     }
 
@@ -283,6 +291,19 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
     private LastApiCallService CreateService(IDbContextFactory<FantasyInformatorDbContext> contextFactory) =>
         new(contextFactory, _limitedCallRegister, _apiCallerNames, _noticeBoard);
+
+    /// <summary>
+    /// Returns the only last-call time in the database, and throws when there is none or more than one.
+    /// </summary>
+    private async Task<DateTime> GetSavedLastCallTimeAsync()
+    {
+        await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
+
+        return await context.LastApiCalls
+            .AsNoTracking()
+            .Select(lastApiCall => lastApiCall.CalledAtUtc)
+            .SingleAsync(testContext.CancellationToken);
+    }
 
     private sealed class ThrowingContextFactory : IDbContextFactory<FantasyInformatorDbContext>
     {

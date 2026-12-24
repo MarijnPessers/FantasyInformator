@@ -107,6 +107,41 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
             () => _proxy.GetDataAsync(testContext.CancellationToken));
     }
 
+    /// <summary>
+    /// Checks that the proxy passes on a call to a method that returns nothing.
+    /// </summary>
+    [TestMethod]
+    public void DeleteData_ShouldCallTheService_WhenTheMethodReturnsNothing()
+    {
+        var dataName = _fixture.Create<string>();
+
+        _proxy.DeleteData(dataName);
+
+        _service.Received(1).DeleteData(dataName);
+    }
+
+    /// <summary>
+    /// Checks that the proxy loads the last-call time without a cancellation token when the call has no arguments.
+    /// </summary>
+    [TestMethod]
+    public async Task InvokeAsync_ShouldLoadTheLastCallTime_WhenTheCallHasNoArguments()
+    {
+        var data = CreateData();
+        var proxy = (LimitedCallProxy)LimitedCallProxy.Create(
+            typeof(IDataService),
+            _service,
+            _lastApiCallService);
+        var targetMethod = typeof(IDataService).GetMethod(nameof(IDataService.GetDataWithoutTokenAsync))!;
+        _ = _service.GetDataWithoutTokenAsync()
+            .Returns(CreateLimitedCallFailure(CallerName), Task.FromResult(data));
+        _ = _lastApiCallService.LoadAsync(CallerName, CancellationToken.None).Returns(true);
+
+        var result = await proxy.InvokeAsync<(IReadOnlyList<int> Data, DateTime Timestamp)?>(targetMethod, null);
+
+        Assert.AreEqual(data, result);
+        _ = await _lastApiCallService.Received(1).LoadAsync(CallerName, CancellationToken.None);
+    }
+
     private (IReadOnlyList<int> Data, DateTime Timestamp)? CreateData() =>
         (_fixture.CreateMany<int>(3).ToList(), _fixture.Create<DateTime>());
 
@@ -123,5 +158,15 @@ public sealed class LimitedCallProxyTests(TestContext testContext)
         /// Returns the data with its timestamp, or null when that fails.
         /// </summary>
         Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> GetDataAsync(CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Returns the data with its timestamp, or null when that fails, and can't be cancelled.
+        /// </summary>
+        Task<(IReadOnlyList<int> Data, DateTime Timestamp)?> GetDataWithoutTokenAsync();
+
+        /// <summary>
+        /// Deletes the data with the name <paramref name="dataName"/>.
+        /// </summary>
+        void DeleteData(string dataName);
     }
 }

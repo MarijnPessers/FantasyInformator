@@ -12,6 +12,7 @@ namespace FantasyInformator.State.Tests.Behaviors;
 public class StateLockBehaviorTests
 {
     private SemaphoreSlim _semaphore = null!;
+    private StateLocks _stateLocks = null!;
     private StateLockBehavior<SampleState.SampleAction, Unit> _behavior = null!;
 
     public TestContext TestContext { get; set; } = null!;
@@ -23,9 +24,9 @@ public class StateLockBehaviorTests
     public void Initialize()
     {
         _semaphore = new SemaphoreSlim(1, 1);
-        var stateLocks = new StateLocks();
-        stateLocks.LockByStateType[typeof(SampleState)] = _semaphore;
-        _behavior = new StateLockBehavior<SampleState.SampleAction, Unit>(stateLocks);
+        _stateLocks = new StateLocks();
+        _stateLocks.LockByStateType[typeof(SampleState)] = _semaphore;
+        _behavior = new StateLockBehavior<SampleState.SampleAction, Unit>(_stateLocks);
     }
 
     /// <summary>
@@ -96,8 +97,48 @@ public class StateLockBehaviorTests
         Assert.AreEqual(1, _semaphore.CurrentCount);
     }
 
+    /// <summary>
+    /// Checks that an action in a class inside the state holds the lock of that state while it runs.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldHoldTheLockOfTheState_WhenTheActionIsInAClassInsideTheStateAsync()
+    {
+        var behavior = new StateLockBehavior<SampleState.SampleActions.NestedAction, Unit>(_stateLocks);
+        var currentCountWhileRunning = _semaphore.CurrentCount;
+
+        _ = await behavior.Handle(
+            new SampleState.SampleActions.NestedAction(),
+            (_, _) =>
+            {
+                currentCountWhileRunning = _semaphore.CurrentCount;
+                return Unit.ValueTask;
+            },
+            TestContext.CancellationToken);
+
+        Assert.AreEqual(0, currentCountWhileRunning);
+    }
+
+    /// <summary>
+    /// Checks that an action type that isn't nested in a state throws.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldThrow_WhenTheActionTypeIsNotNestedInAStateAsync()
+    {
+        var behavior = new StateLockBehavior<IAction, Unit>(_stateLocks);
+
+        _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => behavior.Handle(
+            new SampleState.SampleAction(),
+            (_, _) => Unit.ValueTask,
+            TestContext.CancellationToken).AsTask());
+    }
+
     private abstract class SampleState : State<SampleState>
     {
         public sealed record SampleAction : IAction;
+
+        public static class SampleActions
+        {
+            public sealed record NestedAction : IAction;
+        }
     }
 }

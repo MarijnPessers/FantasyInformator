@@ -121,6 +121,50 @@ public sealed class EntityServiceTests(TestContext testContext)
             testContext.CancellationToken);
     }
 
+    /// <summary>
+    /// Checks that an imported player is mapped to a database model.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAllAsync_ShouldMapTheImportedPlayer_WhenThereIsACallerName()
+    {
+        var timestamp = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        var importedData = new ImportedData<Player>(
+            [CreatePlayer("TestImportedPlayer", TrackingState.New)],
+            timestamp,
+            CallerName);
+
+        _ = await _service.SaveAllAsync(importedData, testContext.CancellationToken);
+
+        _ = await _importedDataService.Received(1).SaveAllAsync(
+            Arg.Is<Func<EntityMapContext, IEnumerable<PlayerDb>>>(mapImportedModels =>
+                mapImportedModels(new EntityMapContext()).Single().Name == "TestImportedPlayer"),
+            CallerName,
+            timestamp,
+            testContext.CancellationToken);
+    }
+
+    /// <summary>
+    /// Checks that imported data without a caller name is saved by the write service.
+    /// </summary>
+    [TestMethod]
+    public async Task SaveAllAsync_ShouldUseTheWriteService_WhenThereIsNoCallerName()
+    {
+        var importedData = new ImportedData<Player>(
+            [CreatePlayer("TestImportedPlayer", TrackingState.New)],
+            new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc),
+            CallerName: null);
+
+        _ = await _service.SaveAllAsync(importedData, testContext.CancellationToken);
+
+        _ = await _databaseWriteService.Received(1).SaveAllAsync(
+            Arg.Is<IReadOnlyList<PlayerDb>>(toAdd => toAdd.Count == 1 && toAdd[0].Name == "TestImportedPlayer"),
+            Arg.Is<IReadOnlyList<PlayerDb>>(toUpdate => toUpdate.Count == 0),
+            Arg.Is<IReadOnlyList<PlayerDb>>(toDelete => toDelete.Count == 0),
+            testContext.CancellationToken);
+        _ = await _importedDataService.DidNotReceiveWithAnyArgs()
+            .SaveAllAsync<PlayerDb>(default!, default!, default, default);
+    }
+
     private static Player CreatePlayer(string name, TrackingState state) =>
         new() { Id = Guid.NewGuid(), ExternalId = $"{name}ExternalId", Name = name, State = state };
 }

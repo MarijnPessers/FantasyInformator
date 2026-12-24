@@ -12,7 +12,6 @@ public static class MappedAssert
 {
     private static readonly string[] DatabaseOnlyFields =
     [
-        nameof(BaseEntityDb.Id),
         nameof(BaseEntityDb.CreatedUtc),
         nameof(BaseEntityDb.UpdatedUtc),
     ];

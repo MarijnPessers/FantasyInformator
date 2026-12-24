@@ -24,4 +24,15 @@ public class NoticeLevelExtensionsTests
         NoticeLevel noticeLevel,
         LogLevel expectedLogLevel) =>
         Assert.AreEqual(expectedLogLevel, noticeLevel.ToLogLevel());
+
+    /// <summary>
+    /// Checks that a number that isn't a notice level throws.
+    /// </summary>
+    [TestMethod]
+    public void ToLogLevel_ShouldThrow_WhenTheLevelDoesNotExist()
+    {
+        const NoticeLevel unknownLevel = (NoticeLevel)int.MaxValue;
+
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = unknownLevel.ToLogLevel());
+    }
 }

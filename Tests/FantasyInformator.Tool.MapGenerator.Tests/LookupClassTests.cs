@@ -21,13 +21,22 @@ public class LookupClassTests
         }
         """;
 
+    private string _source = null!;
+
+    /// <summary>
+    /// Sets the source to ShopMapLookup with the properties Customer and Order.
+    /// </summary>
+    [TestInitialize]
+    public void Initialize() =>
+        _source = LookupSource;
+
     /// <summary>
     /// Checks that the using directives and the full name of ShopMapLookup are read.
     /// </summary>
     [TestMethod]
     public void Read_ShouldReadUsingDirectivesAndFullName_WhenLookupClassIsGiven()
     {
-        var result = LookupClass.Read(LookupSource);
+        var result = ReadLookupClass();
 
         Assert.AreSequenceEqual(
             ["using Shop.Domain;", "using ShopModels = Shop.Service.Models;"], [.. result.UsingDirectives]);
@@ -41,7 +50,7 @@ public class LookupClassTests
     [TestMethod]
     public void Read_ShouldGiveMapMethodPerProperty_WhenPropertiesHoldOneWayMappers()
     {
-        var result = LookupClass.Read(LookupSource);
+        var result = ReadLookupClass();
 
         Assert.AreSequenceEqual(
             [
@@ -58,7 +67,7 @@ public class LookupClassTests
     [TestMethod]
     public void Read_ShouldThrow_WhenPropertyHoldsNoOneWayMapper()
     {
-        const string source = """
+        _source = """
             namespace Shop.Service.Mappers;
 
             internal static class ShopMapLookup
@@ -67,7 +76,7 @@ public class LookupClassTests
             }
             """;
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => LookupClass.Read(source));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
     }
 
     /// <summary>
@@ -76,7 +85,7 @@ public class LookupClassTests
     [TestMethod]
     public void Read_ShouldThrow_WhenSourceHoldsTwoClasses()
     {
-        const string source = """
+        _source = """
             namespace Shop.Service.Mappers;
 
             internal static class ShopMapLookup
@@ -88,7 +97,7 @@ public class LookupClassTests
             }
             """;
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => LookupClass.Read(source));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
     }
 
     /// <summary>
@@ -98,7 +107,7 @@ public class LookupClassTests
     [TestMethod]
     public void Read_ShouldThrow_WhenTwoInputsHaveTheSameName()
     {
-        const string source = """
+        _source = """
             namespace Shop.Service.Mappers;
 
             internal static class ShopMapLookup
@@ -110,6 +119,148 @@ public class LookupClassTests
             }
             """;
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => LookupClass.Read(source));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
     }
+
+    /// <summary>
+    /// Checks that a class outside a namespace throws.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldThrow_WhenClassIsOutsideNamespace()
+    {
+        _source = """
+            internal static class ShopMapLookup
+            {
+            }
+            """;
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
+    }
+
+    /// <summary>
+    /// Checks that two properties with the same input and the same model throw.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldThrow_WhenTwoPropertiesMapSameInputIntoSameModel()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static OneWayMapper<ShopModels.Customer, Customer> Customer { get; } = new CustomerMapper();
+
+                public static OneWayMapper<ShopModels.Customer, Customer> Buyer { get; } = new BuyerMapper();
+            }
+            """;
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
+    }
+
+    /// <summary>
+    /// Checks that a property that holds a string throws.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldThrow_WhenPropertyTypeIsNotGeneric()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static string Name { get; } = "Shop";
+            }
+            """;
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
+    }
+
+    /// <summary>
+    /// Checks that an array as input throws.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldThrow_WhenInputIsArray()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static OneWayMapper<ShopModels.Customer[], Customer> Customer { get; } = new CustomerMapper();
+            }
+            """;
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ReadLookupClass);
+    }
+
+    /// <summary>
+    /// Checks that a OneWayMapper written with its namespace gives a Map method.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldGiveMapMethod_WhenOneWayMapperHasNamespace()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static Shop.Mappers.OneWayMapper<ShopModels.Customer, Customer> Customer { get; } =
+                    new CustomerMapper();
+            }
+            """;
+
+        var result = ReadLookupClass();
+
+        Assert.AreSequenceEqual(
+            [new LookupMapMethod("ShopModels.Customer", "Customer", "Customer", "Customer")], [.. result.MapMethods]);
+    }
+
+    /// <summary>
+    /// Checks that a OneWayMapper written with global:: gives a Map method.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldGiveMapMethod_WhenOneWayMapperStartsWithGlobal()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static global::OneWayMapper<ShopModels.Customer, Customer> Customer { get; } =
+                    new CustomerMapper();
+            }
+            """;
+
+        var result = ReadLookupClass();
+
+        Assert.AreSequenceEqual(
+            [new LookupMapMethod("ShopModels.Customer", "Customer", "Customer", "Customer")], [.. result.MapMethods]);
+    }
+
+    /// <summary>
+    /// Checks that a tuple without element names is named after its classes.
+    /// </summary>
+    [TestMethod]
+    public void Read_ShouldNameInputAfterItsClasses_WhenTupleElementsHaveNoNames()
+    {
+        _source = """
+            namespace Shop.Service.Mappers;
+
+            internal static class ShopMapLookup
+            {
+                public static OneWayMapper<(global::Order, ShopModels.Customer?), Order> Order { get; } =
+                    new OrderMapper();
+            }
+            """;
+
+        var result = ReadLookupClass();
+
+        Assert.AreEqual("OrderCustomer", result.MapMethods[0].InputName);
+    }
+
+    /// <summary>
+    /// Reads the lookup class in the field _source.
+    /// </summary>
+    private LookupClass ReadLookupClass() =>
+        LookupClass.Read(_source);
 }

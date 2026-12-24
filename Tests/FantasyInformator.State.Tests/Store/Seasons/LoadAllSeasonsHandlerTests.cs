@@ -148,6 +148,22 @@ public class LoadAllSeasonsHandlerTests
     }
 
     /// <summary>
+    /// Checks that the state holds no year and no week when there are still no seasons after the import.
+    /// </summary>
+    [TestMethod]
+    public async Task Handle_ShouldHoldNoYearAndNoWeek_WhenThereAreNoSeasonsAfterTheImportAsync()
+    {
+        _ = _seasonLogic.GetAllSeasonsAsync(Arg.Any<CancellationToken>()).Returns([]);
+        _ = _seasonLogic.ImportSeasonAsync(Arg.Any<CancellationToken>()).Returns(true);
+
+        await _sender.Send(new LoadAllSeasonsAction(), TestContext.CancellationToken);
+
+        Assert.IsEmpty(_store.GetState<SeasonState>().AllSeasons);
+        Assert.IsNull(_store.GetState<SeasonState>().Year);
+        Assert.IsNull(_store.GetState<SeasonState>().CurrentWeek);
+    }
+
+    /// <summary>
     /// Makes the services that the action needs.
     /// </summary>
     private ServiceProvider CreateServices()

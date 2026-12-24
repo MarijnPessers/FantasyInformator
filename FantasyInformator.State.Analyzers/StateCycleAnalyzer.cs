@@ -180,7 +180,7 @@ public sealed class StateCycleAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool IsSenderType(INamedTypeSymbol type) =>
-        type.ContainingNamespace?.ToDisplayString() == "TimeWarp.Mediator"
+        type.ContainingNamespace.ToDisplayString() == "TimeWarp.Mediator"
         && type.Name is "ISender" or "IMediator";
 
     private static IOperation FindValueBeforeConversion(IOperation value)

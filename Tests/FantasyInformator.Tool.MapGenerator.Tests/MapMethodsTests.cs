@@ -15,13 +15,17 @@ public class MapMethodsTests
     private static readonly string PlayerName = typeof(Player).FullName!;
 
     private Assembly _modelsAssembly = null!;
+    private MapGeneratorArguments _arguments = null!;
 
     /// <summary>
-    /// Sets the models assembly to the assembly of the test models.
+    /// Sets the models assembly to the assembly of the test models, and makes arguments without explicit pairs.
     /// </summary>
     [TestInitialize]
-    public void Initialize() =>
+    public void Initialize()
+    {
         _modelsAssembly = typeof(Player).Assembly;
+        _arguments = CreateArguments([]);
+    }
 
     /// <summary>
     /// Checks that a model that derives from the model base gets a Map method to PlayerDb and one back.
@@ -29,7 +33,7 @@ public class MapMethodsTests
     [TestMethod]
     public void Find_ShouldGiveMapMethodBothWays_WhenModelDerivesFromModelBase()
     {
-        var result = MapMethods.Find(_modelsAssembly, CreateArguments([]));
+        var result = FindMapMethods();
 
         Assert.AreSequenceEqual(
             [new MapMethod(PlayerName, PlayerDb), new MapMethod(PlayerDb, PlayerName)], [.. result], SequenceOrder.InAnyOrder);
@@ -42,7 +46,9 @@ public class MapMethodsTests
     [TestMethod]
     public void Find_ShouldUseExplicitPair_WhenPairIsGivenForModel()
     {
-        var result = MapMethods.Find(_modelsAssembly, CreateArguments(new() { [PlayerName] = SuperPlayer }));
+        _arguments = CreateArguments(new() { [PlayerName] = SuperPlayer });
+
+        var result = FindMapMethods();
 
         Assert.AreSequenceEqual(
             [
@@ -58,9 +64,9 @@ public class MapMethodsTests
     [TestMethod]
     public void Find_ShouldThrow_WhenClassIsInTwoExplicitPairs()
     {
-        var arguments = CreateArguments(new() { [PlayerName] = SuperPlayer, ["Shop.Domain.Team"] = SuperPlayer });
+        _arguments = CreateArguments(new() { [PlayerName] = SuperPlayer, ["Shop.Domain.Team"] = SuperPlayer });
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapMethods.Find(_modelsAssembly, arguments));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
     }
 
     /// <summary>
@@ -69,9 +75,69 @@ public class MapMethodsTests
     [TestMethod]
     public void Find_ShouldThrow_WhenModelBaseIsMissing()
     {
-        var arguments = CreateArguments([]) with { ModelBaseClass = "Shop.Domain.Missing" };
+        _arguments = _arguments with { ModelBaseClass = "Shop.Domain.Missing" };
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapMethods.Find(_modelsAssembly, arguments));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
+    }
+
+    /// <summary>
+    /// Checks that arguments without a model base throw.
+    /// </summary>
+    [TestMethod]
+    public void Find_ShouldThrow_WhenModelBaseIsNotGiven()
+    {
+        _arguments = _arguments with { ModelBaseClass = null };
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
+    }
+
+    /// <summary>
+    /// Checks that a model outside the namespace named after its assembly throws.
+    /// </summary>
+    [TestMethod]
+    public void Find_ShouldThrow_WhenModelIsOutsideAssemblyNamespace()
+    {
+        _modelsAssembly = typeof(Exception).Assembly;
+        _arguments = _arguments with { ModelBaseClass = typeof(Exception).FullName };
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
+    }
+
+    /// <summary>
+    /// Checks that an explicit pair of two classes with the same name throws.
+    /// </summary>
+    [TestMethod]
+    public void Find_ShouldThrow_WhenTwoClassesHaveTheSameName()
+    {
+        _arguments = CreateArguments(new() { ["Shop.Domain.Team"] = "Shop.Database.Team" });
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
+    }
+
+    /// <summary>
+    /// Checks that a models assembly without a name throws.
+    /// </summary>
+    [TestMethod]
+    public void Find_ShouldThrow_WhenModelsAssemblyHasNoName()
+    {
+        _modelsAssembly = new PlayerAssembly(null);
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(FindMapMethods);
+    }
+
+    /// <summary>
+    /// Checks that the other model of a model directly in the assembly's namespace is directly in its own namespace.
+    /// </summary>
+    [TestMethod]
+    public void Find_ShouldAddNoSubNamespace_WhenModelIsDirectlyInAssemblyNamespace()
+    {
+        const string playerDb = "Shop.Database.Models.PlayerDb";
+        _modelsAssembly = new PlayerAssembly(typeof(Player).Namespace);
+
+        var result = FindMapMethods();
+
+        Assert.AreSequenceEqual(
+            [new MapMethod(PlayerName, playerDb), new MapMethod(playerDb, PlayerName)], [.. result], SequenceOrder.InAnyOrder);
     }
 
     private static MapGeneratorArguments CreateArguments(Dictionary<string, string> explicitPairs) =>
@@ -86,4 +152,28 @@ public class MapMethodsTests
             OutputFolder = "Generated",
             ExplicitPairs = explicitPairs,
         };
+
+    /// <summary>
+    /// Finds the Map methods for the fields _modelsAssembly and _arguments.
+    /// </summary>
+    private IReadOnlyList<MapMethod> FindMapMethods() =>
+        MapMethods.Find(_modelsAssembly, _arguments);
+
+    /// <summary>
+    /// A stand-in for an assembly with the given name that holds only the model Player.
+    /// </summary>
+    private sealed class PlayerAssembly(string? assemblyName) : Assembly
+    {
+        /// <inheritdoc/>
+        public override AssemblyName GetName() =>
+            new() { Name = assemblyName };
+
+        /// <inheritdoc/>
+        public override Type? GetType(string name) =>
+            typeof(Player).Assembly.GetType(name);
+
+        /// <inheritdoc/>
+        public override Type[] GetTypes() =>
+            [typeof(Player)];
+    }
 }

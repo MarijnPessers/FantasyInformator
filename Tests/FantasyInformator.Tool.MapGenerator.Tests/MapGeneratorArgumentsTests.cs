@@ -29,7 +29,7 @@ public class MapGeneratorArgumentsTests
     [TestMethod]
     public void Parse_ShouldReadEveryValue_WhenRequiredArgumentsAreGiven()
     {
-        var result = MapGeneratorArguments.Parse(_args);
+        var result = ParseArguments();
 
         Assert.AreEqual("Shop.Domain.dll", result.ModelsAssemblyPath);
         Assert.AreEqual("Shop.Domain.BaseEntity", result.ModelBaseClass);
@@ -49,7 +49,7 @@ public class MapGeneratorArgumentsTests
     {
         _args.AddRange([MapGeneratorArguments.PairName, "Shop.Domain.Player=Shop.Database.SuperPlayer"]);
 
-        var result = MapGeneratorArguments.Parse(_args);
+        var result = ParseArguments();
 
         Assert.AreEqual("Shop.Database.SuperPlayer", result.ExplicitPairs["Shop.Domain.Player"]);
     }
@@ -58,9 +58,12 @@ public class MapGeneratorArgumentsTests
     /// Checks that only a suffix throws a <see cref="MapGeneratorException"/>.
     /// </summary>
     [TestMethod]
-    public void Parse_ShouldThrow_WhenRequiredArgumentIsMissing() =>
-        _ = Assert.ThrowsExactly<MapGeneratorException>(
-            () => MapGeneratorArguments.Parse([MapGeneratorArguments.SuffixName, "Db"]));
+    public void Parse_ShouldThrow_WhenRequiredArgumentIsMissing()
+    {
+        _args = [MapGeneratorArguments.SuffixName, "Db"];
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
+    }
 
     /// <summary>
     /// Checks that a pair without = throws a <see cref="MapGeneratorException"/>.
@@ -70,7 +73,7 @@ public class MapGeneratorArgumentsTests
     {
         _args.AddRange([MapGeneratorArguments.PairName, "Shop.Domain.Player"]);
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(_args));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
     }
 
     /// <summary>
@@ -81,7 +84,7 @@ public class MapGeneratorArgumentsTests
     {
         _args.AddRange(["--colour", "Blue"]);
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(_args));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
     }
 
     /// <summary>
@@ -91,14 +94,14 @@ public class MapGeneratorArgumentsTests
     [TestMethod]
     public void Parse_ShouldReadLookupPathWithoutModels_WhenOnlyLookupIsGiven()
     {
-        string[] args =
+        _args =
         [
             MapGeneratorArguments.LookupName, "Mappers/ShopMapLookup.cs",
             MapGeneratorArguments.ExtensionsNamespaceName, "Shop.Service",
             MapGeneratorArguments.OutputName, "Generated",
         ];
 
-        var result = MapGeneratorArguments.Parse(args);
+        var result = ParseArguments();
 
         Assert.AreEqual("Mappers/ShopMapLookup.cs", result.LookupPath);
         Assert.IsNull(result.ModelsAssemblyPath);
@@ -112,12 +115,70 @@ public class MapGeneratorArgumentsTests
     [TestMethod]
     public void Parse_ShouldThrow_WhenNeitherModelsNorLookupIsGiven()
     {
-        string[] args =
+        _args =
         [
             MapGeneratorArguments.ExtensionsNamespaceName, "Shop.Service",
             MapGeneratorArguments.OutputName, "Generated",
         ];
 
-        _ = Assert.ThrowsExactly<MapGeneratorException>(() => MapGeneratorArguments.Parse(args));
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
     }
+
+    /// <summary>
+    /// Checks that a name without a value throws.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldThrow_WhenArgumentHasNoValue()
+    {
+        _args.Add(MapGeneratorArguments.PrefixName);
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
+    }
+
+    /// <summary>
+    /// Checks that the same argument given twice throws.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldThrow_WhenArgumentIsGivenTwice()
+    {
+        _args.AddRange([MapGeneratorArguments.SuffixName, "Table"]);
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
+    }
+
+    /// <summary>
+    /// Checks that two explicit pairs for the same model throw.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldThrow_WhenModelHasTwoPairs()
+    {
+        _args.AddRange(
+        [
+            MapGeneratorArguments.PairName, "Shop.Domain.Player=Shop.Database.SuperPlayer",
+            MapGeneratorArguments.PairName, "Shop.Domain.Player=Shop.Database.OtherPlayer",
+        ]);
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
+    }
+
+    /// <summary>
+    /// Checks that arguments without an output folder throw.
+    /// </summary>
+    [TestMethod]
+    public void Parse_ShouldThrow_WhenOutputIsMissing()
+    {
+        _args =
+        [
+            MapGeneratorArguments.LookupName, "Mappers/ShopMapLookup.cs",
+            MapGeneratorArguments.ExtensionsNamespaceName, "Shop.Service",
+        ];
+
+        _ = Assert.ThrowsExactly<MapGeneratorException>(ParseArguments);
+    }
+
+    /// <summary>
+    /// Parses the arguments in the field _args.
+    /// </summary>
+    private MapGeneratorArguments ParseArguments() =>
+        MapGeneratorArguments.Parse(_args);
 }

@@ -18,6 +18,7 @@ namespace FantasyInformator.State.Tests.LimitedCalls;
 public class LimitedCallRegisterTests
 {
     private const string CallerName = "TestCallerName";
+    private const string OtherCallerName = "OtherTestCallerName";
     private const string LeagueInstanceExternalId = "TestLeagueInstance";
 
     private static readonly DateTime TestTime = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
@@ -80,6 +81,19 @@ public class LimitedCallRegisterTests
         await SetLastApiCallInStateAsync(LeagueInstanceExternalId);
 
         var result = _register.TryGetLastCallTime(CallerName, out _);
+
+        Assert.IsFalse(result);
+    }
+
+    /// <summary>
+    /// Checks that a caller name gives false when the state has only the last-call time of another caller name.
+    /// </summary>
+    [TestMethod]
+    public async Task TryGetLastCallTime_ShouldReturnFalse_WhenTheTimeIsForAnotherCallerNameAsync()
+    {
+        await SetLastApiCallInStateAsync(string.Empty);
+
+        var result = _register.TryGetLastCallTime(OtherCallerName, out _);
 
         Assert.IsFalse(result);
     }

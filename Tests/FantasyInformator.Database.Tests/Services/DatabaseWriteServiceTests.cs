@@ -45,7 +45,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         _services.Dispose();
 
     /// <summary>
-    /// Checks that a player to add is added, with the same created and updated time.
+    /// Checks that a player to add is added, with the time of the save as created and updated time.
     /// </summary>
     [TestMethod]
     public async Task SaveAllAsync_ShouldAddPlayer_WhenToAdd()
@@ -57,6 +57,7 @@ public sealed class DatabaseWriteServiceTests(TestContext testContext)
         var saved = await FindPlayerAsync(player.Id);
         Assert.IsNotNull(saved);
         Assert.AreEqual(player.Name, saved.Name);
+        Assert.IsGreaterThan(MondayUtc, saved.CreatedUtc);
         Assert.AreEqual(saved.CreatedUtc, saved.UpdatedUtc);
     }
 
