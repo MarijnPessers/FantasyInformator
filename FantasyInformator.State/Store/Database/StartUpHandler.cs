@@ -14,7 +14,7 @@ public partial class DatabaseState
     public record StartUpAction(string? SpinnerMessage = null) : ISpinnerAction;
 
     /// <summary>
-    /// Wakes the database and, when it answers, checks for unsaved limited-call data and loads the current season.
+    /// Wakes the database and, when it answers, checks for unsaved limited-call data and loads the seasons.
     /// </summary>
     public class StartUpHandler(IStore store, ISender<ClientPipeline> sender, IStartupLogic startupLogic)
         : ActionHandler<StartUpAction>
@@ -33,14 +33,21 @@ public partial class DatabaseState
             if (isAwake)
             {
                 await startupLogic.CheckForUnsavedLimitedCallDataAsync(cancellationToken);
-                await LoadSeasonAsync(cancellationToken);
+                await LoadAllSeasonsAsync(cancellationToken);
+                await LoadCurrentSeasonAsync(cancellationToken);
             }
         }
 
         /// <summary>
+        /// Loads the years of all seasons.
+        /// </summary>
+        private async Task LoadAllSeasonsAsync(CancellationToken cancellationToken) =>
+            await sender.Send(new SeasonState.LoadAllSeasonsAction(), cancellationToken);
+
+        /// <summary>
         /// Loads the current season.
         /// </summary>
-        private async Task LoadSeasonAsync(CancellationToken cancellationToken) =>
-            await sender.Send(new SeasonState.LoadSeasonAction(), cancellationToken);
+        private async Task LoadCurrentSeasonAsync(CancellationToken cancellationToken) =>
+            await sender.Send(new SeasonState.LoadCurrentSeasonAction(), cancellationToken);
     }
 }

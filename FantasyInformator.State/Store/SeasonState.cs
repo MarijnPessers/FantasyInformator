@@ -5,7 +5,7 @@ using TimeWarp.State;
 namespace FantasyInformator.State.Store;
 
 /// <summary>
-/// The state that holds the current season.
+/// The state that holds the current season and the years of all seasons.
 /// </summary>
 public sealed partial class SeasonState : State<SeasonState>
 {
@@ -22,6 +22,12 @@ public sealed partial class SeasonState : State<SeasonState>
     [CloneShared]
     public List<Game>? Games { get; private set; }
 
+    /// <summary>
+    /// The years of all seasons.
+    /// </summary>
+    [CloneShared]
+    public List<int> AllSeasons { get; private set; } = [];
+
     /// <inheritdoc/>
     public override void Initialize()
     {
@@ -29,5 +35,6 @@ public sealed partial class SeasonState : State<SeasonState>
         CurrentWeek = null;
         LeagueInstances = null;
         Games = null;
+        AllSeasons = [];
     }
 }

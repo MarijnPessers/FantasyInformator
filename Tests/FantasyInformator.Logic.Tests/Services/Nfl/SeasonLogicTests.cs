@@ -90,9 +90,9 @@ public sealed class SeasonLogicTests(TestContext testContext)
     public async Task GetSeasonAsync_ShouldReturnSavedSeasonWithoutImporting_WhenSeasonIsSaved()
     {
         var savedSeason = new Season { Year = 2001, CurrentWeek = 1 };
-        _ = _databaseSeasonService.GetCurrentAsync(testContext.CancellationToken).Returns(savedSeason);
+        _ = _databaseSeasonService.GetCurrentSeasonAsync(testContext.CancellationToken).Returns(savedSeason);
 
-        var result = await _logic.GetSeasonAsync(testContext.CancellationToken);
+        var result = await _logic.GetCurrentSeasonAsync(testContext.CancellationToken);
 
         Assert.AreSame(savedSeason, result);
         _ = await _sleeperNflService.DidNotReceive().GetStateAsync(Arg.Any<CancellationToken>());
@@ -104,9 +104,37 @@ public sealed class SeasonLogicTests(TestContext testContext)
     [TestMethod]
     public async Task GetSeasonAsync_ShouldReturnNull_WhenNoSeasonIsSaved()
     {
-        _ = _databaseSeasonService.GetCurrentAsync(testContext.CancellationToken).Returns((Season?)null);
+        _ = _databaseSeasonService.GetCurrentSeasonAsync(testContext.CancellationToken).Returns((Season?)null);
 
-        var result = await _logic.GetSeasonAsync(testContext.CancellationToken);
+        var result = await _logic.GetCurrentSeasonAsync(testContext.CancellationToken);
+
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Checks that the logic returns every saved season.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAllSeasonsAsync_ShouldReturnAllSeasons_WhenSeasonsAreSaved()
+    {
+        List<Season> savedSeasons = [new() { Year = 2001 }, new() { Year = 2002 }, new() { Year = 2003 }];
+        _ = _databaseSeasonService.GetAllAsync(testContext.CancellationToken).Returns(savedSeasons);
+
+        var result = await _logic.GetAllSeasonsAsync(testContext.CancellationToken);
+
+        Assert.IsNotNull(result);
+        Assert.AreSequenceEqual(savedSeasons, result);
+    }
+
+    /// <summary>
+    /// Checks that the logic returns null when the read fails.
+    /// </summary>
+    [TestMethod]
+    public async Task GetAllSeasonsAsync_ShouldReturnNull_WhenTheReadFails()
+    {
+        _ = _databaseSeasonService.GetAllAsync(testContext.CancellationToken).Returns((IEnumerable<Season>?)null);
+
+        var result = await _logic.GetAllSeasonsAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }

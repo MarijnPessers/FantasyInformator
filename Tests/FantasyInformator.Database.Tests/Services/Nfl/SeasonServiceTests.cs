@@ -41,7 +41,7 @@ public sealed class SeasonServiceTests(TestContext testContext)
             new() { Id = Guid.NewGuid(), Year = 2002, CurrentWeek = 2 },
         ]);
 
-        var result = await _service.GetCurrentAsync(testContext.CancellationToken);
+        var result = await _service.GetCurrentSeasonAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2003, result.Year);
@@ -56,7 +56,7 @@ public sealed class SeasonServiceTests(TestContext testContext)
     {
         SetSeasonsInDatabase([]);
 
-        var result = await _service.GetCurrentAsync(testContext.CancellationToken);
+        var result = await _service.GetCurrentSeasonAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
@@ -69,7 +69,7 @@ public sealed class SeasonServiceTests(TestContext testContext)
     {
         SetSeasonsInDatabase(null);
 
-        var result = await _service.GetCurrentAsync(testContext.CancellationToken);
+        var result = await _service.GetCurrentSeasonAsync(testContext.CancellationToken);
 
         Assert.IsNull(result);
     }
