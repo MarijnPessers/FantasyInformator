@@ -20,7 +20,6 @@ public sealed class UncaughtExceptionBehavior<TAction, TResponse>(ISender<Client
         CompositeFormat.Parse(Texts.UncaughtExceptionMessage);
 
     /// <inheritdoc/>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S2221:\"Exception\" should not be caught", Justification = "<Pending>")]
     public async ValueTask<TResponse> Handle(
         TAction request,
         MessageHandlerDelegate<TAction, TResponse> next,

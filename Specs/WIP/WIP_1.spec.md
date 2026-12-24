@@ -161,7 +161,7 @@ To build:
 ### F. Other work
 
 - The read-1 rule (see "Rules that apply everywhere").
-- `UncaughtExceptionBehavior` (State): its `catch (Exception)` still gives CA1031. Marijn turns S2221 and CA1031 off for that one file in `.editorconfig` (both stay on everywhere else); the `[SuppressMessage]` for S2221 on `Handle` then goes.
+- ✅ `UncaughtExceptionBehavior` (State): S2221 is off for that one file in `.editorconfig` (it stays on everywhere else), instead of a `[SuppressMessage]` on `Handle`.
 - The Error page shows `Notice.StackTrace`, the stack where the notice was made (for `UncaughtExceptionBehavior` that's the behavior), not the stack where the exception was thrown (`Error.razor.cs:48`). The log does have the exception's own stack.
 - READMEs: each project describes its own part, in its own README (Logic, the services, Database), with the other parts as marked black boxes. Not this session.
 - READMEs: describe how uncaught exceptions are handled:

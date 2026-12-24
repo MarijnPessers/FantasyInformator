@@ -46,6 +46,7 @@ Set in `.editorconfig`. The script above doesn't read these sections, so keep th
 |------|-------|----------|
 | All rules | `**/Migrations/**` | none |
 | S2931 | `Tests/**.cs` | none |
+| S2221 | `FantasyInformator.State/Behaviors/UncaughtExceptionBehavior.cs` | none |
 
 <!-- end of header -->
 

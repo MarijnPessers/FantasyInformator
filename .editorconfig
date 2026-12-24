@@ -255,6 +255,9 @@ dotnet_naming_rule.async_methods_end_in_async.severity = none
 dotnet_diagnostic.S2931.severity = none
 dotnet_diagnostic.CA1001.severity = none
 
+[FantasyInformator.State/Behaviors/UncaughtExceptionBehavior.cs]
+dotnet_diagnostic.S2221.severity = none
+
 [*.Designer.cs]
 generated_code = true
 
