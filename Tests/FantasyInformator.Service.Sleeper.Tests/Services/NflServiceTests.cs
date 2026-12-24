@@ -65,7 +65,7 @@ public sealed class NflServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(StatePath, _state);
 
-        var result = await ((INflService)_service).GetStateAsync();
+        var result = await ((INflService)_service).GetStateAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(1, result.Data);

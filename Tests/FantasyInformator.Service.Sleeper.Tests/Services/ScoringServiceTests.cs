@@ -63,7 +63,7 @@ public sealed class ScoringServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(MatchupsPath, _matchups);
 
-        var result = await ((IScoringService)_service).GetMatchupsAsync(LeagueId, Week);
+        var result = await ((IScoringService)_service).GetMatchupsAsync(LeagueId, Week, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.IsNotEmpty(result.Data);

@@ -86,7 +86,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(UserPath, _fixture.Create<SleeperModels.User>());
 
-        var result = await ((IFantasyTeamService)_service).GetUserAsync(Username);
+        var result = await ((IFantasyTeamService)_service).GetUserAsync(Username, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(1, result.Data);
@@ -129,7 +129,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(LeagueUsersPath, _leagueUsers);
 
-        var result = await ((IFantasyTeamService)_service).GetLeagueUsersAsync(LeagueId);
+        var result = await ((IFantasyTeamService)_service).GetLeagueUsersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(ListLength, result.Data);
@@ -217,7 +217,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
     {
         SetLeagueAnswers([CreateRoster(_leagueUsers[0].UserId)]);
 
-        var result = await ((IFantasyTeamService)_service).GetRostersAsync(LeagueId);
+        var result = await ((IFantasyTeamService)_service).GetRostersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(1, result.Data);

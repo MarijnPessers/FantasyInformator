@@ -83,7 +83,7 @@ public sealed class PlayerServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(PlayersPath, _playerByPlayerId);
 
-        var result = await ((IPlayerService)_service).GetPlayersAsync();
+        var result = await ((IPlayerService)_service).GetPlayersAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(_playerByPlayerId.Count, result.Data);

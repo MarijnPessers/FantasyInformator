@@ -67,7 +67,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
         List<SleeperModels.League> leagues = [CreateLeague(), CreateLeague(), CreateLeague()];
         _sleeperApi.SetAnswer(LeaguesOfUserPath, leagues);
 
-        var result = await ((ILeagueService)_service).GetLeaguesOfUserAsync(UserId, Year);
+        var result = await ((ILeagueService)_service).GetLeaguesOfUserAsync(UserId, Year, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(leagues.Count, result.Data);
@@ -130,7 +130,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
     {
         _sleeperApi.SetAnswer(LeaguePath, CreateLeague());
 
-        var result = await ((ILeagueService)_service).GetLeagueAsync(LeagueId);
+        var result = await ((ILeagueService)_service).GetLeagueAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
         Assert.HasCount(1, result.Data);
