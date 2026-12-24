@@ -36,7 +36,7 @@ public class LimitedCallerNames
     /// <summary>
     /// Returns the attribute of each limited call by its caller name.
     /// </summary>
-    private static IReadOnlyDictionary<string, LimitedCallAttribute> FindAllLimitedCalls() =>
+    private static Dictionary<string, LimitedCallAttribute> FindAllLimitedCalls() =>
         AppDomain.CurrentDomain.GetAssemblies()
             .Where(assembly => assembly.GetName().Name?.StartsWith(AssemblyNamePrefix, StringComparison.Ordinal) == true)
             .SelectMany(assembly => assembly.GetTypes())

@@ -53,7 +53,7 @@ public sealed class LimitedCallDataFileTests(TestContext testContext)
     [DataRow("")]
     [DataRow("{")]
     [DataRow("null")]
-    [DataRow("""{"Data":"TestData"}""")]
+    [DataRow(/*lang=json,strict*/ """{"Data":"TestData"}""")]
     public async Task ReadTimestampAsync_ShouldReturnNull_WhenTextHasNoTimestamp(string text)
     {
         SetFileText(text);

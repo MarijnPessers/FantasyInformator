@@ -41,11 +41,13 @@ internal class PlayerService(
     INoticeBoard noticeBoard)
     : LimitedCallService(limitedCallRegister, limitedCallDataFile, noticeBoard), IPlayerService
 {
+    private const long OneDayInMilliseconds = 86_400_000;
+
     /// <inheritdoc/>
     [LimitedCall(
         "Sleeper players",
         "Import the players again. The app then saves the players in this file, without calling Sleeper.",
-        86_400_000)]
+        OneDayInMilliseconds)]
     public Task<ImportedData<Player>?> GetPlayersAsync(CancellationToken cancellationToken) =>
         GetDataAsync(
             GetSleeperPlayersTextAsync,

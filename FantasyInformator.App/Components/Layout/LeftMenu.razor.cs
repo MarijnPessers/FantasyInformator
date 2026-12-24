@@ -14,7 +14,7 @@ namespace FantasyInformator.App.Components.Layout;
 public sealed partial class LeftMenu(LimitedCallerNames limitedCallerNames) : TimeWarpStateComponent
 {
     [Parameter, EditorRequired]
-    public string CurrentUri { get; set; } = string.Empty;
+    public Uri CurrentUri { get; set; } = default!;
 
     private MenuColor? UnsavedDataColor => HasUnsavedData ? MenuColor.Orange : null;
 

@@ -34,7 +34,8 @@ public sealed partial class ImportExternalData : TimeWarpStateComponent
             .Select(lastApiCall => new LastCall(lastApiCall.LeagueInstanceExternalId, lastApiCall.CalledAtUtc)),
     ];
 
-    private string LastCallText => LastCalls.FirstOrDefault()?.CalledAtText ?? Texts.ImportLastCallUnknown;
+    private string LastCallText =>
+        LastCalls is [var lastCall, ..] ? lastCall.CalledAtText : Texts.ImportLastCallUnknown;
 
     private bool IsMadePerLeagueInstance => ImportCall?.IsMadePerLeagueInstance == true;
 

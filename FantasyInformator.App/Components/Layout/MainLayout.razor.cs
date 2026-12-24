@@ -19,7 +19,7 @@ public partial class MainLayout(ISender<ClientPipeline> sender, IStore store, Na
 
     private bool AppReady => DatabaseState.DatabaseWakeUpStatus == DatabaseWakeUpStatus.Awake;
 
-    private string CurrentUri => navigationManager.Uri;
+    private Uri CurrentUri => new(navigationManager.Uri);
 
     private ApplicationState ApplicationState => store.GetState<ApplicationState>();
 

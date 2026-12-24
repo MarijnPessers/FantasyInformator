@@ -45,7 +45,7 @@ public sealed partial class UnsavedData(
 
     private DateTime? ReceivedAtUtc =>
         ApplicationState.LimitedCallsWithUnsavedData
-            .FirstOrDefault(unsavedLimitedCall => unsavedLimitedCall.CallerName == CallerName)
+            .Find(unsavedLimitedCall => unsavedLimitedCall.CallerName == CallerName)
             ?.ReceivedAtUtc;
 
     private LimitedCallAttribute? LimitedCall => limitedCallerNames.FindLimitedCall(CallerName);

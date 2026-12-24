@@ -85,21 +85,16 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
             externalLeagues => externalLeagues,
             cancellationToken);
 
-        if (leagues is null)
+        return leagues switch
         {
-            return null;
-        }
-
-        if (leagueUsers.Data.Count == 0 || leagues.Data is not [var league])
-        {
-            return new([], leagues.Timestamp, leagues.CallerName);
-        }
-
-        return await GetDataAsync(
-            token => GetSleeperRostersTextAsync(leagueId, token),
-            SleeperJson.ConvertToExternalModels<SleeperModels.Roster>,
-            rosters => MapFantasyTeams(rosters, leagueUsers.Data, league.RosterPositions),
-            cancellationToken);
+            null => null,
+            { Data: [var league] } when leagueUsers.Data.Count > 0 => await GetDataAsync(
+                token => GetSleeperRostersTextAsync(leagueId, token),
+                SleeperJson.ConvertToExternalModels<SleeperModels.Roster>,
+                rosters => MapFantasyTeams(rosters, leagueUsers.Data, league.RosterPositions),
+                cancellationToken),
+            _ => new([], leagues.Timestamp, leagues.CallerName),
+        };
     }
 
     /// <summary>

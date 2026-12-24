@@ -30,6 +30,6 @@ public class ImportCallsTests
     {
         var callerNames = ImportCalls.All.Select(importCall => importCall.CallerName).ToList();
 
-        CollectionAssert.AllItemsAreUnique(callerNames);
+        Assert.AreAllDistinct(callerNames);
     }
 }

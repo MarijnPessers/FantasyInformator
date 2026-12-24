@@ -22,7 +22,7 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender) : ILimitedCallR
     private readonly Lock _limitedCallsWithUnsavedDataLock = new();
 
     private ImmutableDictionary<string, DateTime?> _limitedCallsWithUnsavedData =
-        ImmutableDictionary<string, DateTime?>.Empty;
+        [];
 
     /// <inheritdoc/>
     public bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc) =>

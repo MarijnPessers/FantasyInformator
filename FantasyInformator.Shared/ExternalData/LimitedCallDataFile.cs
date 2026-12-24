@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using FantasyInformator.Shared.Files;
 using FantasyInformator.Shared.Settings;
 using Microsoft.Extensions.Options;
@@ -49,12 +50,6 @@ public class LimitedCallDataFile(
     ITextFileReader textFileReader,
     ITextFileWriter textFileWriter) : ILimitedCallDataFile
 {
-    // Throws when the field Timestamp is missing from the data file.
-    private static readonly JsonSerializerOptions TimestampSerializerOptions = new()
-    {
-        RespectRequiredConstructorParameters = true,
-    };
-
     /// <inheritdoc/>
     public string GetPath(string callerName) =>
         Path.Combine(sharedSettings.Value.LimitedCallDataFolder, $"{callerName}.json");
@@ -97,7 +92,7 @@ public class LimitedCallDataFile(
     {
         try
         {
-            return JsonSerializer.Deserialize<DataFileTimestamp>(json, TimestampSerializerOptions)?.Timestamp;
+            return JsonSerializer.Deserialize<DataFileTimestamp?>(json)?.Timestamp;
         }
         catch (JsonException)
         {
@@ -108,5 +103,9 @@ public class LimitedCallDataFile(
     /// <summary>
     /// The timestamp of a data file, without its other fields.
     /// </summary>
-    private sealed record DataFileTimestamp(DateTime Timestamp);
+    private readonly record struct DataFileTimestamp
+    {
+        [JsonRequired]
+        public DateTime Timestamp { get; init; }
+    }
 }
