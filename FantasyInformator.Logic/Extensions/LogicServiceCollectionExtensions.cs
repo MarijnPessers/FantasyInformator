@@ -1,6 +1,7 @@
 using System.Reflection;
 using FantasyInformator.Database.Extensions;
 using FantasyInformator.Logic.LimitedCalls;
+using FantasyInformator.Logic.Locks;
 using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Nfl;
 using FantasyInformator.Logic.Services.Players;
@@ -29,23 +30,47 @@ public static class LogicServiceCollectionExtensions
             _ = services.AddDatabaseOptions(configuration).AddDatabaseServices();
             _ = services.AddNflverseOptions(configuration).AddNflverseServices();
             _ = services.AddSleeperOptions(configuration).AddSleeperServices();
-            // Wraps each Sleeper service in a LimitedCallProxy, so it only works after AddSleeperServices has
-            // registered them.
-            WrapInLimitedCallProxies(services, typeof(SleeperServiceCollectionExtensions).Assembly);
             _ = services.AddScoped<IStartupLogic, StartupLogic>();
             _ = services.AddScoped<IOwnerLogic, OwnerLogic>();
             _ = services.AddScoped<IPlayerLogic, PlayerLogic>();
             _ = services.AddScoped<ISeasonLogic, SeasonLogic>();
+            // Only wraps the services that are registered above this line.
+            WrapInLimitedCallProxies(services, typeof(SleeperServiceCollectionExtensions).Assembly);
+            WrapInLimitedCallProxies(services, typeof(NflverseServiceCollectionExtensions).Assembly);
+            WrapInMethodLockProxies(services);
 
             return services;
         }
     }
 
     /// <summary>
-    /// Replaces each registered service whose interface is in <paramref name="assembly"/> with a
-    /// <see cref="LimitedCallProxy"/> around it, so every call to it handles limited calls.
+    /// Puts a limited call proxy around each registered service whose interface is in the given project.
     /// </summary>
-    private static void WrapInLimitedCallProxies(IServiceCollection services, Assembly assembly)
+    private static void WrapInLimitedCallProxies(IServiceCollection services, Assembly assembly) =>
+        WrapInProxies(
+            services,
+            assembly,
+            (serviceProvider, innerServiceType, innerService) => LimitedCallProxy.Create(
+                innerServiceType,
+                innerService,
+                serviceProvider.GetRequiredService<IDatabaseLastApiCallService>()));
+
+    /// <summary>
+    /// Puts a method lock proxy around each registered Logic class.
+    /// </summary>
+    private static void WrapInMethodLockProxies(IServiceCollection services) =>
+        WrapInProxies(
+            services,
+            typeof(LogicServiceCollectionExtensions).Assembly,
+            (_, logicServiceType, logicService) => MethodLockProxy.CreateProxy(logicServiceType, logicService));
+
+    /// <summary>
+    /// Puts a proxy around each registered service whose interface is in the given project.
+    /// </summary>
+    private static void WrapInProxies(
+        IServiceCollection services,
+        Assembly assembly,
+        Func<IServiceProvider, Type, object, object> createProxy)
     {
         for (var index = 0; index < services.Count; index++)
         {
@@ -60,10 +85,10 @@ public static class LogicServiceCollectionExtensions
 
             services[index] = ServiceDescriptor.Describe(
                 descriptor.ServiceType,
-                serviceProvider => LimitedCallProxy.Create(
+                serviceProvider => createProxy(
+                    serviceProvider,
                     descriptor.ServiceType,
-                    CreateService(serviceProvider, descriptor),
-                    serviceProvider.GetRequiredService<IDatabaseLastApiCallService>()),
+                    CreateService(serviceProvider, descriptor)),
                 descriptor.Lifetime);
         }
     }

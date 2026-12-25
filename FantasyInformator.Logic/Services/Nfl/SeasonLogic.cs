@@ -1,5 +1,4 @@
 using FantasyInformator.Domain.Nfl;
-using FantasyInformator.Shared.Attributes;
 
 namespace FantasyInformator.Logic.Services.Nfl;
 
@@ -24,13 +23,11 @@ public class SeasonLogic(
     IDatabaseSeasonService databaseSeasonService) : ISeasonLogic
 {
     /// <inheritdoc/>
-    [RunParallel(false)]
     public async Task<bool> ImportSeasonAsync(CancellationToken cancellationToken) =>
         await sleeperNflService.GetStateAsync(cancellationToken) is { Data: [_, ..] } importedSeasons
         && await databaseSeasonService.SaveAllAsync(importedSeasons, cancellationToken);
 
     /// <inheritdoc/>
-    [RunParallel(true)]
     public async Task<List<Season>?> GetAllSeasonsAsync(CancellationToken cancellationToken) =>
         await databaseSeasonService.GetAllAsync(cancellationToken) is { } seasons ? [.. seasons] : null;
 }

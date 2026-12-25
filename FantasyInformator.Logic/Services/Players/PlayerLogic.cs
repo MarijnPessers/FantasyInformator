@@ -1,5 +1,4 @@
 using FantasyInformator.Domain.Players;
-using FantasyInformator.Shared.Attributes;
 
 namespace FantasyInformator.Logic.Services.Players;
 
@@ -25,7 +24,6 @@ public class PlayerLogic(
     IDatabasePlayerService databasePlayerService) : IPlayerLogic
 {
     /// <inheritdoc/>
-    [RunParallel(false)]
     public async Task<bool> ImportAllPlayersAsync(CancellationToken cancellationToken)
     {
         if (await sleeperPlayerService.GetPlayersAsync(cancellationToken) is not { } importedPlayers
@@ -41,7 +39,6 @@ public class PlayerLogic(
 
     // Unused: kept as an example.
     /// <inheritdoc/>
-    [RunParallel(true)]
     public Task<List<Player>?> GetAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

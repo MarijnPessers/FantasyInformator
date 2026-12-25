@@ -49,6 +49,7 @@ The terms used in the method and property names, with their meaning in this appl
 | Map | Copy an object of one class into a new object of another class, such as `Player` into `PlayerDb`. |
 | Mapper | The class that does this for 2 classes. |
 | Matchup | One fantasy team's side of a week in a league. We use only the points of its players. |
+| Method lock | What makes a second run of a Logic method wait until the first one ends. Each method has its own. |
 | Model | A class of the application itself, such as `Player`. |
 | Navigation property | A property that holds another model or a list of models, such as `Player.CurrentNflTeam`. |
 | Notice | A report of something that happened, for the user and the log. |
@@ -68,7 +69,6 @@ The terms used in the method and property names, with their meaning in this appl
 | Roster | All players of one fantasy team, according to Sleeper. |
 | Roster positions | Sleeper's word for the slots of a lineup, such as QB, RB, RB, FLEX, BN. They are slots, not positions. |
 | Rostered player | A player on a fantasy team, with the slot they are in now. |
-| Run parallel | Whether a method may run while it is already running. |
 | Seed | Data that a migration puts in the database, such as the NFL teams, positions and slots. |
 | Severity | How serious a notice is: Debug, Information, Success, Warning, Error or Critical. |
 | Sleeper | The external service with the leagues, fantasy teams, players and scores. |

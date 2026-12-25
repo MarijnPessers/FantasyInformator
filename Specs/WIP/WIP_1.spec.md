@@ -29,7 +29,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 ## Settings (`appsettings.json`)
 
 - No limited-call section: `[LimitedCall]` replaces it.
-- No locking section: `[RunParallel(false)]` replaces it.
+- No locking section: every Logic method locks (see "D. Locking").
 
 ## Work, in order
 
@@ -41,7 +41,6 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
   - `WaitingFileService.cs` in `Services/LimitedCallData/` (`IWaitingFileService`: `WriteOrNullAsync`, `Delete`, `SaveWaitingFilesOrNullAsync`)
   - `SaveAllAsync(players, lastApiCall, cancellationToken)` on the Database `IPlayerService`
 - ✅ `[LimitedCall]` with `Timeout` replaces the limited-call settings section.
-- ✅ `[RunParallel(false)]` on the Logic methods that lock (replaces the `LockingMethods` setting).
 - ✅ The limited-call register; State copies into `ApplicationState`:
   - ✅ `ILimitedCallRegister`, `LimitedCallRegister`, and the last-call times into `LastApiCalls`
   - ✅ The waiting caller names
@@ -145,17 +144,21 @@ Built:
 
 ### D. Locking
 
-- Two fetches of the same method must not run at the same time (the second could find the file the first is still saving).
-- Each Logic class inherits a base class that holds `LockAsync`. The first line of each Logic method is `using var _ = await LockAsync(cancellationToken);`. The method name comes by itself (`CallerMemberName`). It locks only when the method has `[RunParallel(false)]` (in `FantasyInformator.Shared/Attributes`, next to `[LimitedCall]`); otherwise nothing is locked or released. Use a `SemaphoreSlim(1, 1)` per method name.
-- Loads (reads from the database) don't lock.
+- Two runs of the same Logic method must not run at the same time (a second fetch could find the file the first is still saving).
+- `MethodLockProxy` (Logic), a wrapper around each Logic class, locks every method State calls, reads too. The Logic classes need nothing for it: no base class, no attribute, no extra line.
+- Each method has its own lock, a `SemaphoreSlim(1, 1)`, shared by all browser tabs. The lock opens when the method ends, also when it throws.
+- A Logic method never calls another Logic method, so no run ever waits for itself.
 
 To build:
 
-- The base class with `LockAsync` (Logic)
+- ✅ Remove `[RunParallel]`: from the Logic methods, plus `RunParallelAttribute` (Shared) and its test
+- ✅ The skeleton of `MethodLockProxy`, which replaces the skeleton `RunParallelProxy` (Logic)
+- ✅ `MethodLockProxy`
+- ✅ Putting it around each Logic class: `LogicServiceCollectionExtensions` (Logic)
 
 ### E. Tests
 
-- The lock test: a test with reflection checks that every public Logic method has the `LockAsync` line (read the `MoveNext` IL of the async state machine). Write it after everything is implemented.
+- ✅ The lock test: a test checks that `AddLogicServices` puts a `MethodLockProxy` around every Logic class. Write it after everything is implemented.
 - A whole-flow test that goes through each scenario (integration tests with a fake file system and EF's InMemory database; see `WIP_2.spec.md` for that earlier plan).
 
 ### F. Other work
@@ -173,5 +176,5 @@ To build:
 
 ## Suggested skills
 
-- `mattpocock-skills:codebase-design` for the generic parts (the tuple method, the lock base class).
+- `mattpocock-skills:codebase-design` for the generic parts (the tuple method, the lock wrapper).
 - `mattpocock-skills:tdd` for the whole-flow test.

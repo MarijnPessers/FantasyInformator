@@ -44,6 +44,20 @@
     <File Path="Specs/persistent/projects/state-analyzers.spec.md" />
     <File Path="Specs/persistent/projects/tool-mapgenerator.spec.md" />
   </Folder>
+  <Folder Name="/Solution Items/Specs/persistent/projects/explanations/">
+    <File Path="Specs/persistent/projects/explanations/general.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/app.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/database.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/domain.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/logic.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/migrator.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/service-nflverse.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/service-sleeper.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/shared.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/state.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/state-analyzers.spec.md" />
+    <File Path="Specs/persistent/projects/explanations/tool-mapgenerator.spec.md" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/FantasyInformator.App.Tests/FantasyInformator.App.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.Database.Tests/FantasyInformator.Database.Tests.csproj" />

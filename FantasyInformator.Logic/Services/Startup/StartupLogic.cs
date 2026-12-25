@@ -1,4 +1,3 @@
-using FantasyInformator.Shared.Attributes;
 using FantasyInformator.Shared.ExternalData;
 
 namespace FantasyInformator.Logic.Services.Startup;
@@ -30,17 +29,14 @@ public class StartupLogic(
     IUnsavedLimitedCallDataChecker unsavedLimitedCallDataChecker) : IStartupLogic
 {
     /// <inheritdoc/>
-    [RunParallel(true)]
     public Task<bool> WakeUpDatabaseAsync(CancellationToken cancellationToken) =>
         databaseWakeUpService.WakeUpAsync(cancellationToken);
 
     /// <inheritdoc/>
-    [RunParallel(true)]
     public Task<bool> LoadLastCallTimesAsync(CancellationToken cancellationToken) =>
         databaseLastApiCallService.LoadAllAsync(cancellationToken);
 
     /// <inheritdoc/>
-    [RunParallel(true)]
     public Task CheckForUnsavedLimitedCallDataAsync(CancellationToken cancellationToken) =>
         unsavedLimitedCallDataChecker.RegisterLimitedCallsWithUnsavedDataAsync(cancellationToken);
 }

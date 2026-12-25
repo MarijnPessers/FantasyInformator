@@ -1,8 +1,10 @@
+using System.Reflection;
 using AutoFixture;
 using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Domain.Nfl;
 using FantasyInformator.Logic.Extensions;
 using FantasyInformator.Logic.LimitedCalls;
+using FantasyInformator.Logic.Locks;
 using FantasyInformator.Service.Sleeper.Services;
 using FantasyInformator.Shared.ExternalData;
 using FantasyInformator.Shared.SessionRecords.Notices;
@@ -19,6 +21,8 @@ namespace FantasyInformator.Logic.Tests.Extensions;
 public sealed class LogicServiceCollectionExtensionsTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
+
+    private static readonly Assembly LogicAssembly = typeof(LogicServiceCollectionExtensions).Assembly;
 
     private ImportedData<Season> _importedSeasons = null!;
     private INflService _nflService = null!;
@@ -87,13 +91,36 @@ public sealed class LogicServiceCollectionExtensionsTests(TestContext testContex
     }
 
     /// <summary>
-    /// Registers the Logic services, with stand-ins for the notice board and the last API call service.
+    /// Checks that every Logic class is wrapped in a method lock proxy.
     /// </summary>
-    private ServiceProvider CreateServiceProvider()
+    [TestMethod]
+    public void AddLogicServices_ShouldWrapEveryLogicClassInAMethodLockProxy_WhenTheyAreRegistered()
+    {
+        var logicClasses = FindLogicClasses();
+        using var serviceProvider = CreateServiceProvider(FindConstructorParameterTypes(logicClasses));
+
+        Assert.IsNotEmpty(logicClasses);
+
+        foreach (var logicInterface in logicClasses.SelectMany(FindLogicInterfaces))
+        {
+            _ = Assert.IsInstanceOfType<MethodLockProxy>(serviceProvider.GetRequiredService(logicInterface));
+        }
+    }
+
+    /// <summary>
+    /// Registers the Logic services, with stand-ins for the notice board, the last API call service and the given
+    /// interfaces.
+    /// </summary>
+    private ServiceProvider CreateServiceProvider(params IEnumerable<Type> interfaces)
     {
         _ = _services.AddLogicServices(new ConfigurationBuilder().Build());
         _ = _services.AddSingleton(Substitute.For<INoticeBoard>());
         _ = _services.AddSingleton(Substitute.For<ILastApiCallService>());
+
+        foreach (var standInInterface in interfaces)
+        {
+            _ = _services.AddSingleton(standInInterface, Substitute.For([standInInterface], []));
+        }
 
         return _services.BuildServiceProvider();
     }
@@ -103,4 +130,26 @@ public sealed class LogicServiceCollectionExtensionsTests(TestContext testContex
     /// </summary>
     private static INflService GetFirstNflService(ServiceProvider serviceProvider) =>
         serviceProvider.GetServices<INflService>().First();
+
+    /// <summary>
+    /// Returns every class in the Logic project that implements an interface of that project.
+    /// </summary>
+    private static List<Type> FindLogicClasses() =>
+        [.. LogicAssembly.GetTypes().Where(type => type.IsClass && FindLogicInterfaces(type).Any())];
+
+    /// <summary>
+    /// Returns the types the constructors of the given classes ask for, each one once.
+    /// </summary>
+    private static IEnumerable<Type> FindConstructorParameterTypes(IEnumerable<Type> classes) =>
+        classes
+            .SelectMany(type => type.GetConstructors())
+            .SelectMany(constructor => constructor.GetParameters())
+            .Select(parameter => parameter.ParameterType)
+            .Distinct();
+
+    /// <summary>
+    /// Returns the interfaces of the Logic project that the given class implements.
+    /// </summary>
+    private static IEnumerable<Type> FindLogicInterfaces(Type logicClass) =>
+        logicClass.GetInterfaces().Where(type => type.Assembly == LogicAssembly);
 }

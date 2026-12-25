@@ -28,6 +28,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 ## Project specs
 
 - Each project, except the test projects, has its own spec file in `persistent/projects/`. Its name is the project name in lowercase, without `FantasyInformator.` and with `-` for each `.`: `service-sleeper.spec.md` for `FantasyInformator.Service.Sleeper`.
+- A project spec is for Claude: it explains what the project does and how it works, so Claude understands it without analysing the code. Write its contents that way.
 - Write each decision or rule that is specific to one project in the spec file of that project.
 
 ## Spec lists
