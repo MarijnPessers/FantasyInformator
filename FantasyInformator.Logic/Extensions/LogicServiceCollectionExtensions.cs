@@ -5,6 +5,7 @@ using FantasyInformator.Logic.Services.FantasyTeams;
 using FantasyInformator.Logic.Services.Nfl;
 using FantasyInformator.Logic.Services.Players;
 using FantasyInformator.Logic.Services.Startup;
+using FantasyInformator.Service.Nflverse.Extensions;
 using FantasyInformator.Service.Sleeper.Extensions;
 using FantasyInformator.Shared.Extensions;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +27,7 @@ public static class LogicServiceCollectionExtensions
         {
             _ = services.AddSharedOptions(configuration);
             _ = services.AddDatabaseOptions(configuration).AddDatabaseServices();
+            _ = services.AddNflverseOptions(configuration).AddNflverseServices();
             _ = services.AddSleeperOptions(configuration).AddSleeperServices();
             // Wraps each Sleeper service in a LimitedCallProxy, so it only works after AddSleeperServices has
             // registered them.

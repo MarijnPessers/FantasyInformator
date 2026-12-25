@@ -6,6 +6,14 @@ How each call works is documented on its interface method.
 
 We use Nflverse for the kickoff times that Sleeper doesn't give, for `Game.KickoffUtc`.
 
+## Size and limits
+
+- `games.csv`: 2.1 MB. Source: https://github.com/nflverse/nfldata/blob/master/data/games.csv. Verified 2026-12-25 in that page.
+- `snap_counts_2026.csv`: 1.8 MB. Source: https://github.com/nflverse/nflverse-data/releases/expanded_assets/snap_counts. Verified 2026-12-25 in that page.
+- `roster_weekly_2026.csv`: 12.5 MB. Source: https://github.com/nflverse/nflverse-data/releases/expanded_assets/weekly_rosters. Verified 2026-12-25 in that page.
+- The files under `github.com/nflverse/nflverse-data/releases` are release files. GitHub has no limit on how much data is downloaded from a release. Source: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases. Verified 2026-12-25 in that page. ❌ Whether there is a limit on the number of downloads.
+- `games.csv` comes from `raw.githubusercontent.com`. GitHub limits the number of requests to it without an account. Source: https://github.blog/changelog/2025-05-08-updated-rate-limits-for-unauthenticated-requests/. Verified 2026-12-25 in that page. ❌ How many requests are allowed; GitHub gives no number there.
+
 ## Schedule: `GET https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv`
 
 Interface method: `INflScheduleService.GetScheduleAsync`. It returns the games of a season, played and still to play.
@@ -27,6 +35,16 @@ Team codes (Verified 8 Dec 2026):
 - Older seasons use other codes in `games.csv`: "SD" (San Diego Chargers) until 2016, "STL" until 2015, "OAK" until 2019, "LV" from 2020.
 - ❌ Whether the Sleeper schedule of those older seasons uses the same codes.
 - Source: https://github.com/nflverse/nfldata/tree/master/data (`games.csv`, `teams.csv`) and `GET https://api.sleeper.com/schedule/nfl/regular/2026`.
+
+Fields (Verified 2026-12-25 in the pages below and in the file itself):
+
+- A copy of the file, downloaded 2026-12-25, is `Specs/nflverse/games.csv`: 7548 games, 46 columns. Search it with a command; never read it whole.
+- `game_id`: the season, the two-digit week, the away team and the home team, joined by underscores. It is the primary identifier of a game, and every game in the file has a different one. ⚠️ A game that moves to another week gets another `game_id`.
+- `game_type`: "REG", "WC", "DIV", "CON" or "SB". The file holds no preseason games.
+- `gametime`: 24-hour, such as "13:00", Eastern time, wherever the game is played. It is empty only for 259 games of 1999.
+- ⚠️ When the kickoff time isn't known yet, `gameday` and `gametime` hold a temporary time: all 16 games of week 18 of 2026 are on Sunday 2027-01-10 at 13:00. Nothing in the file marks it as temporary.
+- A missing value is empty, never "NA". No value holds a comma.
+- Source: https://github.com/nflverse/nfldata/blob/master/DATASETS.md, https://cloud.r-project.org/web/packages/nflreadr/vignettes/dictionary_schedules.html and `games.csv`.
 
 Not used:
 

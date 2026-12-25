@@ -3,6 +3,7 @@
 Gives the kickoff times that Sleeper lacks. Sleeper's schedule has the day of each game but not the time. This project reads the public nflverse schedule file.
 
 - References `FantasyInformator.Domain`. Its own models hold only the columns used.
+- The address of the nflverse files is the setting `Nflverse:BaseUrl` in `appsettings.json`. The application doesn't start without it.
 - One call returns all seasons. Other seasons are dropped after reading.
 - The file's kickoff time is Eastern time. It is converted to UTC.
 - Team codes can differ from Sleeper's.

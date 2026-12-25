@@ -1,4 +1,5 @@
 using FantasyInformator.Database.Settings;
+using FantasyInformator.Service.Nflverse.Settings;
 using FantasyInformator.Service.Sleeper.Settings;
 using FantasyInformator.Shared.Settings;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
@@ -23,6 +24,9 @@ public sealed class TestApplication : WebApplicationFactory<Program>
         _ = builder.UseSetting(
             $"{DatabaseSettings.SectionName}:{nameof(DatabaseSettings.ConnectionStringApp)}",
             "TestConnectionString");
+        _ = builder.UseSetting(
+            $"{NflverseSettings.SectionName}:{nameof(NflverseSettings.BaseUrl)}",
+            "https://test.example/");
         _ = builder.UseSetting(
             $"{SleeperSettings.SectionName}:{nameof(SleeperSettings.BaseUrl)}",
             "https://test.example/");
