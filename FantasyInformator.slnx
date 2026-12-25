@@ -31,6 +31,19 @@
     <File Path="Specs/persistent/terminology.spec.md" />
     <File Path="Specs/persistent/timewarp-state.spec.md" />
   </Folder>
+  <Folder Name="/Solution Items/Specs/persistent/projects/">
+    <File Path="Specs/persistent/projects/app.spec.md" />
+    <File Path="Specs/persistent/projects/database.spec.md" />
+    <File Path="Specs/persistent/projects/domain.spec.md" />
+    <File Path="Specs/persistent/projects/logic.spec.md" />
+    <File Path="Specs/persistent/projects/migrator.spec.md" />
+    <File Path="Specs/persistent/projects/service-nflverse.spec.md" />
+    <File Path="Specs/persistent/projects/service-sleeper.spec.md" />
+    <File Path="Specs/persistent/projects/shared.spec.md" />
+    <File Path="Specs/persistent/projects/state.spec.md" />
+    <File Path="Specs/persistent/projects/state-analyzers.spec.md" />
+    <File Path="Specs/persistent/projects/tool-mapgenerator.spec.md" />
+  </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/FantasyInformator.App.Tests/FantasyInformator.App.Tests.csproj" />
     <Project Path="Tests/FantasyInformator.Database.Tests/FantasyInformator.Database.Tests.csproj" />

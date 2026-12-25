@@ -11,6 +11,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | `persistent/nflverse.spec.md` | The Nflverse data: per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Nflverse's data, its calls or its fields; read all of it. |
 | `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer version, stable or prerelease. | At the start of each session. |
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
+| `persistent/projects/<project>.spec.md` | The decisions and rules of one project. Each project has its own file. | Before any answer about the code of that project, or any change to it. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
 | `persistent/serilog.spec.md` | Serilog, how it works and how we use it: version, where to look, registering, settings, console sink. | Before any answer about Serilog; read all of it. |
@@ -23,6 +24,11 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 - When a persistent spec file is added, suggest an entry in the table above with a description and a "Read when". When a spec file outgrows its description, suggest a new description.
 - When adding or removing a spec file, except a WIP file, add it to or remove it from `FantasyInformator.slnx`.
+
+## Project specs
+
+- Each project, except the test projects, has its own spec file in `persistent/projects/`. Its name is the project name in lowercase, without `FantasyInformator.` and with `-` for each `.`: `service-sleeper.spec.md` for `FantasyInformator.Service.Sleeper`.
+- Write each decision or rule that is specific to one project in the spec file of that project.
 
 ## Spec lists
 
