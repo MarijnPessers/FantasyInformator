@@ -42,7 +42,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
             .BuildServiceProvider();
         _contextFactory = _services.GetRequiredService<IDbContextFactory<FantasyInformatorDbContext>>();
         _limitedCallRegister = Substitute.For<ILimitedCallRegister>();
-        _ = _limitedCallRegister.SetLastCallTimeAsync(default!, default, default).ReturnsForAnyArgs(true);
+        _ = _limitedCallRegister.SetLastCallTimeAsync(default!, default!, default, default).ReturnsForAnyArgs(true);
         _apiCallerNames = Substitute.For<IApiCallerNames>();
         _ = _apiCallerNames.FindAllCallerNames().Returns([CallerName]);
         _noticeBoard = Substitute.For<INoticeBoard>();
@@ -66,7 +66,52 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
-        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(CallerName, MondayUtc, Arg.Any<CancellationToken>());
+        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
+            CallerName,
+            string.Empty,
+            MondayUtc,
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that the time of the given league goes into the limited-call register, not the time without a league.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadAsync_ShouldSetTheTimeOfTheLeague_WhenALeagueIsGiven()
+    {
+        await AddLastApiCallAsync(MondayUtc.AddDays(-1));
+        await AddLastApiCallAsync(MondayUtc, LeagueInstanceExternalId);
+        var service = CreateService(_contextFactory);
+
+        var result = await service.LoadAsync(CallerName, LeagueInstanceExternalId, testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            MondayUtc,
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that the time one year ago goes into the limited-call register when the given league has no record.
+    /// </summary>
+    [TestMethod]
+    public async Task LoadAsync_ShouldSetTheTimeOneYearAgo_WhenTheLeagueHasNoRecord()
+    {
+        await AddLastApiCallAsync(MondayUtc);
+        var service = CreateService(_contextFactory);
+        var beforeUtc = DateTime.UtcNow;
+
+        _ = await service.LoadAsync(CallerName, LeagueInstanceExternalId, testContext.CancellationToken);
+
+        var afterUtc = DateTime.UtcNow;
+        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            Arg.Is<DateTime>(lastCallUtc =>
+                lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)),
+            Arg.Any<CancellationToken>());
     }
 
     /// <summary>
@@ -83,6 +128,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         var afterUtc = DateTime.UtcNow;
         _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
             CallerName,
+            string.Empty,
             Arg.Is<DateTime>(lastCallUtc =>
                 lastCallUtc >= beforeUtc.AddYears(-1) && lastCallUtc <= afterUtc.AddYears(-1)),
             Arg.Any<CancellationToken>());
@@ -101,6 +147,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
             CallerName,
+            string.Empty,
             Arg.Is<DateTime>(lastCallUtc => lastCallUtc != MondayUtc),
             Arg.Any<CancellationToken>());
     }
@@ -154,7 +201,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         _ = await service.LoadAsync(CallerName, testContext.CancellationToken);
 
-        _ = await _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTimeAsync(default!, default, default);
+        _ = await _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTimeAsync(default!, default!, default, default);
     }
 
     /// <summary>
@@ -243,7 +290,45 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
 
         Assert.IsTrue(result);
         Assert.AreEqual(MondayUtc, await GetSavedLastCallTimeAsync());
-        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(CallerName, MondayUtc, Arg.Any<CancellationToken>());
+        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
+            CallerName,
+            string.Empty,
+            MondayUtc,
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Checks that the time is saved for the given league, and the time without a league stays the same.
+    /// </summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task SaveAsync_ShouldSaveTheTimeOfTheLeague_WhenALeagueIsGiven(bool hasOlderTime)
+    {
+        var sundayUtc = MondayUtc.AddDays(-1);
+        await AddLastApiCallAsync(sundayUtc);
+
+        if (hasOlderTime)
+        {
+            await AddLastApiCallAsync(sundayUtc, LeagueInstanceExternalId);
+        }
+
+        var service = CreateService(_contextFactory);
+
+        var result = await service.SaveAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            MondayUtc,
+            testContext.CancellationToken);
+
+        Assert.IsTrue(result);
+        Assert.AreEqual(MondayUtc, await GetSavedLastCallTimeAsync(LeagueInstanceExternalId));
+        Assert.AreEqual(sundayUtc, await GetSavedLastCallTimeAsync());
+        _ = await _limitedCallRegister.Received(1).SetLastCallTimeAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            MondayUtc,
+            Arg.Any<CancellationToken>());
     }
 
     /// <summary>
@@ -252,7 +337,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
     [TestMethod]
     public async Task SaveAsync_ShouldReturnFalse_WhenTheLastCallTimeIsNotSet()
     {
-        _ = _limitedCallRegister.SetLastCallTimeAsync(default!, default, default).ReturnsForAnyArgs(false);
+        _ = _limitedCallRegister.SetLastCallTimeAsync(default!, default!, default, default).ReturnsForAnyArgs(false);
         var service = CreateService(_contextFactory);
 
         var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
@@ -271,7 +356,7 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         var result = await service.SaveAsync(CallerName, MondayUtc, testContext.CancellationToken);
 
         Assert.IsFalse(result);
-        _ = await _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTimeAsync(default!, default, default);
+        _ = await _limitedCallRegister.DidNotReceiveWithAnyArgs().SetLastCallTimeAsync(default!, default!, default, default);
     }
 
     /// <summary>
@@ -293,14 +378,15 @@ public sealed class LastApiCallServiceTests(TestContext testContext)
         new(contextFactory, _limitedCallRegister, _apiCallerNames, _noticeBoard);
 
     /// <summary>
-    /// Returns the only last-call time in the database, and throws when there is none or more than one.
+    /// Returns the only last-call time saved for a league instance, and throws when there is none or more than one.
     /// </summary>
-    private async Task<DateTime> GetSavedLastCallTimeAsync()
+    private async Task<DateTime> GetSavedLastCallTimeAsync(string leagueInstanceExternalId = "")
     {
         await using var context = await _contextFactory.CreateDbContextAsync(testContext.CancellationToken);
 
         return await context.LastApiCalls
             .AsNoTracking()
+            .Where(lastApiCall => lastApiCall.LeagueInstanceExternalId == leagueInstanceExternalId)
             .Select(lastApiCall => lastApiCall.CalledAtUtc)
             .SingleAsync(testContext.CancellationToken);
     }
