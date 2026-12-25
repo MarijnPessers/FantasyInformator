@@ -1,4 +1,5 @@
 using FantasyInformator.Domain.FantasyTeams;
+using FantasyInformator.Shared.Attributes;
 
 namespace FantasyInformator.Logic.Services.FantasyTeams;
 
@@ -18,6 +19,7 @@ public class OwnerLogic(IDatabaseOwnerService databaseOwnerService) : IOwnerLogi
 {
     // Unused: kept as an example.
     /// <inheritdoc/>
+    [RunParallel(true)]
     public async Task<List<Owner>?> GetAllOwnersAsync(CancellationToken cancellationToken) =>
         await databaseOwnerService.GetAllAsync(cancellationToken) is { } owners ? [.. owners] : null;
 }

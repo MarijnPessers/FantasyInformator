@@ -41,6 +41,7 @@ public class PlayerLogic(
 
     // Unused: kept as an example.
     /// <inheritdoc/>
+    [RunParallel(true)]
     public Task<List<Player>?> GetAllPlayersAsync(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }
