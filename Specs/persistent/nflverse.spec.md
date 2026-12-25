@@ -10,9 +10,23 @@ We use Nflverse for the kickoff times that Sleeper doesn't give, for `Game.Kicko
 
 - `games.csv`: 2.1 MB. Source: https://github.com/nflverse/nfldata/blob/master/data/games.csv. Verified 2026-12-25 in that page.
 - `snap_counts_2026.csv`: 1.8 MB. Source: https://github.com/nflverse/nflverse-data/releases/expanded_assets/snap_counts. Verified 2026-12-25 in that page.
-- `roster_weekly_2026.csv`: 12.5 MB. Source: https://github.com/nflverse/nflverse-data/releases/expanded_assets/weekly_rosters. Verified 2026-12-25 in that page.
 - The files under `github.com/nflverse/nflverse-data/releases` are release files. GitHub has no limit on how much data is downloaded from a release. Source: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases. Verified 2026-12-25 in that page. ❌ Whether there is a limit on the number of downloads.
 - `games.csv` comes from `raw.githubusercontent.com`. GitHub limits the number of requests to it without an account. Source: https://github.blog/changelog/2025-05-08-updated-rate-limits-for-unauthenticated-requests/. Verified 2026-12-25 in that page. ❌ How many requests are allowed; GitHub gives no number there.
+
+## Copies of the files
+
+The copies are in `Specs/nflverse/`, downloaded 2026-12-25. Search them with a command; never read one whole.
+
+| File | Holds | Size | Lines | Columns |
+|------|-------|------|-------|---------|
+| `games.csv` | every game since 1999 | 2.1 MB | 7548 | 46 |
+| `stats_player_week_2026.csv` | the player stats of weeks 1 to 15 | 6.6 MB | 15504 | 150 |
+| `snap_counts_2026.csv` | the snap counts of weeks 1 to 15 | 1.8 MB | 20917 | 16 |
+| `play_by_play_2026.csv` | the plays of weeks 1 to 15 | 74.8 MB | 38996 | 372 |
+| `db_playerids.csv` | the ids of each player at each site | 2.5 MB | 12552 | 35 |
+
+- The player stats, the snap counts and the plays each hold 224 games, the same number as the games of 2026 with a score in `games.csv`.
+- Source: the files themselves. Verified 2026-12-25.
 
 ## Schedule: `GET https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv`
 
@@ -71,6 +85,7 @@ This is about the player stats, the snap counts and the plays below.
 They tell the stats of each player per week.
 
 - Stats: passing, rushing, receiving, kicking, punting, defense, fumbles and fantasy points.
+- `fantasy_points`: the points in a standard league. `fantasy_points_ppr`: the same plus 1 point per reception. Neither counts kicking or defense. Source: https://raw.githubusercontent.com/nflverse/nflfastR/master/R/calculate_stats.R. Verified 2026-12-25 in that page.
 - Columns that tell which player and game: `player_id` (the `gsis_id` of the NFL), `player_name`, `position`, `season`, `week`, `season_type`, `game_id`, `team`, `opponent_team`. There is no Sleeper player id.
 - `passing_40`, `rushing_40` and `receiving_40`: the number of plays of 40 yards or more. There is no such column for 50 yards; count those in the plays.
 - There is no number of snaps, and nothing that tells whether a player was active.
@@ -83,7 +98,7 @@ They tell the stats of each player per week.
 They tell how many snaps each player had in a game, since 2012. The data comes from Pro Football Reference.
 
 - Columns: `game_id`, `pfr_game_id`, `season`, `game_type`, `week`, `player`, `pfr_player_id`, `position`, `team`, `opponent`, `offense_snaps`, `offense_pct`, `defense_snaps`, `defense_pct`, `st_snaps`, `st_pct`. There is no Sleeper player id.
-- ❌ Whether a player without snaps has a line.
+- A player without snaps normally has no line. Only one of the 20917 lines of 2026 has zero snaps: Joe Flacco in `2026_01_TB_CIN`. Source: `snap_counts_2026.csv`. Verified 2026-12-25 in the file itself.
 - Source: https://nflreadr.nflverse.com/reference/load_snap_counts.html and https://raw.githubusercontent.com/nflverse/nflreadr/main/R/load_snap_counts.R. Verified 2026-12-23 in those pages; the file itself was not opened.
 
 ## Plays (not used): `GET https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_<season>.csv`
@@ -91,11 +106,13 @@ They tell how many snaps each player had in a game, since 2012. The data comes f
 They tell what happened in each play, since 1999.
 
 - Columns for counting the plays of 50 yards or more per player: `game_id`, `week`, `yards_gained`, `passer_player_id`, `rusher_player_id`, `receiver_player_id`.
+- No other Nflverse file tells which plays were 50 yards or more, or how many a player had. The player stats and team stats stop at 40 yards (`passing_40`, `rushing_40`, `receiving_40`); the older player stats, Next Gen Stats, Pro Football Reference stats, FTN charting, participation and QBR files have no such column. Only field goals have one: `fg_made_50_59` and `fg_made_60_`. Source: the list of files on https://github.com/nflverse/nflverse-data/releases and the column names of those files. Verified 2026-12-25 in the files themselves.
 - ❌ Whether `yards_gained` always equals the yards that the player stats count.
 - Source: https://nflreadr.nflverse.com/reference/load_pbp.html, https://raw.githubusercontent.com/nflverse/nflreadr/main/R/load_pbp.R and https://raw.githubusercontent.com/nflverse/nflfastR/master/R/calculate_stats.R. Verified 2026-12-23 in those pages; the file itself was not opened.
 
 ## Linking players to Sleeper (not used)
 
-- The table `ff_playerids` holds both `gsis_id` and `sleeper_id`, so it can link the players of the player stats to those of Sleeper. ❌ Its address, and whether it holds the `pfr_player_id` of the snap counts.
-- The weekly rosters hold `gsis_id`, `sleeper_id` and a `status`, such as "ACT". ❌ Whether that is the status on the day of the game.
-- Source: https://nflreadr.nflverse.com/reference/load_ff_playerids.html and https://nflreadr.nflverse.com/reference/load_rosters_weekly.html. Verified 2026-12-23 in those pages.
+- The table `ff_playerids` holds both `gsis_id` and `sleeper_id`, so it can link the players of the player stats to those of Sleeper. Its address is `https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv`. Its `pfr_id` is the `pfr_player_id` of the snap counts. An id that is missing is "NA".
+- Of the QB, RB, FB, WR, TE and K of 2026, it links 646 of the 659 in the player stats to a Sleeper id through `gsis_id`, and 665 of the 680 in the snap counts through `pfr_id`. The 15 others in the snap counts include the kickers Drew Stevens and Trey Smack.
+- Source of the address and the counts: the files in `Specs/nflverse/`. Verified 2026-12-25 in the files themselves.
+- Source: https://nflreadr.nflverse.com/reference/load_ff_playerids.html. Verified 2026-12-23 in that page.
