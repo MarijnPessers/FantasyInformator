@@ -7,12 +7,12 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 ## Words
 
 - Phases: "start" (steps 1 to 3), "getting limited-call data" (4 to 9), "fetching data" (10 to 12), "securing data" (13), "creating usable data" (14 and 15), "saving the data" (16 to 22), "cleanup" (23 and 24), "waiting data" (25).
-- Caller name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The caller name is the key in the cache, `LastApiCall`, and the file name (`<caller name>.json`).
+- Caller name: the full name of a service method: the full name of its class, a dot and its method name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`. The service builds it from its class and the calling method's name. The caller name is the file name (`<caller name>.json`) and the key in the cache and `LastApiCall`, where the league instance is part of the key too when it is part of the call.
 - Timestamp: always a UTC time.
-- `ImportedData<T>`: what every service returns, or `null` when it failed. In Shared. It holds `Data` (`IReadOnlyList<T>`), `Timestamp` and `CallerName`: the caller name for a limited call, `null` otherwise, so no last-call time is saved. The caller name travels with the data from the service, through Logic, to the Database; Logic never needs to know it. Every caller name is made by the extension method `CreateCallerName` on `Type` (in `Shared/Extensions/TypeExtensions.cs`), and every limited caller name is found by `LimitedCallService.FindLimitedCallerInformation`, so the exception, the file and `ImportedData<T>` always get the same one.
+- `ImportedData<T>`: what every service returns, or `null` when it failed. In Shared. It holds `Data` (`IReadOnlyList<T>`), `Timestamp` and `CallerName`: every service call fills it in, limited or not, so its last-call time is always saved. It also holds `LeagueInstanceExternalId`, the league id, empty when the league id isn't part of the call. The caller name and the league id travel with the data from the service, through Logic, to the Database; Logic never needs to know them. Every caller name is made by the extension method `CreateCallerName` on `Type` (in `Shared/Extensions/TypeExtensions.cs`), and every limited caller name is found by `LimitedCallService.FindLimitedCallerInformation`, so the exception, the file and `ImportedData<T>` always get the same one.
 - Limited-call: a call that may only be made once per timeout (such as the players call, once a day).
 - `[LimitedCall(<timeout in milliseconds>)]`: marks a service method as a limited call and holds its `Timeout`, 1 day when left out (the Sleeper players call: `[LimitedCall]`). It is the only place a limited call is declared; everything else is derived from it.
-- The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per caller name and the caller names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting caller names).
+- The Shared object: the limited-call register, an in-memory object, injected, one per application session. It holds the last-call time per caller name, or per caller name and league instance when the league instance is part of the call, and the caller names that have a waiting file. It follows the `NoticeBoard` pattern, not an event: the interface `ILimitedCallRegister` is in `Shared/SessionRecords/LimitedCalls`, and the class `LimitedCallRegister` in State sends an action on every change, which copies the data into `ApplicationState` (`LastApiCalls` and a new list of waiting caller names).
 
 ## Rules that apply everywhere
 
@@ -23,6 +23,8 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 - `LimitedCallException` is the only exception that is neither turned into a notice nor into `null`. It holds the caller name. It lives in Shared. It has no constructor without a caller name (CA1032 is off in `.editorconfig` for that reason). A test checks that.
 - Every service call returns `ImportedData<T>` or `null`. The method that makes it fills the timestamp: the file's timestamp when the data came from a file, else `DateTime.UtcNow`.
 - Notices get a new field `Data` (a string, nearly always `null`). The Error page shows it as a block below the lowest block (like the exception and stack trace). Each block (exception, stack trace, data) gets a copy icon at the top right, and there is a clickable copy icon behind the trace ID; each puts its content on the clipboard (the icon Claude's chat shows on code blocks).
+- ✅ Each call has one last-call time. When the league instance is part of the call, such as getting the fantasy teams, it has one per league instance. The time is saved with the league id, empty when there's no league.
+- The last-call time of every call, limited or not, is saved with its data and loaded at startup (see "C. Startup"). Only a limited call requires it: without it the call isn't made (steps 4 to 9). An ordinary call is made with or without it.
 - No `GetPlayers` after a fetch; only when it is ever needed.
 - Work only on the next step. Never suggest anything not needed yet. When a step needs part of a feature, build only that part.
 
@@ -66,7 +68,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 5. ✅ The service throws `LimitedCallException` with its caller name.
 6. ✅ The proxy (`LimitedCallProxy`, between Logic and each Sleeper service) catches it and calls the Database (a command, `true` or `false`: `LoadLastCallTimeAsync`) with that caller name.
    - ✅ Steps 6, 8 and 9: `LimitedCallProxy` (Logic)
-7. ✅ The Database reads the caller name's `LastApiCall` record. `CallerName` is the key, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
+7. ✅ The Database reads the caller name's `LastApiCall` record. `CallerName` is the key, together with the league instance when it is part of the call, so there is at most one. Found: use its time. None: use `DateTime.UtcNow` minus 1 year, without making a record.
    - ✅ Steps 6 to 8: `LastApiCallService.LoadLastCallTimeAsync` (Database)
 8. ✅ The Database puts that time in the Shared object and returns `true`. When the read fails, the Database pins a Critical notice (see "Rules that apply everywhere") with the database's exception, and returns `false`; the proxy then pins nothing and returns `null`, so Logic returns `false`.
 9. ✅ Only after `true`: the proxy calls the service again, without a try. A second `LimitedCallException` can only come from a bug, so it throws: no catch, no notice, no text.
@@ -82,18 +84,18 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 #### Securing data
 
-13. ✅ Right after the answer, before reading or mapping it, the service writes `<caller name>.json`, minified: an `ImportedData<string>` with `Data` (the answer text exactly as received, every field included), `Timestamp` (the time of the answer) and `CallerName` `null`. It adds the caller name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
+13. ✅ Right after the answer, before reading or mapping it, the service writes `<caller name>.json`, minified: an `ImportedData<string>` with `Data` (the answer text exactly as received, every field included), `Timestamp` (the time of the answer), `CallerName` `null` and `LeagueInstanceExternalId` empty. It adds the caller name to the waiting list in the Shared object. When the write fails: a Critical notice that holds the JSON in `Data`, and `null` back. Reason: the mapper may be the thing that fails, so the data must be on disk first.
 
 #### Creating usable data
 
 14. ✅ The service reads the answer text (such as JSON into the Sleeper models) and maps it to models. When reading or mapping fails: an Error notice, `null` back, the file stays.
-15. ✅ The service returns `ImportedData<T>`: the list, the timestamp and its caller name.
+15. ✅ The service returns `ImportedData<T>`: the list, the timestamp, its caller name and the league id, empty when there's no league.
 
 #### Saving the data
 
 16. ✅ Logic passes the `ImportedData<T>` to a save on the Database.
     - ✅ Logic calls `SaveAllAsync` on the Database `IPlayerService`.
-17. ✅ The Database takes the caller name from `ImportedData<T>.CallerName`. `null`: an ordinary save, no last-call time. Filled: go on.
+17. ✅ The Database takes the caller name from `ImportedData<T>.CallerName` and the league id from `ImportedData<T>.LeagueInstanceExternalId`. It always saves the last-call time under both, for ordinary calls too.
 18. ✅ It reads all existing records of that model.
 19. ✅ It maps the received models to database models, foreign keys included. Per database model it finds the stored one with the same unique key, and puts it in `databaseModelsToAdd` (none stored), `databaseModelsToUpdate` (different values; it gets the stored `Id`) or nowhere (same values). The models get no tracking state; nothing is deleted.
     A referenced entry that isn't found, such as NFL team `"KC"`: an Error notice naming it, the save stops with `false`, the file stays.
@@ -105,7 +107,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
     - ✅ `DatabaseModelComparer` finds the stored database model by unique key (replaces `FindExistingDatabaseModels`)
     - ✅ `ImportedDataService` puts each database model in its list (replaces `SetTrackingStates`)
     - ✅ `DatabaseModelComparer.ValidateForeignKeys` pins an Error notice with the missing unique keys, and the save stops with `false`
-20. ✅ It writes those records and the `LastApiCall` time under `CallerName` (the provided timestamp, never "now", so old files keep their own time) in one transaction:
+20. ✅ It writes those records and the `LastApiCall` time under `CallerName` and `LeagueInstanceExternalId` (the provided timestamp, never "now", so old files keep their own time) in one transaction:
     - ✅ Saving the `LastApiCall` time: `LastApiCallService.SaveAsync` (Database)
     - ✅ The transaction: `ImportedDataWriteService.SaveAllAsync` (Database)
     - ✅ The method returns `true`: commit
@@ -132,6 +134,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 ### C. Startup
 
+- Once the database answers, and before the check for waiting files, startup loads the saved last-call times of all calls, limited or not, into the Shared object.
 - `StartUpAsync` in Logic (`FantasyInformator.Logic/Services/Startup/StartupLogic.cs`) also checks for waiting files once the database answers, with one check in Shared for all services: `UnsavedLimitedCallDataChecker`. It knows the possible file names from `LimitedCallerNames` (reflection over `[LimitedCall]`).
 - The caller names that have a file go in the Shared object (and so in `ApplicationState`). A Warning notice is pinned per file found.
 - The unsaved-data screen shows the user which data is still waiting to be saved. Fetching that data again then saves it (step 25).
@@ -139,6 +142,7 @@ Work through "Work, in order" from top to bottom. The first item without ✅ is 
 
 Built:
 
+- ✅ Loading the last-call times: `LastApiCallService.LoadAllAsync` (Database), called by `StartupLogic.LoadLastCallTimesAsync` (Logic)
 - ✅ The startup file check: `UnsavedLimitedCallDataChecker` (Shared)
 - ✅ `StartUpAsync` extended (Logic)
 

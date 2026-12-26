@@ -59,6 +59,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
         var result = await _service.GetUserAsync(Username, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(string.Empty, result.LeagueInstanceExternalId);
         var owner = Assert.ContainsSingle(result.Data);
         Assert.AreEqual(user.UserId, owner.ExternalId);
         Assert.AreEqual(user.DisplayName, owner.Name);
@@ -116,6 +117,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
         var result = await _service.GetLeagueUsersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual(
             _leagueUsers.Select(leagueUser => leagueUser.UserId).ToList(),
             [.. result.Data.Select(owner => owner.ExternalId)]);
@@ -160,6 +162,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
         var result = await _service.GetRostersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual(
             rosters.Select(roster => roster.RosterId.ToString(CultureInfo.InvariantCulture)).ToList(),
             [.. result.Data.Select(fantasyTeam => fantasyTeam.ExternalId)]);
@@ -235,6 +238,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
         var result = await _service.GetRostersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         Assert.IsEmpty(result.Data);
     }
 
@@ -250,6 +254,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
         var result = await _service.GetRostersAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         Assert.IsEmpty(result.Data);
     }
 

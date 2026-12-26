@@ -88,6 +88,7 @@ public sealed class OwnerServiceTests(TestContext testContext)
             Arg.Is<Func<EntityMapContext, IEnumerable<OwnerDb>>>(mapImportedModels =>
                 mapImportedModels(new EntityMapContext()).Single().Name == OwnerName),
             CallerName,
+            string.Empty,
             CalledAtUtc,
             testContext.CancellationToken);
     }

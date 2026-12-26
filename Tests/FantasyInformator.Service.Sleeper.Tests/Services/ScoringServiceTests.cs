@@ -50,6 +50,7 @@ public sealed class ScoringServiceTests(TestContext testContext)
         var result = await _service.GetMatchupsAsync(LeagueId, Week, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual(
             _matchups.SelectMany(matchup => matchup.PlayersPoints.Keys).ToList(),
             [.. result.Data.Select(fantasyScore => fantasyScore.GameAppearance!.Player!.ExternalId)]);

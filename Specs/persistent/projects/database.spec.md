@@ -77,7 +77,7 @@ What follows from this:
 - An import never deletes anything.
 - An empty list only saves the last-call time.
 - Two models with the same new unique key in one import are both added. The table refuses that, so the whole save fails.
-- The last-call time is always saved without a league, because `ImportedDataWriteService` gives none.
+- The last-call time is saved per league instance when the league id is part of the call, otherwise with an empty text. Both come from `ImportedData<T>.LeagueInstanceExternalId`.
 - The owner of an imported fantasy team gets lost. `OwnerId` isn't a foreign key, so step 2 makes no key mapping of the owners and step 3 can't find the `Id`. `OwnerId` stays empty, without a notice. `RosteredPlayer.PlayerId` has the same problem, but no service saves rostered players yet.
 - The limited call register gets the new last-call time just before the transaction is completed. When completing it fails, the exception throws on, and the register keeps a time that isn't in the database.
 

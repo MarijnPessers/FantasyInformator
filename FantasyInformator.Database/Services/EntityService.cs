@@ -54,6 +54,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
             ? importedDataService.SaveAllAsync(
                 context => Map(importedData.Data, context),
                 callerName,
+                importedData.LeagueInstanceExternalId,
                 importedData.Timestamp,
                 cancellationToken)
             : SaveAllAsync(importedData.Data, cancellationToken);

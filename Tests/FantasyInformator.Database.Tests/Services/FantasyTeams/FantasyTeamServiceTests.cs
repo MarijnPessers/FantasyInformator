@@ -88,6 +88,7 @@ public sealed class FantasyTeamServiceTests(TestContext testContext)
             Arg.Is<Func<EntityMapContext, IEnumerable<FantasyTeamDb>>>(mapImportedModels =>
                 mapImportedModels(new EntityMapContext()).Single().Name == FantasyTeamName),
             CallerName,
+            string.Empty,
             CalledAtUtc,
             testContext.CancellationToken);
     }

@@ -85,6 +85,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
             Arg.Is<Func<EntityMapContext, IEnumerable<LeagueDb>>>(mapImportedModels =>
                 mapImportedModels(new EntityMapContext()).Single().Name == LeagueName),
             CallerName,
+            string.Empty,
             CalledAtUtc,
             testContext.CancellationToken);
     }

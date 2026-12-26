@@ -21,6 +21,7 @@ internal interface IImportedDataWriteService
         IReadOnlyList<TDatabaseModel> databaseModelsToAdd,
         IReadOnlyList<TDatabaseModel> databaseModelsToUpdate,
         string callerName,
+        string leagueInstanceExternalId,
         DateTime calledAtUtc,
         CancellationToken cancellationToken)
         where TDatabaseModel : BaseEntityDb;
@@ -42,6 +43,7 @@ internal class ImportedDataWriteService(
         IReadOnlyList<TDatabaseModel> databaseModelsToAdd,
         IReadOnlyList<TDatabaseModel> databaseModelsToUpdate,
         string callerName,
+        string leagueInstanceExternalId,
         DateTime calledAtUtc,
         CancellationToken cancellationToken)
         where TDatabaseModel : BaseEntityDb
@@ -56,7 +58,11 @@ internal class ImportedDataWriteService(
                 databaseModelsToUpdate,
                 [],
                 cancellationToken)
-            && await lastApiCallService.SaveAsync(callerName, calledAtUtc, cancellationToken);
+            && await lastApiCallService.SaveAsync(
+                callerName,
+                leagueInstanceExternalId,
+                calledAtUtc,
+                cancellationToken);
 
         if (isSaved)
         {

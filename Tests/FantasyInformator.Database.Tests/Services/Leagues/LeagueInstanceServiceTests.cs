@@ -59,6 +59,7 @@ public sealed class LeagueInstanceServiceTests(TestContext testContext)
         _ = _importedDataService.SaveAllAsync(
                 Arg.Any<Func<EntityMapContext, IEnumerable<LeagueInstanceDb>>>(),
                 CallerName,
+                string.Empty,
                 CalledAtUtc,
                 testContext.CancellationToken)
             .Returns(true);
@@ -198,6 +199,6 @@ public sealed class LeagueInstanceServiceTests(TestContext testContext)
 
         Assert.IsFalse(result);
         _ = await _importedDataService.DidNotReceiveWithAnyArgs()
-            .SaveAllAsync<LeagueInstanceDb>(default!, default!, default, default);
+            .SaveAllAsync<LeagueInstanceDb>(default!, default!, default!, default, default);
     }
 }

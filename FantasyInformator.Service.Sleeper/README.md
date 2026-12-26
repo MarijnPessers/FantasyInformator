@@ -37,7 +37,7 @@ A user id is the `ExternalId` of an `Owner`. A league id is the `ExternalId` of 
 2. Call its method, with your cancellation token.
 3. Check what it gives back:
    - `null`: the call failed. The notice about it is already pinned.
-   - An `ImportedData<T>`: the models are in `Data`, with the time of the answer and the caller name. The list is empty when Sleeper has nothing, such as for an unknown username, and also when Sleeper answers with an error code, such as 404. Only an error code pins a notice.
+   - An `ImportedData<T>`: the models are in `Data`, with the time of the answer, the caller name and the league id. The league id is empty when it isn't part of the call, such as for `GetUserAsync`. The list is empty when Sleeper has nothing, such as for an unknown username, and also when Sleeper answers with an error code, such as 404. Only an error code pins a notice.
 4. Add what the call doesn't give before you save: the league instance of a fantasy team, and the league instance and the game of a fantasy score.
 
 A model from Sleeper isn't filled like a model from the database: see "Models that point to each other" in the [Domain README](../FantasyInformator.Domain/README.md#models-that-point-to-each-other).

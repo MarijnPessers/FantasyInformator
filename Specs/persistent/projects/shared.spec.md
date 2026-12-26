@@ -43,9 +43,9 @@ The caller gives `this`, and the compiler fills in the method name. A caller tha
 
 ### External data
 
-`ImportedData<T>` is what every service returns: the data, its timestamp and the caller name. The caller name stays `null` until the data is mapped to models.
+`ImportedData<T>` is what every service returns: the data, its timestamp, the caller name and the league instance. The caller name stays `null`, and the league instance empty, until the data is mapped to models. The league instance also stays empty when the league id isn't part of the call.
 
-`ExternalDataService.GetDataAsync` gets three methods from the service: one makes the external call, one turns the raw data into external models, one maps those to models.
+`ExternalDataService.GetDataAsync` gets three methods from the service: one makes the external call, one turns the raw data into external models, one maps those to models. It also gets the league id, or an empty text when the call has none.
 
 1. It makes the external call through `ExternalCallHandler`. An answer outside the 200 range: an Error notice, and it goes on with an empty list. No answer at all, such as no internet (`HttpRequestException` without a status code): throws on.
 2. It turns the raw data into external models. `JsonException`: an Error notice, and `null`.

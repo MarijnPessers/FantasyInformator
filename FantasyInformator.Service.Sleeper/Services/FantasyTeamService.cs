@@ -53,6 +53,7 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
             token => GetSleeperUserTextAsync(username, token),
             SleeperJson.ConvertToExternalModel<SleeperModels.User>,
             MapUser,
+            string.Empty,
             cancellationToken);
 
     /// <inheritdoc/>
@@ -61,6 +62,7 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
             token => GetSleeperLeagueUsersTextAsync(leagueId, token),
             SleeperJson.ConvertToExternalModels<SleeperModels.LeagueUser>,
             MapLeagueUsers,
+            leagueId,
             cancellationToken);
 
     /// <inheritdoc/>
@@ -72,6 +74,7 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
             token => GetSleeperLeagueUsersTextAsync(leagueId, token),
             SleeperJson.ConvertToExternalModels<SleeperModels.LeagueUser>,
             externalLeagueUsers => externalLeagueUsers,
+            leagueId,
             cancellationToken);
 
         if (leagueUsers is null)
@@ -83,6 +86,7 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
             token => httpClientFactory.GetSleeperLeagueTextAsync(leagueId, token),
             SleeperJson.ConvertToExternalModel<SleeperModels.League>,
             externalLeagues => externalLeagues,
+            leagueId,
             cancellationToken);
 
         return leagues switch
@@ -92,8 +96,9 @@ internal class FantasyTeamService(IHttpClientFactory httpClientFactory, INoticeB
                 token => GetSleeperRostersTextAsync(leagueId, token),
                 SleeperJson.ConvertToExternalModels<SleeperModels.Roster>,
                 rosters => MapFantasyTeams(rosters, leagueUsers.Data, league.RosterPositions),
+                leagueId,
                 cancellationToken),
-            _ => new([], leagues.Timestamp, leagues.CallerName),
+            _ => new([], leagues.Timestamp, leagues.CallerName) { LeagueInstanceExternalId = leagueId },
         };
     }
 

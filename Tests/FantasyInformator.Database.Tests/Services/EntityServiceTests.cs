@@ -18,6 +18,7 @@ namespace FantasyInformator.Database.Tests.Services;
 public sealed class EntityServiceTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
+    private const string LeagueInstanceExternalId = "TestLeagueInstanceExternalId";
 
     private IDatabaseReadService _databaseReadService = null!;
     private IDatabaseWriteService _databaseWriteService = null!;
@@ -105,18 +106,20 @@ public sealed class EntityServiceTests(TestContext testContext)
         _ = _importedDataService.SaveAllAsync(
                 Arg.Any<Func<EntityMapContext, IEnumerable<PlayerDb>>>(),
                 CallerName,
+                LeagueInstanceExternalId,
                 timestamp,
                 testContext.CancellationToken)
             .Returns(isSaved);
 
         var result = await _service.SaveAllAsync(
-            new ImportedData<Player>([], timestamp, CallerName),
+            new ImportedData<Player>([], timestamp, CallerName) { LeagueInstanceExternalId = LeagueInstanceExternalId },
             testContext.CancellationToken);
 
         Assert.AreEqual(isSaved, result);
         _ = await _importedDataService.Received(1).SaveAllAsync(
             Arg.Any<Func<EntityMapContext, IEnumerable<PlayerDb>>>(),
             CallerName,
+            LeagueInstanceExternalId,
             timestamp,
             testContext.CancellationToken);
     }
@@ -139,6 +142,7 @@ public sealed class EntityServiceTests(TestContext testContext)
             Arg.Is<Func<EntityMapContext, IEnumerable<PlayerDb>>>(mapImportedModels =>
                 mapImportedModels(new EntityMapContext()).Single().Name == "TestImportedPlayer"),
             CallerName,
+            string.Empty,
             timestamp,
             testContext.CancellationToken);
     }
@@ -162,7 +166,7 @@ public sealed class EntityServiceTests(TestContext testContext)
             Arg.Is<IReadOnlyList<PlayerDb>>(toDelete => toDelete.Count == 0),
             testContext.CancellationToken);
         _ = await _importedDataService.DidNotReceiveWithAnyArgs()
-            .SaveAllAsync<PlayerDb>(default!, default!, default, default);
+            .SaveAllAsync<PlayerDb>(default!, default!, default!, default, default);
     }
 
     private static Player CreatePlayer(string name, TrackingState state) =>

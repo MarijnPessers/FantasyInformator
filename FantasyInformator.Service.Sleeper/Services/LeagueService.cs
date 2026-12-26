@@ -50,6 +50,7 @@ internal class LeagueService(IHttpClientFactory httpClientFactory, INoticeBoard 
             token => GetSleeperLeaguesOfUserTextAsync(userId, season, token),
             SleeperJson.ConvertToExternalModels<SleeperModels.League>,
             MapLeagueInstances,
+            string.Empty,
             cancellationToken);
 
     /// <inheritdoc/>
@@ -58,6 +59,7 @@ internal class LeagueService(IHttpClientFactory httpClientFactory, INoticeBoard 
             token => httpClientFactory.GetSleeperLeagueTextAsync(leagueId, token),
             SleeperJson.ConvertToExternalModel<SleeperModels.League>,
             MapLeagueInstances,
+            leagueId,
             cancellationToken);
 
     /// <summary>

@@ -33,6 +33,7 @@ internal class NflService(IHttpClientFactory httpClientFactory, INoticeBoard not
             GetSleeperStateTextAsync,
             SleeperJson.ConvertToExternalModel<SleeperModels.State>,
             MapSeason,
+            string.Empty,
             cancellationToken);
 
     /// <summary>

@@ -37,6 +37,7 @@ internal class ScoringService(IHttpClientFactory httpClientFactory, INoticeBoard
             token => GetSleeperMatchupsTextAsync(leagueId, week, token),
             SleeperJson.ConvertToExternalModels<SleeperModels.Matchup>,
             MapFantasyScores,
+            leagueId,
             cancellationToken);
 
     /// <summary>

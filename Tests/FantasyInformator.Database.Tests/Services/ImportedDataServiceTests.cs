@@ -12,6 +12,7 @@ namespace FantasyInformator.Database.Tests.Services;
 public sealed class ImportedDataServiceTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
+    private const string LeagueInstanceExternalId = "TestLeagueInstanceExternalId";
 
     private static readonly DateTime CalledAtUtc = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
@@ -36,7 +37,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
                 new Dictionary<Type, IReadOnlyDictionary<string, Guid>>()));
         _databaseModelComparer = Substitute.For<IDatabaseModelComparer>();
         _importedDataWriteService = Substitute.For<IImportedDataWriteService>();
-        _ = _importedDataWriteService.SaveAllAsync<PlayerDb>(default!, default!, default!, default, default)
+        _ = _importedDataWriteService.SaveAllAsync<PlayerDb>(default!, default!, default!, default!, default, default)
             .ReturnsForAnyArgs(true);
         _service = new ImportedDataService(_databaseReadService, _databaseModelComparer, _importedDataWriteService);
     }
@@ -56,6 +57,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
             Arg.Is<IReadOnlyList<PlayerDb>>(toAdd => toAdd.Count == 1 && toAdd[0].Name == "TestPlayer"),
             Arg.Is<IReadOnlyList<PlayerDb>>(toUpdate => toUpdate.Count == 0),
             CallerName,
+            LeagueInstanceExternalId,
             CalledAtUtc,
             testContext.CancellationToken);
     }
@@ -72,7 +74,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
 
         Assert.IsFalse(result);
         _ = await _importedDataWriteService.DidNotReceiveWithAnyArgs()
-            .SaveAllAsync<PlayerDb>(default!, default!, default!, default, default);
+            .SaveAllAsync<PlayerDb>(default!, default!, default!, default!, default, default);
     }
 
     /// <summary>
@@ -92,6 +94,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
             Arg.Is<IReadOnlyList<PlayerDb>>(toUpdate =>
                 toUpdate.Count == 1 && toUpdate[0].Id == ExistingPlayerId && toUpdate[0].Name == "TestPlayer"),
             CallerName,
+            LeagueInstanceExternalId,
             CalledAtUtc,
             testContext.CancellationToken);
     }
@@ -112,6 +115,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
             Arg.Is<IReadOnlyList<PlayerDb>>(toAdd => toAdd.Count == 0),
             Arg.Is<IReadOnlyList<PlayerDb>>(toUpdate => toUpdate.Count == 0),
             CallerName,
+            LeagueInstanceExternalId,
             CalledAtUtc,
             testContext.CancellationToken);
     }
@@ -130,7 +134,7 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
 
         Assert.IsFalse(result);
         _ = await _importedDataWriteService.DidNotReceiveWithAnyArgs()
-            .SaveAllAsync<PlayerDb>(default!, default!, default!, default, default);
+            .SaveAllAsync<PlayerDb>(default!, default!, default!, default!, default, default);
     }
 
     /// <summary>
@@ -143,12 +147,13 @@ public sealed class ImportedDataServiceTests(TestContext testContext)
             .Returns(areForeignKeysValid);
 
     /// <summary>
-    /// Saves one imported player with the caller name and the last-call time.
+    /// Saves one imported player with the caller name, league instance and last-call time.
     /// </summary>
     private Task<bool> SaveAllAsync() =>
         _service.SaveAllAsync<PlayerDb>(
             _ => [new PlayerDb { Id = Guid.NewGuid(), ExternalId = "TestExternalId", Name = "TestPlayer" }],
             CallerName,
+            LeagueInstanceExternalId,
             CalledAtUtc,
             testContext.CancellationToken);
 

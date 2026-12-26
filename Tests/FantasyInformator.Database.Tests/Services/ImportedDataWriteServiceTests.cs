@@ -14,6 +14,7 @@ namespace FantasyInformator.Database.Tests.Services;
 public sealed class ImportedDataWriteServiceTests(TestContext testContext)
 {
     private const string CallerName = "TestCallerName";
+    private const string LeagueInstanceExternalId = "TestLeagueInstanceExternalId";
 
     private static readonly DateTime CalledAtUtc = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
@@ -45,7 +46,11 @@ public sealed class ImportedDataWriteServiceTests(TestContext testContext)
         var result = await SaveAllAsync();
 
         Assert.IsTrue(result);
-        _ = await _lastApiCallService.Received(1).SaveAsync(CallerName, CalledAtUtc, testContext.CancellationToken);
+        _ = await _lastApiCallService.Received(1).SaveAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            CalledAtUtc,
+            testContext.CancellationToken);
         _noticeBoard.DidNotReceiveWithAnyArgs().Pin(default!);
     }
 
@@ -59,7 +64,7 @@ public sealed class ImportedDataWriteServiceTests(TestContext testContext)
 
         _ = await SaveAllAsync();
 
-        _ = await _lastApiCallService.DidNotReceiveWithAnyArgs().SaveAsync(default!, default, default);
+        _ = await _lastApiCallService.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default, default);
     }
 
     /// <summary>
@@ -91,13 +96,23 @@ public sealed class ImportedDataWriteServiceTests(TestContext testContext)
                 Arg.Any<IReadOnlyList<PlayerDb>>(),
                 testContext.CancellationToken)
             .Returns(areModelsSaved);
-        _ = _lastApiCallService.SaveAsync(CallerName, CalledAtUtc, testContext.CancellationToken)
+        _ = _lastApiCallService.SaveAsync(
+                CallerName,
+                LeagueInstanceExternalId,
+                CalledAtUtc,
+                testContext.CancellationToken)
             .Returns(isLastCallTimeSaved);
     }
 
     /// <summary>
-    /// Saves two empty lists of database models with the caller name and the last-call time.
+    /// Saves two empty lists of database models with the caller name, league instance and last-call time.
     /// </summary>
     private Task<bool> SaveAllAsync() =>
-        _service.SaveAllAsync<PlayerDb>([], [], CallerName, CalledAtUtc, testContext.CancellationToken);
+        _service.SaveAllAsync<PlayerDb>(
+            [],
+            [],
+            CallerName,
+            LeagueInstanceExternalId,
+            CalledAtUtc,
+            testContext.CancellationToken);
 }

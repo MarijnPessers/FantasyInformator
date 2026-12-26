@@ -14,6 +14,7 @@ namespace FantasyInformator.Shared.Tests.ExternalData;
 public sealed class ExternalDataServiceTests(TestContext testContext)
 {
     private const string RawData = "TestRawData";
+    private const string LeagueInstanceExternalId = "TestLeagueInstanceExternalId";
 
     private INoticeBoard _noticeBoard = null!;
     private TestService _service = null!;
@@ -88,9 +89,11 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
     {
         var result = await _service.GetTestDataAsync(
             _ => Task.FromResult(RawData),
+            leagueInstanceExternalId: LeagueInstanceExternalId,
             cancellationToken: testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueInstanceExternalId, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual([RawData], result.Data.ToList());
         Assert.AreEqual(
             $"{typeof(TestService).FullName}.{nameof(TestService.GetTestDataAsync)}",
@@ -164,11 +167,13 @@ public sealed class ExternalDataServiceTests(TestContext testContext)
             Func<CancellationToken, Task<string>> externalCall,
             Func<string, IReadOnlyList<string>>? convertRawData = null,
             Func<IReadOnlyList<string>, IReadOnlyList<string>>? mapExternalModels = null,
+            string leagueInstanceExternalId = "",
             CancellationToken cancellationToken = default) =>
             GetDataAsync(
                 externalCall,
                 convertRawData ?? (text => [text]),
                 mapExternalModels ?? (models => models),
+                leagueInstanceExternalId,
                 cancellationToken);
     }
 }

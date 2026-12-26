@@ -53,6 +53,7 @@ internal class PlayerService(
             GetSleeperPlayersTextAsync,
             ConvertPlayers,
             MapPlayers,
+            string.Empty,
             cancellationToken);
 
     /// <summary>

@@ -64,6 +64,7 @@ public abstract class LimitedCallService(
         Func<CancellationToken, Task<string>> externalCall,
         Func<string, IReadOnlyList<TExternalModel>> convertRawData,
         Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
+        string leagueInstanceExternalId,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
@@ -93,7 +94,7 @@ public abstract class LimitedCallService(
         var importedData = ConvertRawData(rawData, convertRawData, callerName);
 
         return importedData is not null
-            ? MapImportedData(importedData, mapExternalModels, callerName)
+            ? MapImportedData(importedData, mapExternalModels, callerName, leagueInstanceExternalId)
             : null;
     }
 

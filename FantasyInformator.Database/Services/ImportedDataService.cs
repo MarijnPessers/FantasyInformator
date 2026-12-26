@@ -14,11 +14,13 @@ internal interface IImportedDataService
     /// </summary>
     /// <param name="mapImportedModels">Maps the imported models to database models.</param>
     /// <param name="callerName">The caller name of the call that gave the imported data.</param>
+    /// <param name="leagueInstanceExternalId">Empty when the league id isn't part of the call.</param>
     /// <param name="calledAtUtc">The last-call time to save.</param>
     /// <param name="cancellationToken">Cancels the save.</param>
     Task<bool> SaveAllAsync<TDatabaseModel>(
         Func<EntityMapContext, IEnumerable<TDatabaseModel>> mapImportedModels,
         string callerName,
+        string leagueInstanceExternalId,
         DateTime calledAtUtc,
         CancellationToken cancellationToken)
         where TDatabaseModel : BaseEntityDb;
@@ -36,6 +38,7 @@ internal class ImportedDataService(
     public async Task<bool> SaveAllAsync<TDatabaseModel>(
         Func<EntityMapContext, IEnumerable<TDatabaseModel>> mapImportedModels,
         string callerName,
+        string leagueInstanceExternalId,
         DateTime calledAtUtc,
         CancellationToken cancellationToken)
         where TDatabaseModel : BaseEntityDb
@@ -57,6 +60,7 @@ internal class ImportedDataService(
             databaseModelsToAdd,
             databaseModelsToUpdate,
             callerName,
+            leagueInstanceExternalId,
             calledAtUtc,
             cancellationToken);
     }

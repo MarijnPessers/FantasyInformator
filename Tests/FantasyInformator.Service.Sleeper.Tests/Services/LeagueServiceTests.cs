@@ -53,6 +53,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
         var result = await _service.GetLeaguesOfUserAsync(UserId, Year, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(string.Empty, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual(
             leagues.Select(league => league.LeagueId).ToList(),
             [.. result.Data.Select(leagueInstance => leagueInstance.ExternalId)]);
@@ -98,6 +99,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
         var result = await _service.GetLeagueAsync(LeagueId, testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueId, result.LeagueInstanceExternalId);
         var leagueInstance = Assert.ContainsSingle(result.Data);
         Assert.AreEqual(league.LeagueId, leagueInstance.ExternalId);
         Assert.AreEqual(league.PreviousLeagueId, leagueInstance.PreviousExternalId);

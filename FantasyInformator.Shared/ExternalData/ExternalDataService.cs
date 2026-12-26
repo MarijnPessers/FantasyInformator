@@ -24,11 +24,13 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     /// <summary>
     /// Returns the mapped answer of <paramref name="externalCall"/> as imported data, else <see langword="null"/>.
     /// </summary>
+    /// <param name="leagueInstanceExternalId">Empty when the league id isn't part of the call.</param>
     /// <param name="methodName">The name of the calling method, which the compiler fills in.</param>
     protected virtual async Task<ImportedData<TModel>?> GetDataAsync<TExternalModel, TModel>(
         Func<CancellationToken, Task<string>> externalCall,
         Func<string, IReadOnlyList<TExternalModel>> convertRawData,
         Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
+        string leagueInstanceExternalId,
         CancellationToken cancellationToken,
         [CallerMemberName] string methodName = "")
     {
@@ -36,7 +38,7 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
         var rawData = await GetRawDataAsync(externalCall, callerName, cancellationToken);
 
         return rawData is not null && ConvertRawData(rawData, convertRawData, callerName) is { } importedData
-            ? MapImportedData(importedData, mapExternalModels, callerName)
+            ? MapImportedData(importedData, mapExternalModels, callerName, leagueInstanceExternalId)
             : null;
     }
 
@@ -97,16 +99,20 @@ public abstract class ExternalDataService(INoticeBoard noticeBoard)
     }
 
     /// <summary>
-    /// Maps the imported data to models with their caller name, or returns null when that fails.
+    /// Maps the imported data to models with their caller name and league instance, or returns null when that fails.
     /// </summary>
     protected ImportedData<TModel>? MapImportedData<TExternalModel, TModel>(
         ImportedData<TExternalModel> importedData,
         Func<IReadOnlyList<TExternalModel>, IReadOnlyList<TModel>> mapExternalModels,
-        string callerName)
+        string callerName,
+        string leagueInstanceExternalId)
     {
         try
         {
-            return new(mapExternalModels(importedData.Data), importedData.Timestamp, callerName);
+            return new(mapExternalModels(importedData.Data), importedData.Timestamp, callerName)
+            {
+                LeagueInstanceExternalId = leagueInstanceExternalId,
+            };
         }
         catch (ArgumentException exception)
         {

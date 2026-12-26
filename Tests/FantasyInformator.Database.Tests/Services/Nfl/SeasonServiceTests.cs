@@ -85,6 +85,7 @@ public sealed class SeasonServiceTests(TestContext testContext)
             Arg.Is<Func<EntityMapContext, IEnumerable<SeasonDb>>>(mapImportedModels =>
                 mapImportedModels(new EntityMapContext()).Single().Year == SeasonYear),
             CallerName,
+            string.Empty,
             CalledAtUtc,
             testContext.CancellationToken);
     }

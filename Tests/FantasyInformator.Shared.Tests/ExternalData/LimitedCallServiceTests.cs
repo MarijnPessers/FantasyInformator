@@ -21,6 +21,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
     private const int TextCount = 3;
     private const string DataFolder = "TestDataFolder";
     private const string FileText = "TestFileText";
+    private const string LeagueInstanceExternalId = "TestLeagueInstanceExternalId";
 
     private static readonly string CallerName =
         $"{typeof(TextService).FullName}.{nameof(TextService.GetLimitedTextsAsync)}";
@@ -119,6 +120,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
         var result = await _service.GetLimitedTextsAsync(testContext.CancellationToken);
 
         Assert.IsNotNull(result);
+        Assert.AreEqual(LeagueInstanceExternalId, result.LeagueInstanceExternalId);
         Assert.AreSequenceEqual([_answerText], result.Data.ToList());
         Assert.AreEqual(CallerName, result.CallerName);
     }
@@ -509,6 +511,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
                 _ => Task.FromResult(answerText),
                 text => [text],
                 texts => texts,
+                string.Empty,
                 cancellationToken);
 
         [LimitedCall("TestDataName", "TestLoadInstruction")]
@@ -517,6 +520,7 @@ public sealed class LimitedCallServiceTests(TestContext testContext)
                 _ => Task.FromResult(answerText),
                 ConvertText,
                 texts => texts,
+                LeagueInstanceExternalId,
                 cancellationToken);
 
         /// <summary>
