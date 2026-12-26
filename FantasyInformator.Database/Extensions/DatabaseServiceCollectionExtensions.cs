@@ -2,6 +2,7 @@ using FantasyInformator.Database.Context;
 using FantasyInformator.Database.Services;
 using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Database.Services.FantasyTeams;
+using FantasyInformator.Database.Services.Leagues;
 using FantasyInformator.Database.Services.Nfl;
 using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Database.Settings;
@@ -51,6 +52,8 @@ public static class DatabaseServiceCollectionExtensions
             _ = services.AddScoped<IImportedDataWriteService, ImportedDataWriteService>();
             _ = services.AddScoped<IImportedDataService, ImportedDataService>();
             _ = services.AddScoped<IFantasyTeamService, FantasyTeamService>();
+            _ = services.AddScoped<ILeagueInstanceService, LeagueInstanceService>();
+            _ = services.AddScoped<ILeagueService, LeagueService>();
             _ = services.AddScoped<IOwnerService, OwnerService>();
             _ = services.AddScoped<IPlayerService, PlayerService>();
             _ = services.AddScoped<ISeasonService, SeasonService>();

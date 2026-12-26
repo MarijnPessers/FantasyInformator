@@ -22,6 +22,7 @@ Every functionality is a separate project. A project's README holds its details.
 |---------|---------|
 | [FantasyInformator.App](FantasyInformator.App/README.md) | Blazor front end. It tells State what to change. |
 | [FantasyInformator.State](FantasyInformator.State/README.md) | Holds the data the app shows, changes it and marks what changed. |
+| [FantasyInformator.State.Analyzers](FantasyInformator.State.Analyzers/README.md) | Fails the build when states wait for each other in a cycle |
 | [FantasyInformator.Logic](FantasyInformator.Logic/README.md) | Imports data from Sleeper and nflverse, reads and writes the database, and decides when to save. |
 | [FantasyInformator.Domain](FantasyInformator.Domain/README.md) | The application models, known to every project |
 | [FantasyInformator.Shared](FantasyInformator.Shared/README.md) | The application's own library of shared functionality, such as the notice board every project uses to tell about errors and progress, and the mappers |
@@ -30,6 +31,7 @@ Every functionality is a separate project. A project's README holds its details.
 | [FantasyInformator.Service.Nflverse](FantasyInformator.Service.Nflverse/README.md) | Kickoff times from nflverse |
 | [FantasyInformator.Database](FantasyInformator.Database/README.md) | Code-first database |
 | [FantasyInformator.Migrator](FantasyInformator.Migrator/README.md) | Creates and applies the database migrations |
+| [FantasyInformator.State.Tests](Tests/FantasyInformator.State.Tests/README.md) | Tests of State: its states, handlers, behaviors and extensions |
 | [FantasyInformator.Tests](Tests/FantasyInformator.Tests/README.md) | Tests of chosen flows through State and Logic, with stand-ins for Sleeper and the database |
 
 A project with its own models (Sleeper, Nflverse, Database) holds the mappers between those models and Domain, so no other project needs to know its models.

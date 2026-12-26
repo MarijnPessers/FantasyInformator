@@ -1,20 +1,26 @@
 # FantasyInformator.Service.Nflverse
 
-Gives the kickoff times that Sleeper lacks. Sleeper's schedule has the day of each game but not the time. This project reads the public nflverse schedule file.
+The project for everything that comes from Nflverse: public files on GitHub with data about NFL games. It exists because Sleeper gives only the day of a game, while Nflverse gives the kickoff time too.
 
-- References `FantasyInformator.Domain`. Its own models hold only the columns used.
-- The address of the nflverse files is the setting `Nflverse:BaseUrl` in `appsettings.json`. The application doesn't start without it.
-- One call returns all seasons. Other seasons are dropped after reading.
-- The file's kickoff time is Eastern time. It is converted to UTC.
-- Team codes can differ from Sleeper's.
-- It is not an official source. If the call fails, the rest of the application keeps working.
-- Nothing is called unless a button is pressed.
-- Only the schedule service interface (schedule of one season) and `GameMapper` exist so far. The service returns application models; the nflverse models stay inside the project.
-- This project knows only two kinds of models, so `.Map()` on a model or a tuple maps it to the other kind, such as `game.Map()`. Application models have no `.Map()`, because data only goes from nflverse to the application. The `.Map()` methods are generated on build from the mappers.
-- A model imported from a service has the state New, because it is not in the database yet.
+For example, Nflverse has the game of the Kansas City Chiefs at the Los Angeles Rams on 3 December 2026, at 20:15 in New York. This project turns that into a `Game` with its kickoff in UTC, 4 December at 01:15, and with the team codes that Sleeper uses, `KC` and `LAR`.
 
-The home and away team of a game are stubs that hold only the external id. Team codes are changed to Sleeper's. A kickoff time that does not exist in Eastern time throws.
+It knows Domain and Shared. Just before it compiles, it runs Tool.MapGenerator, which writes its `.Map()` methods. Logic uses it.
 
-No field of an nflverse model is required; each gets a default instead, such as an empty text. nflverse decides what the file holds, and a field that must be there would make reading the whole file fail when it is missing. The mapper checks instead: it throws when the home or away team code is empty, because an application model always needs it.
+[[_TOC_]]
 
-Source: the public nflverse games file on GitHub.
+## Settings
+
+The setting is in the `Nflverse` section of `appsettings.json` in the App. It isn't in .NET user secrets.
+
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `BaseUrl` | The address that every call to Nflverse starts with. It must end in a slash. | The application doesn't start. |
+
+## How to use it
+
+### Registering
+
+Call these two methods once, when the application starts. `AddLogicServices` in Logic already does that, so a project that uses Logic doesn't have to.
+
+1. `AddNflverseOptions`, with the configuration of the application. It reads the setting.
+2. `AddNflverseServices`. It registers the HTTP client for Nflverse.

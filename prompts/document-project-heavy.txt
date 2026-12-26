@@ -1,0 +1,16 @@
+Project: FantasyInformator.State
+
+Understand this project, and write its README and its spec the way Specs/persistent/documentation.spec.md says.
+
+1. Read documentation.spec.md. It says where the README and the spec are, what goes in which, and in which order.
+2. Read Specs/persistent/projects/solution.spec.md and Specs/persistent/terminology.spec.md.
+3. Read the code of the project until you understand what it does and how it works.
+4. Write the README and the spec. Keep what they already say when it is still true.
+5. When a folder in the project has its own README, move its text to these two files, delete it, and correct the links to it.
+
+- The README and the spec of FantasyInformator.Shared are an example of the result.
+- Leave out everything that is only half implemented, such as an interface without a class behind it, or a method that throws NotImplementedException.
+- Don't look for mistakes in the code. That is done later.
+- Don't guess a reason. Ask me.
+
+implement

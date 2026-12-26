@@ -88,6 +88,7 @@ internal class LeagueService(IHttpClientFactory httpClientFactory, INoticeBoard 
         return new()
         {
             ExternalId = leagueInstance.ExternalId,
+            PreviousExternalId = leagueInstance.PreviousExternalId,
             League = league,
             Season = leagueInstance.Season,
             LeagueSlots = leagueSlots,

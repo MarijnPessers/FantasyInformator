@@ -1,0 +1,17 @@
+Project: FantasyInformator.State
+
+Your predecessor got the prompt in prompts/document-project-heavy.txt, for the project above. Check what your predecessor wrote.
+
+1. Read that prompt. Only your predecessor had to write: you change nothing, so its "implement" isn't for you.
+2. Do its steps 1, 2 and 3 yourself, so you know the documentation spec and understand the project.
+3. Read the README and the spec of the project, and check:
+   - Is what they say true?
+   - Do they follow documentation.spec.md?
+   - Do they leave out everything that is only half implemented?
+   - Do you miss something that you needed to understand the project?
+4. Tell me where your predecessor was wrong: the place as path:line, what it says, and what it must say.
+
+- Don't use git.
+- Leave out matters of taste.
+- Don't look for mistakes in the code. That is done later.
+- When something is right, don't mention it. When everything is right, say only that.

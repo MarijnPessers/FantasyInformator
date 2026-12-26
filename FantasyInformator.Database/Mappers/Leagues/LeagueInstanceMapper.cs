@@ -11,6 +11,7 @@ internal sealed class LeagueInstanceMapper : EntityMapper<LeagueInstance, League
         new()
         {
             ExternalId = source.ExternalId,
+            PreviousExternalId = source.PreviousExternalId,
             LeagueId = source.LeagueId,
             SeasonId = source.SeasonId,
         };
@@ -19,8 +20,9 @@ internal sealed class LeagueInstanceMapper : EntityMapper<LeagueInstance, League
         new()
         {
             ExternalId = source.ExternalId,
-            // find the id for LeagueDb belonging to the name provided
-            LeagueId = context.FindId<LeagueDb>(source.League?.Name) ?? source.LeagueId,
+            PreviousExternalId = source.PreviousExternalId,
+            // find the id for LeagueDb belonging to the external id provided
+            LeagueId = context.FindId<LeagueDb>(source.League?.ExternalId) ?? source.LeagueId,
             // find the id for SeasonDb belonging to the year provided
             SeasonId = context.FindId<SeasonDb>(source.Season?.Year) ?? source.SeasonId,
         };

@@ -87,7 +87,7 @@ public sealed class LeagueServiceTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the league instance has the league id, name and year of the league.
+    /// Checks that the league instance has the league id, previous league id, name and year of the league.
     /// </summary>
     [TestMethod]
     public async Task GetLeagueAsync_ShouldReturnLeagueInstance_WhenAnswerHoldsLeague()
@@ -100,7 +100,9 @@ public sealed class LeagueServiceTests(TestContext testContext)
         Assert.IsNotNull(result);
         var leagueInstance = Assert.ContainsSingle(result.Data);
         Assert.AreEqual(league.LeagueId, leagueInstance.ExternalId);
-        Assert.AreEqual(league.Name, leagueInstance.League!.Name);
+        Assert.AreEqual(league.PreviousLeagueId, leagueInstance.PreviousExternalId);
+        Assert.AreEqual(league.LeagueId, leagueInstance.League!.ExternalId);
+        Assert.AreEqual(league.Name, leagueInstance.League.Name);
         Assert.AreEqual(Year, leagueInstance.Season!.Year);
     }
 

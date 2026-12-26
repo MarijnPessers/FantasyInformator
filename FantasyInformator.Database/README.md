@@ -1,497 +1,101 @@
 # FantasyInformator.Database
 
-The code-first database. It has its own database models and hand-written mappers to the application models. The tables match the diagram in the [Models README](../FantasyInformator.Domain/README.md).
+The project that keeps the application's data. It saves the models in an Azure SQL database and reads them back. For example, Logic gives it the players it got from Sleeper. Database then adds the players that aren't in the table yet and updates the ones that changed. Only this project knows what the tables look like.
 
-- References `FantasyInformator.Domain`. Uses Entity Framework Core.
-- Target: Azure SQL Database.
-- The connection strings and the limited-call data folder (`LimitedCallDataFolder`) are in .NET user secrets. One connection string is for the user that reads and writes while the application runs (required), the other for the user that changes tables (migrations only). This one can be copied and used by migration software.
-
-## Settings
-
-The settings are in the `Database` section. The connection strings and the limited-call data folder belong to a person or PC, so they are in .NET user secrets.
-
-| Setting | Meaning | Without the setting |
-|---|---|---|
-| `ConnectionStringApp` | The connection string of the user that reads and writes while the application runs. | Required |
-| `ConnectionStringEF` | The connection string of the user that changes tables, for migrations only. See "EF commands". | Empty |
-| `LimitedCallDataFolder` | The folder where limited-call data is written as a JSON file. See "Saving" and "Handling limited-call data". | Empty |
-| `WakeUpTimeout` | How long the database gets to answer the wake-up call. See "Wake-up call". | 2 minutes |
+Database knows Domain and Shared, and runs Tool.MapGenerator just before it compiles. Logic and Migrator use it.
 
 [[_TOC_]]
 
-## Firewall
+## Settings
 
-The Azure SQL server firewall must allow the PC's public IP address. Add it again when it changes.
+The settings are in the `Database` section. The connection strings hold a password, so both are in .NET user secrets.
 
-## Wake-up call
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `ConnectionStringApp` | The connection string of the `app` user, who reads and writes data while the application runs. | Not in the user secrets: the application uses the one from `appsettings.json`, which has no real password, so it says that the database isn't available. Empty: the application doesn't start. |
+| `ConnectionStringEF` | The connection string of the `ef` user, who creates and changes tables. Only the Migrator reads it, from its own user secrets: see the [Migrator README](../FantasyInformator.Migrator/README.md). | The application works without it. The Migrator can't reach the database. |
+| `WakeUpTimeout` | How long the database gets to wake up, such as `00:02:00`. See "Waking the database". | 2 minutes |
 
-The Azure SQL database pauses itself when nobody uses it, so the first call after a pause can take a long time.
+## How to use it
 
-At startup the app wakes the database once. An error, or no answer within `WakeUpTimeout` (2 minutes, in the `Database` section), means the database is unavailable.
+### Registering
 
-## Timeouts, cancels and database errors
+Call `AddDatabaseOptions` and `AddDatabaseServices` once, when the application starts. `AddLogicServices` in Logic already does, so a project that uses Logic doesn't have to.
 
-Every database call runs through `ExternalCallHandler` from Shared: the public method hands a local function to `ExternalCallHandler.GetAsync` or `ExternalCallHandler.RunCommandAsync` and gives `this`. A timeout or cancel then pins a Warning notice, a database error (`DbException`) a Critical notice, and both give back `null` or `false`. `LastApiCallService.LoadLastCallTimeAsync` does it this way, and so do `GetAll` and `SaveAll` of the Shared base classes. See "External call handler" in the [Shared README](../FantasyInformator.Shared/README.md).
+### Waking the database
 
-## Models and mappers
+The database pauses itself when nobody uses it, so the first call after a pause can take long. Call `WakeUpAsync` of `IDatabaseWakeUpService` before any other call to the database. It gives back `true` when the database is awake, or `false` when it gives an error or doesn't answer within `WakeUpTimeout`.
 
-- The database models are currently a copy of every application model, with the same folders and fields. The one difference: they have no state, and every model holds two dates, `CreatedUtc` and `UpdatedUtc`. The dates are for database administration only and are not mapped to the application models.
-- This project knows only two kinds of models, so `.Map()` on a model or a tuple maps it to the other kind, such as `player.Map()`. The `.Map()` methods are generated on build from the mappers.
-- A model read from the database has the state Unchanged, because it matches the database.
+### Reading and saving
 
-## Tables
+Each of these models has its own service:
 
-The settings of the tables are in the `Schema` folder: one `<Group>Schema` class per group, `ColumnSizes` in `Definitions` and the seed data in `Seeds`. They are not models, but they define how the models behave in the database. The `FantasyInformatorDbContext` stays in the `Context` folder.
+| Service | Model |
+|---------|-------|
+| `IFantasyTeamService` | `FantasyTeam` |
+| `ILeagueInstanceService` | `LeagueInstance`, saved together with its `League` when it is imported |
+| `ILeagueService` | `League` |
+| `IOwnerService` | `Owner` |
+| `IPlayerService` | `Player` |
+| `ISeasonService` | `Season` |
 
-The diagram is a copy of `models.drawio.svg` in the Models project, without the read-only values (such as `IsIrEligible`), because the database does not store them.
+1. Add the interface of the service to the constructor of your class, such as `ISeasonService`.
+2. Call its method, with a cancellation token:
+   - `GetAllAsync` gives back every model in the table, without its navigation properties. It gives back `null` when the read fails.
+   - `SaveAllAsync` gives back `true`, or `false` when the save fails. See "Saving".
+3. Don't pin a notice when you get `null` or `false`. The service already did.
 
-![Models](models.drawio.svg?t=20261225011702)
+### Saving
 
-The colour of a table tells where its data comes from. The "Source legend" in the diagram shows the same colours:
+Give `SaveAllAsync` one of these two:
 
-- **Light turquoise:** Sleeper.
-- **Light red:** Nflverse.
-- **Light blue:** seeds, the data that a migration puts in the database, such as the NFL teams.
-- **White:** the application itself, such as the player season stats it works out.
+**Imported data**, for everything that comes from Sleeper or Nflverse. Give the whole `ImportedData<T>`, never only its `Data`. Database compares each model with the table and decides by itself:
 
-About the tables:
+- Not in the table yet: added.
+- In the table with other values: updated.
+- In the table with the same values: skipped.
+- In the table, but not in the import: stays as it is.
 
-- `ExternalId` is unique where a model has one, and so are the pairs that must not repeat (for example a player on a roster).
-- The owner of a fantasy team and the player of a roster have no foreign key, because they can point to something not known. The columns are indexed. The owner column is optional, because a team can have no owner.
-- Players, NFL teams, seasons, leagues, league instances, fantasy teams and owners are never deleted. Only rostered players, league slots, slot eligibility and player positions are. Nothing depends on those, so a delete cascades to nothing.
+It saves the last-call time too. Either everything is saved, or nothing. Only a new league stays saved when the league instances after it can't be saved.
 
-## EF commands
+**A list of models**, for models that the application itself changed. The `State` of each model decides, and everything is saved together or not at all:
 
-Run them from the solution folder. The startup project `FantasyInformator.App` registers the context, so the EF tool takes its settings from there. The app user may not change tables, so `database update` gets the connection string of the ef user with `--connection`.
+| `State` | What the save does |
+|---------|--------------------|
+| `New` | Adds the model. When its unique key is already in the table, it updates that one. |
+| `Pending` | Updates the model. |
+| `Deleted` | Deletes the model. |
+| `Unchanged` | Skips the model. |
 
-One time:
+A save never changes the `State` or the `Id` of your models. `ISeasonService` only saves imported data.
 
-```
-dotnet tool install --global dotnet-ef
-```
+### Last-call times
 
-After a change to the database models or their configuration classes:
+`ILastApiCallService` puts last-call times from the database in the limited call register: `LoadAllAsync` those of every API call that still exists in the code, `LoadAsync` the one of a single caller name. A save of imported data already saves the last-call time, so you don't have to call `SaveAsync` yourself.
 
-```
-dotnet ef migrations add <WhatChanged> --project FantasyInformator.Database --startup-project FantasyInformator.App
-dotnet ef database update --project FantasyInformator.Database --startup-project FantasyInformator.App --connection "<connection string of the ef user>"
-```
+### Changing the tables
 
-Instead of `database update` you can use `FantasyInformator.Migrator` (see its README).
+After a change to a database model or to a class in `Schema`, make a migration and apply it. The [Migrator](../FantasyInformator.Migrator/README.md) does both from a menu.
 
-## Saving
+Without the Migrator, run these commands from the solution folder:
 
-- A save writes only objects marked New, Pending or Deleted. Unchanged objects are never sent.
-- Saving imported data also saves its last-call time. Other saves have no API call, so no last-call time.
-- The save takes a flat list of changed models and writes them in one transaction. If one fails, none is written, and a message is created.
-- `CreatedUtc` is set when a record is inserted, `UpdatedUtc` on insert and on every update, with one time for the whole save. An update never overwrites `CreatedUtc`.
-- Not being in a save deletes nothing. Only a Deleted object is deleted.
-- The change tracker of Entity Framework is not used. The state in the application models decides.
-- The global players list is saved right after it is imported because this is informationt hat cannot be retried for a while. Saving it should not be forgotten.
-- Planned: a failed save of limited-call data (data that may only be imported once per time period, such as the players list) is written as a JSON file to the limited-call data folder, and a retry saves the files in the order they were written.
+1. One time only: `dotnet tool install --global dotnet-ef`
+2. Make the migration: `dotnet ef migrations add <WhatChanged> --project FantasyInformator.Database --startup-project FantasyInformator.App`
+3. Apply it: `dotnet ef database update --project FantasyInformator.Database --startup-project FantasyInformator.App --connection "<connection string of the ef user>"`
 
-Before every call, the waiting JSON files are saved first. This subflow is described in [Saving waiting files](#saving-waiting-files) at the end of this README. Every scenario below includes it.
+The last command needs `--connection`, because it would otherwise use the `app` user, who may not change tables.
 
-## Handling limited-call data
+### Firewall
 
-### Saving limited-call data
+The firewall of the Azure SQL server must allow the public IP address of your PC. Add the address again when it changes.
 
-Data from a limited call is data that is only allowed to be imported once per time period.
-Example: the players list. It can't be imported again for a while, so to prevent data loss when we cannot save it to the database, it is first written to a file. When the save fails, the file stays and waits.
+## The tables
 
-Each scenario below is numbered, described in steps and drawn in a diagram. Time runs from top to bottom. A scenario starts by saying which earlier scenario it looks like, and what is different. Every scenario includes the subflow [Saving waiting files](#saving-waiting-files), because it runs before every call.
+Every model has a table with the same fields. The diagram shows them, without the values that aren't saved, such as `IsIrEligible`. What the columns, the keys and the colours mean is under "The models" in the [Domain README](../FantasyInformator.Domain/README.md#the-models).
 
-#### 1. Happy path
+![Models](models.drawio.svg?t=20261226104621)
 
-Nothing is waiting, and the save works.
+Two things aren't in the diagram:
 
-1. New player data is received.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs. Nothing is waiting.
-3. A JSON file with the players and the current time is written. The file name ends with that time, so no two files have the same name.
-4. The players are saved. The same time is saved in the administration. Both happen together: either both are saved, or neither is.
-5. The JSON file is deleted, because it isn't needed anymore.
-6. The save returns `true`.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-
-    Caller->>Save: ⚪ Save list of players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Files: ⚪ Write JSON file ⚪
-    Files-->>Save: 🟢 Written 🟢
-    Save->>Sql: ⚪ Save players ⚪
-    Sql-->>Save: 🟢 Saved 🟢
-    Save->>Files: ⚪ Delete JSON file ⚪
-    Files-->>Save: 🟢 Deleted 🟢
-    Save-->>Caller: 🟢 true 🟢
-```
-
-#### 2. The save fails
-
-Like 1, but the players can't be saved: the file stays and a report is sent. `false` is returned.
-
-1. New player data is received.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs.
-3. A JSON file with the players and the current time is written.
-4. The players and the time are saved together. This fails, so neither is saved.
-5. The JSON file stays and waits.
-6. A report says the save failed.
-7. The save returns `false`.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Save list of players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Files: ⚪ Write JSON file ⚪
-    Files-->>Save: 🟢 Written 🟢
-    Save->>Sql: ⚪ Save players ⚪
-    Sql-->>Save: 🔴 Failed 🔴
-    Note over Files: The JSON file stays and waits
-    Save-)Progress: 🔵 The save failed 🔵
-    Save-->>Caller: 🔴 false 🔴
-```
-
-#### 3. The file can't be written, the save works
-
-Like 1, but the JSON file can't be written: a report is sent, and the save goes on without the file. `true` is returned.
-
-1. New player data is received.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs.
-3. Writing the JSON file fails.
-4. A report says the file could not be written.
-5. The players and the time are saved anyway, because the file is only a backup.
-6. The save returns `true`.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Save list of players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Files: ⚪ Write JSON file ⚪
-    Files-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The file could not be written 🔵
-    Save->>Sql: ⚪ Save players ⚪
-    Sql-->>Save: 🟢 Saved 🟢
-    Save-->>Caller: 🟢 true 🟢
-```
-
-#### 4. The file can't be written, the save fails too
-
-Like 3, but the save fails as well: a second report is sent. `false` is returned.
-
-1. New player data is received.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs.
-3. Writing the JSON file fails, and a report says so.
-4. The players and the time are saved anyway. This fails.
-5. A report says the save failed.
-6. The save returns `false`.
-
-Nothing is kept by the save. In this application the Caller still has the players. When it keeps them, the save can be tried again.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Save list of players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Files: ⚪ Write JSON file ⚪
-    Files-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The file could not be written 🔵
-    Save->>Sql: ⚪ Save players ⚪
-    Sql-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The save failed 🔵
-    Save-->>Caller: 🔴 false 🔴
-```
-
-#### 5. The file isn't deleted after a successful save
-
-Like 1, but the JSON file can't be deleted: a report is sent. `true` is returned.
-
-1. New player data is received.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs.
-3. A JSON file with the players and the current time is written.
-4. The players and the time are saved together.
-5. Deleting the JSON file fails, and a report says so.
-6. The save returns `true`.
-
-The file stays and waits. At the next call it is saved again, which changes nothing, because a save updates rows that already exist. Then it is deleted.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Save list of players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Files: ⚪ Write JSON file ⚪
-    Files-->>Save: 🟢 Written 🟢
-    Save->>Sql: ⚪ Save players ⚪
-    Sql-->>Save: 🟢 Saved 🟢
-    Save->>Files: ⚪ Delete JSON file ⚪
-    Files-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The file could not be deleted 🔵
-    Note over Files: The JSON file stays and waits
-    Save-->>Caller: 🟢 true 🟢
-```
-
-### Reading limited-call data
-
-#### 1. Happy path
-
-Nothing is waiting, and the read works.
-
-1. Get players comes in.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs. Nothing is waiting.
-3. The read is sent to the SQL database. It answers.
-4. The answer is returned.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Sql as ☁️ SQL database ☁️
-
-    Caller->>Save: ⚪ Get players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Sql: ⚪ Read ⚪
-    Sql-->>Save: 🟢 Answer 🟢
-    Save-->>Caller: 🟢 The answer 🟢
-```
-
-#### 2. A read fails
-
-Like 1, but the read fails: a report is sent. `null` is returned.
-
-1. Get players comes in.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs. Nothing is waiting.
-3. The read is sent to the SQL database. It fails.
-4. A report says the read failed.
-5. The read returns `null`.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Get players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Save->>Sql: ⚪ Read ⚪
-    Sql-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The read failed 🔵
-    Save-->>Caller: 🔴 null 🔴
-```
-
-#### 3. A read fails, files were saved first
-
-Like 2, but files were waiting, so the subflow read them: the data read from the last file processed (if any) is returned.
-
-1. Get players comes in.
-2. The subflow [Saving waiting files](#saving-waiting-files) runs. Files are waiting, so their data is read.
-3. The read is sent to the SQL database. It fails.
-4. A report says the read failed.
-5. The data read from the last file processed (if any) is returned.
-
-```mermaid
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    Caller->>Save: ⚪ Get players ⚪
-    Note over Save,Sql: Saving waiting files runs
-    Note over Save: The data of a file was read there
-    Save->>Sql: ⚪ Read ⚪
-    Sql-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The read failed 🔵
-    Save-->>Caller: 🟢 Data from the last file processed, if any 🟢
-```
-
-### Any other call
-
-This call runs the subflow [Saving waiting files](#saving-waiting-files). The rest of what it does has nothing to do with limited-call data.
-
-### Saving waiting files
-
-This subflow runs before every call, whenever waiting JSON files are found, one or more. It saves them into the SQL database, oldest first, so the newest data is saved last. Each file is deleted after it is saved.
-
-#### 1. Happy path
-
-Files are waiting, and the save works.
-
-1. Waiting JSON files are found. They are not read yet.
-2. A `SELECT 1` checks that the SQL database is up. It answers.
-3. The oldest file is read.
-4. Its players and time are saved together.
-5. The file is deleted.
-6. Steps 3 to 5 repeat for each next file.
-7. A report says the files have been written.
-
-```mermaid
-%%{init: {'sequence': {'boxMargin': 20, 'boxTextMargin': 10, 'messageMargin': 45}, 'themeCSS': '.loopLine { stroke-dasharray: 10, 6; }'}}%%
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    rect rgba(0, 200, 0, 0.25)
-        Caller->>Save: ⚪ A. Save list of players ⚪
-    end
-    rect rgba(0, 127, 255, 0.3)
-        Caller->>Save: ⚪ B. Get players ⚪
-    end
-    rect rgba(0, 128, 128, 0.35)
-        Caller->>Save: ⚪ C. Any other call ⚪
-    end
-    Save->>Files: ⚪ Look for waiting files ⚪
-    Files-->>Save: 🟢 Files found 🟢
-    Save->>Sql: ⚪ SELECT 1 ⚪
-    Sql-->>Save: 🟢 Answer 🟢
-    loop Each file, oldest first
-        Save->>Files: ⚪ Read the file ⚪
-        Files-->>Save: 🟢 Players and time 🟢
-        Save->>Sql: ⚪ Save players ⚪
-        Sql-->>Save: 🟢 Saved 🟢
-        Save->>Files: ⚪ Delete JSON file ⚪
-        Files-->>Save: 🟢 Deleted 🟢
-    end
-    Save-)Progress: 🔵 The files have been written 🔵
-    rect rgba(0, 200, 0, 0.25)
-        Save-->>Caller: A. true
-    end
-    rect rgba(0, 127, 255, 0.3)
-        Save-->>Caller: B. The players
-    end
-    rect rgba(0, 128, 128, 0.35)
-        Save-->>Caller: C. The answer
-    end
-```
-
-#### 2. Everything goes wrong
-
-Like 1, but every step fails: each failure sends a report, the files stay, and the call goes ahead.
-
-This is not a real flow. It shows all possible error messages at once. The flow tests have to be deduced from it.
-
-The loop goes through the files oldest first and stops at the first failure. When a file was read before the failure, its data can be returned to Get players.
-
-1. The `SELECT 1` fails: a report says the SQL database can't be reached.
-2. The oldest file can't be read: a report says a found file is not saved yet, because it can't be read.
-3. Saving the file fails: a report says a found file is not saved yet.
-4. Deleting the file fails: a report says the file could not be deleted.
-
-🛑 marks a point where an error can occur. The process stops there, and a value is returned.
-
-"Depends" means the answer depends on what happens with the actual call:
-
-- ¹ A depends on the new save after the loop: `true` when it is saved, `false` when it isn't.
-- ² B depends on the read from the SQL database after the loop: the players when it works, `null` when it fails.
-- ³ C depends on what the other call does after the loop. It gives its usual answer.
-
-```mermaid
-%%{init: {'sequence': {'boxMargin': 20, 'boxTextMargin': 10, 'messageMargin': 45}, 'themeCSS': '.loopLine { stroke-dasharray: 10, 6; }'}}%%
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-    participant Sql as ☁️ SQL database ☁️
-    participant Progress as ✉️ Notice board ✉️
-
-    rect rgba(0, 200, 0, 0.25)
-        Caller->>Save: ⚪ A. Save list of players ⚪
-    end
-    rect rgba(0, 127, 255, 0.3)
-        Caller->>Save: ⚪ B. Get players ⚪
-    end
-    rect rgba(0, 128, 128, 0.35)
-        Caller->>Save: ⚪ C. Any other call ⚪
-    end
-    Save->>Files: ⚪ Look for waiting files ⚪
-    Files-->>Save: 🟢 Files found 🟢
-    Save->>Sql: ⚪ SELECT 1 ⚪
-    Sql-->>Save: 🔴 Failed 🔴
-    Save-)Progress: 🔵 The SQL database can't be reached 🔵
-    Note over Save: 🛑 1
-    loop Each file, oldest first
-        Save->>Files: ⚪ Read the file ⚪
-        Files-->>Save: 🔴 Failed 🔴
-        Save-)Progress: 🔵 Found file not saved yet, can't be read 🔵
-        Note over Save: 🛑 2
-        Save->>Sql: ⚪ Save players ⚪
-        Sql-->>Save: 🔴 Failed 🔴
-        Save-)Progress: 🔵 Found file not saved yet 🔵
-        Note over Save: 🛑 3
-        Save->>Files: ⚪ Delete JSON file ⚪
-        Files-->>Save: 🔴 Failed 🔴
-        Save-)Progress: 🔵 The file could not be deleted 🔵
-        Note over Save: 🛑 4
-    end
-    rect rgba(0, 200, 0, 0.25)
-        Save-->>Caller: 🔴 A. false at 🛑 1 🔴
-        Save-->>Caller: A. Depends¹ at 🛑 2 3 4
-    end
-    rect rgba(0, 127, 255, 0.3)
-        Save-->>Caller: 🟢 B. Players from newest file at 🛑 1 3 🟢
-        Save-->>Caller: B. Depends² at 🛑 2 4
-    end
-    rect rgba(0, 128, 128, 0.35)
-        Save-->>Caller: C. Depends³ at 🛑 1 2 3 4
-    end
-```
-
-#### 3. No file is found
-
-Like 1, but no file is found: there is no loop, and the call continues with whatever the command was.
-
-1. Any call comes in.
-2. Waiting JSON files are looked for. None are found.
-3. The call continues with whatever the command was.
-
-```mermaid
-%%{init: {'sequence': {'boxMargin': 20, 'boxTextMargin': 10, 'messageMargin': 45}, 'themeCSS': '.loopLine { stroke-dasharray: 10, 6; }'}}%%
-sequenceDiagram
-    participant Caller as ⚙️ Caller ⚙️
-    participant Save as 🧩 Save service 🧩
-    participant Files as 📄 File system 📄
-
-    Caller->>Save: ⚪ Any call ⚪
-    Save->>Files: ⚪ Look for waiting files ⚪
-    Files-->>Save: 🟢 No files found 🟢
-    Note over Save: The call continues with whatever the command was
-```
-
-### Edge cases
-
-#### Cancelled call
-
-A cancel is passed on to the SQL database and to the file operations. The call doesn't throw: a Warning notice is pinned, and a read returns `null`, a save `false`. See "Timeouts and cancels".
-
-#### Timeout
-
-When a save runs out of time, a message is sent and `false` is returned. The players save gets 5 minutes and is not retried.
+- Every table except `LastApiCalls` also has `CreatedUtc` and `UpdatedUtc`: when something was added, and when it was last saved. They are only for looking things up in the database, so the models don't have them.
+- `FantasyTeam.OwnerId` and `RosteredPlayer.PlayerId` aren't foreign keys. They can hold the `Id` of an owner or player that isn't in the database.

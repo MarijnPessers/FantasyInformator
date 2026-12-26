@@ -1,72 +1,98 @@
 # FantasyInformator.Domain
 
-The application's own models.
+The application's own models: a class for everything the application keeps, such as a player, a league or a game. The other projects give each other these models. For example, Service.Sleeper turns the answer of Sleeper into a `Player`, and Database saves that `Player` in its table. So only Service.Sleeper needs to know what the answer of Sleeper looks like.
+
+Domain knows none of the other projects. App, Database, Logic, Service.Nflverse, Service.Sleeper and State use it.
 
 [[_TOC_]]
 
-## Change tracking
+## How to use it
 
-Every model except `LastApiCall` has two base fields:
+### Fields that models share
 
-- `Id`: a Guid.
-- `State`: `New`, `Pending`, `Unchanged` or `Deleted`.
+- `Id`: our own id of the model, a Guid.
+- `ExternalId`, on some models: the id at Sleeper, such as `KC` for an NFL team. Use it only to find the model that belongs to imported data.
+- `State`: says what a save does with the model. See "Saving" in the [Database README](../FantasyInformator.Database/README.md#saving). A new model starts as `New`.
 
-## Models
+`LastApiCall` has none of these three.
 
-Some models also have an `ExternalId`, a separate value used only for matching records.
+### Models that point to each other
 
-The diagram is `models.drawio.svg`. The base fields are not drawn.
+A model points to another model in two ways. A `Player` has `CurrentNflTeamId`, the `Id` of the NFL team, and `CurrentNflTeam`, the NFL team itself. Where the model comes from decides which one is filled:
 
-Each box has three columns: the field name, its type (with the length for text and the digits for decimals), and its key. `PK` is the primary key, `FK` a link to another table and `UK` a value that must be unique. `get` marks a value that is not stored: a read-only value that is worked out, or a value the application sets.
+| The model comes from | `CurrentNflTeamId` | `CurrentNflTeam` |
+|---|---|---|
+| The database | Filled | `null` |
+| Sleeper or Nflverse | Empty | An `NflTeam` that holds only what the import gave: its `ExternalId` |
 
-![Models](models.drawio.svg?t=20261225011702)
+A list, such as `NflTeam.Players`, is `null` when it isn't filled.
 
-## What the diagram shows
+### Making a new model
 
-Each coloured block is a group of models that belong together.
+Make a new model for data that isn't in the database yet, such as a player that Sleeper gives:
+
+1. Leave `Id` and `State` as they are. A save makes the `Id` in the database, but your model keeps its empty `Id`. To get the `Id`, read the model from the database after the save.
+2. Fill `ExternalId`, when the model has one.
+3. To point to another model, fill in that model with only its unique key, such as an `NflTeam` with the `ExternalId` `KC`, or a `Season` with the `Year` 2026. Database finds the `Id` that belongs to it when it saves the imported data.
+4. Fill a list, such as `FantasyTeam.RosteredPlayers`, while you make the model. After that it can't get another list.
+
+### The models
+
+The diagram shows every model with its fields, except `State`.
+
+Each box has three columns: the name of the field, its type (with the length of a text and the digits of a decimal number), and its key:
+
+- `PK`: the primary key.
+- `FK`: a foreign key, the `Id` of another model.
+- `UK`: a unique key, a value that occurs only once. Two fields with `UK` in one box are unique together.
+- `get`: a value that is worked out and not saved.
+
+![Models](models.drawio.svg?t=20261226104844)
+
+Each coloured block is a group of models that belong together, with a folder of its own in the project.
 
 The colour of a box inside a block tells where its data comes from. The "Source legend" in the diagram shows the same colours:
 
 - **Light turquoise:** Sleeper.
 - **Light red:** Nflverse.
 - **Light blue:** seeds, the data that a migration puts in the database, such as the NFL teams.
-- **White:** the application itself, such as the player season stats it works out.
+- **White:** the application itself, such as the player season stats.
 
-### Leagues (blue)
+#### Leagues (blue)
 
-- **League:** a fantasy league you play in. Its name stays the same from year to year.
-- **League instance:** that league in one season.
+- **League:** a fantasy league over all its seasons. Two leagues can have the same name.
+- **League instance:** that league in one season. `PreviousExternalId` is the `ExternalId` of the season before, and is empty when there is none.
 
-### FantasyTeams (green)
+#### FantasyTeams (green)
 
-- **Owner:** a person in a league.
-- **Fantasy team:** the team an owner has in one league instance. The owner is a plain id, because it may point to an owner that is not known. A team can also have no owner, then the id is empty.
-- **Rostered player:** a player on that team, and the slot the player is in right now. The player is a plain id, because it may point to a player that is not known.
+- **Owner:** a person with a fantasy team.
+- **Fantasy team:** the team of an owner in one league instance. A team can have no owner; then `OwnerId` is empty.
+- **Rostered player:** a player on that team, and the slot the player is in right now.
 
-### Players (yellow)
+#### Players (yellow)
 
-- **Player:** a real football player. Without an NFL team, the current team is empty. The injury status is one of None, Q, D, OUT, IR and PUP (the enum `InjuryStatus`, each value with its full name in the code). The read-only `IsIrEligible` is true for IR, PUP and OUT, and those let the player move to an IR slot. Q and D are shown only and do not keep the player out of the lineup.
-- **Position:** what a player plays, such as QB or LB. A dominant position (DL and DE) wins over the other positions of a player: a player with a dominant position counts only as his dominant positions. For example a LB & DE player will only count as a DL.
-- **Player position:** links a player to the positions they play. A player has at least one.
-- **Game appearance:** a player took part in a game, for the home or the away team.
+- **Player:** a real football player. Without an NFL team, `CurrentNflTeamId` is empty. `IsIrEligible` is true when the injury status is IR, PUP or OUT: the player may then be in an IR slot.
+- **Position:** what a player plays, such as QB or LB. DL and DE are dominant: the other positions of a player with a dominant position don't count. For example, a player with LB and DE counts only as DE.
+- **Player position:** a position that a player plays. A player can have more than one.
+- **Game appearance:** a player who took part in a game, for the home or the away team.
 
-### Nfl (orange)
+#### Nfl (orange)
 
-- **Season:** one year of NFL football. The current season also has the current week, which comes from Sleeper and is stored with it.
+- **Season:** one year of NFL football, with the year it starts in. It also holds the current week, when that is known.
 - **NFL team:** a real team, such as the Chiefs.
-- **Game:** one real match between two NFL teams in a season.
+- **Game:** a real match between two NFL teams, in one week of a season.
 
-### Lineups (purple)
+#### Lineups (purple)
 
 - **Slot:** a place in a lineup, such as QB or Bench.
 - **League slot:** how many of one slot a league instance has.
-- **Slot eligibility:** which slots a position can start in, and which it prefers.
+- **Slot eligibility:** a slot that a position can start in, and whether the position is preferred there.
 
-### Scoring (red)
+#### Scoring (red)
 
-- **Fantasy score:** the points a player earned in one game for one league instance. Empty means the player did not play, 0 means active without a score.
-- **Player season stats:** totals and averages of those points over a season. The app works these out itself.
+- **Fantasy score:** the points of a player in one game, for one league instance. Empty means the player didn't play, 0 means active without a score.
+- **Player season stats:** the total, average and median of those points in one league instance.
 
-### Administration (grey)
+#### Administration (grey)
 
-- **Last API call:** the last time an API call was made, kept per caller name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`, and per league. Together they are its key. The league is empty when the call isn't made per league. It exists for limited calls: calls that may only be made once per time period, such as the players list. It has no `Id`.
+- **Last API call:** when an API call was last made, per caller name, such as `FantasyInformator.Service.Sleeper.Services.PlayerService.GetPlayersAsync`, and per league instance. The league instance is empty when the call isn't made per league instance.

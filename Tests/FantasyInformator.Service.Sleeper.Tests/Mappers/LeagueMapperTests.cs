@@ -24,16 +24,29 @@ public class LeagueMapperTests
     }
 
     /// <summary>
-    /// Checks that the name of the league is copied.
+    /// Checks that the league id and the name of the league are copied.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldMapName_WhenLeagueIsGiven()
+    public void Map_ShouldMapExternalIdAndName_WhenLeagueIsGiven()
     {
         var league = _fixture.Create<SleeperModels.League>();
 
         var result = _mapper.Map(league);
 
+        Assert.AreEqual(league.LeagueId, result.ExternalId);
         Assert.AreEqual(league.Name, result.Name);
+    }
+
+    /// <summary>
+    /// Checks that an empty league id throws an exception.
+    /// </summary>
+    [TestMethod]
+    public void Map_ShouldThrow_WhenLeagueIdIsEmpty()
+    {
+        var league = _fixture.Create<SleeperModels.League>();
+        league.LeagueId = string.Empty;
+
+        _ = Assert.ThrowsExactly<ArgumentException>(() => _mapper.Map(league));
     }
 
     /// <summary>

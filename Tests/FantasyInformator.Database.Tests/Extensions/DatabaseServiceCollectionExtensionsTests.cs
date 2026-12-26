@@ -2,6 +2,7 @@ using FantasyInformator.Database.Extensions;
 using FantasyInformator.Database.Services;
 using FantasyInformator.Database.Services.Administration;
 using FantasyInformator.Database.Services.FantasyTeams;
+using FantasyInformator.Database.Services.Leagues;
 using FantasyInformator.Database.Services.Players;
 using FantasyInformator.Database.Settings;
 using FantasyInformator.Shared.Database;
@@ -28,6 +29,8 @@ public class DatabaseServiceCollectionExtensionsTests
     [DataRow(typeof(IImportedDataWriteService), typeof(ImportedDataWriteService))]
     [DataRow(typeof(IImportedDataService), typeof(ImportedDataService))]
     [DataRow(typeof(IFantasyTeamService), typeof(FantasyTeamService))]
+    [DataRow(typeof(ILeagueInstanceService), typeof(LeagueInstanceService))]
+    [DataRow(typeof(ILeagueService), typeof(LeagueService))]
     [DataRow(typeof(IOwnerService), typeof(OwnerService))]
     [DataRow(typeof(IPlayerService), typeof(PlayerService))]
     public void AddDatabaseServices_ShouldRegisterTheService_WhenCalled(Type serviceType, Type implementationType)

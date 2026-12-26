@@ -42,6 +42,7 @@
     <File Path="Specs/persistent/projects/service-nflverse.spec.md" />
     <File Path="Specs/persistent/projects/service-sleeper.spec.md" />
     <File Path="Specs/persistent/projects/shared.spec.md" />
+    <File Path="Specs/persistent/projects/solution.spec.md" />
     <File Path="Specs/persistent/projects/state.spec.md" />
     <File Path="Specs/persistent/projects/state-analyzers.spec.md" />
     <File Path="Specs/persistent/projects/tool-mapgenerator.spec.md" />

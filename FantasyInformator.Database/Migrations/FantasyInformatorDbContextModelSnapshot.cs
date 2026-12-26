@@ -16,7 +16,7 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224005639_add CurrentWeek to season";
+    public override string LastMigrationId => "20261226142553_save PreviousExternalId";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -153,6 +153,11 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedUtc")
                     .HasColumnType("datetime2");
 
+                b.Property<string>("ExternalId")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
@@ -163,7 +168,7 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Name")
+                b.HasIndex("ExternalId")
                     .IsUnique();
 
                 b.ToTable("Leagues");
@@ -185,6 +190,10 @@ partial class FantasyInformatorDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("LeagueId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("PreviousExternalId")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
 
                 b.Property<Guid>("SeasonId")
                     .HasColumnType("uniqueidentifier");

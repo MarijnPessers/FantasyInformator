@@ -16,13 +16,15 @@ public static class LeagueSchema
     {
         _ = modelBuilder.Entity<LeagueDb>(league =>
         {
+            _ = league.Property(x => x.ExternalId).HasMaxLength(ColumnSizes.ExternalId);
             _ = league.Property(x => x.Name).HasMaxLength(ColumnSizes.Name);
-            _ = league.HasIndex(x => x.Name).IsUnique();
+            _ = league.HasIndex(x => x.ExternalId).IsUnique();
         });
 
         _ = modelBuilder.Entity<LeagueInstanceDb>(leagueInstance =>
         {
             _ = leagueInstance.Property(x => x.ExternalId).HasMaxLength(ColumnSizes.ExternalId);
+            _ = leagueInstance.Property(x => x.PreviousExternalId).HasMaxLength(ColumnSizes.ExternalId);
             _ = leagueInstance.HasIndex(x => x.ExternalId).IsUnique();
 
             _ = leagueInstance.HasOne(li => li.League)

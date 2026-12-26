@@ -1,40 +1,55 @@
 # FantasyInformator.Service.Sleeper
 
-Retrieval from Sleeper. It has its own models for what Sleeper returns and mappers one way to the application models.
+The project that gets data from Sleeper, the site where the fantasy leagues are played: players, leagues, owners, fantasy teams, fantasy scores, and the current season and week. It turns each answer of Sleeper into the models of Domain. For example, Sleeper sends the first name, the last name and the team code `KC` of a player. This project makes one `Player` of that, with the full name and the NFL team. So no other project needs to know what the answers of Sleeper look like.
 
-- References `FantasyInformator.Domain`.
-- The username comes from the user secrets (required).
-- Nothing is called unless a button is pressed, except the NFL state call: it also runs at startup when the database holds no seasons. It gives the season and week, which are saved in the database.
-- The leagues update calls only the user-leagues endpoint. The players update calls the rosters endpoint once, which gives player ids only. Owners come from the league-users endpoint.
-- The players list is imported only when needed and locked for a while after an import.
-- If a call fails, the rest of the application keeps working.
+Service.Sleeper knows Domain and Shared, and runs Tool.MapGenerator just before it compiles. Logic uses it.
 
 [[_TOC_]]
 
-## Sleeper endpoints
+## Settings
 
-Official, public, no token. Stay under the call limit per minute. The players call returns a large answer, so it is imported rarely. The per-player points in the matchups call are not in the docs and not yet seen live.
+The setting is in the `Sleeper` section of `appsettings.json`. This project has no settings in .NET user secrets.
 
-## Services
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `BaseUrl` | The address that every call starts with: `https://api.sleeper.app/v1/`. It must end in a slash. Without that slash, every call leaves out `v1`. | The application doesn't start. |
 
-| Service | Calls |
-|---------|-------|
-| League service | leagues of a user, league |
-| Fantasy team service | user, league users, rosters |
-| Player service | players |
-| NFL service | state |
-| Scoring service | matchups of a week |
+## How to use it
 
-A service takes and returns only application models. The Sleeper models hold only the fields that are used and stay inside this project; the service maps them before it returns. Some names equal an application model, so a mapper needs a namespace alias.
+### Services
 
-No field of a Sleeper model is required; each gets a default instead, such as an empty text. Sleeper decides what it sends, and a field that must be there would make reading the whole answer fail when Sleeper leaves it out. The check happens in the mapper instead (see below).
+Use a service when you need data from Sleeper:
 
-## Mappers
+| Service | Method | What you give | What you get |
+|---------|--------|---------------|--------------|
+| `IPlayerService` | `GetPlayersAsync` | Nothing | Every NFL player. See "The players". |
+| `INflService` | `GetStateAsync` | Nothing | The current season, with its current week |
+| `ILeagueService` | `GetLeaguesOfUserAsync` | A user id and a year | The leagues of that user in that season, each as a `LeagueInstance` with its `League`, season and league slots |
+| `ILeagueService` | `GetLeagueAsync` | A league id | That one league, with the same parts |
+| `IFantasyTeamService` | `GetUserAsync` | A Sleeper username | The `Owner` with that username |
+| `IFantasyTeamService` | `GetLeagueUsersAsync` | A league id | The owners in that league |
+| `IFantasyTeamService` | `GetRostersAsync` | A league id | All fantasy teams in that league, each with its rostered players and their slots |
+| `IScoringService` | `GetMatchupsAsync` | A league id and a week | The fantasy score of each player on a roster of that league in that week |
 
-- This project knows only two kinds of models, so `.Map()` on a model or a tuple maps it to the other kind, such as `user.Map()`. Application models have no `.Map()`, because data only goes from Sleeper to the application. The `.Map()` methods are generated on build from the mappers.
-- Exception: an input that maps to more than one model, such as a Sleeper league (`League`, `LeagueInstance`, `List<LeagueSlot>`), has only Map methods with `out`, because C# can't tell `Map()` methods apart by return type alone.
-- A mapper that cannot read its input throws.
-- A mapper throws when a value that an application model always needs is empty, such as the id of a player or the code of a slot. A value the application can do without, such as a team name, may stay empty.
-- A starter's slot follows from its place in the roster positions list. Not verified.
+A user id is the `ExternalId` of an `Owner`. A league id is the `ExternalId` of a `LeagueInstance`.
 
-Gaps: the NFL team name (Sleeper gives only the abbreviation) and the games of a season (see `FantasyInformator.Service.Nflverse`).
+1. Add the interface of the service to the constructor of your class, such as `INflService`.
+2. Call its method, with your cancellation token.
+3. Check what it gives back:
+   - `null`: the call failed. The notice about it is already pinned.
+   - An `ImportedData<T>`: the models are in `Data`, with the time of the answer and the caller name. The list is empty when Sleeper has nothing, such as for an unknown username, and also when Sleeper answers with an error code, such as 404. Only an error code pins a notice.
+4. Add what the call doesn't give before you save: the league instance of a fantasy team, and the league instance and the game of a fantasy score.
+
+A model from Sleeper isn't filled like a model from the database: see "Models that point to each other" in the [Domain README](../FantasyInformator.Domain/README.md#models-that-point-to-each-other).
+
+### The players
+
+Sleeper allows the players call once a day, so it is a limited call.
+
+1. Call `GetPlayersAsync`. When the last call was less than a day ago, you get `null` and a Warning notice with the time left.
+2. Save the players.
+3. Call `CleanUpLimitedCallData` with the caller name in the imported data. Until you do, every next `GetPlayersAsync` gives the same players again, without calling Sleeper.
+
+### Registering
+
+Call `AddSleeperOptions` and `AddSleeperServices` once, when the application starts. `AddLogicServices` in Logic already calls both, so a project that uses Logic doesn't have to.

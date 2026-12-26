@@ -1,17 +1,33 @@
 # FantasyInformator.Logic
 
-Imports data from Sleeper and nflverse, reads and writes the database, and decides when to save.
+The project that does the work behind the screen: it gets data from Sleeper, saves it in the database and reads it back. For example, to import the season, Logic gets the current season and week from Sleeper and saves them in the database.
 
-## The method lock
+It is the only project that uses both the external services and the database. State asks Logic for data or for an import, and Logic decides when something is saved.
 
-Each Logic method runs once at a time. A second run waits until the first one ends, also when it comes from another browser tab. `MethodLockProxy` does this for every Logic class registered in `AddLogicServices`.
+Logic knows Domain, Shared, Database, Service.Nflverse and Service.Sleeper. State uses it.
 
-Example: two browser tabs import the players at the same time. The second import starts when the first one is done.
+[[_TOC_]]
 
-Never call a Logic method from another Logic method. A method that ends up calling itself this way waits forever.
+## How to use it
 
-## Collect first, save once
+### Logic classes
 
-Collect all the data of an import first, then save it with one call. Each save reads the Ids of the tables its data points to, such as all players and slots, again from the database.
+Call a Logic class when a handler in State needs data from the database, or has to start an import.
 
-Example: to import 40 fantasy teams, get all 40 teams from Sleeper first, then save them in one list. That reads those Ids once. Saving each team by itself reads the same Ids 40 times.
+1. Add the interface of the Logic class to the constructor of your handler, such as `ISeasonLogic`.
+2. Call its method, with the cancellation token of your handler.
+3. Check what it gives back:
+   - A method that gets data gives back a list, or `null` when that failed.
+   - A method that does something gives back `true`, or `false` when that failed. Only `CheckForUnsavedLimitedCallDataAsync` gives back nothing.
+
+When a method failed, the notice about it is already pinned, so your handler pins nothing.
+
+An import also gives back `true` when Sleeper answers with an error, such as 500. Then nothing is imported, and only the notice tells it.
+
+Each method runs once at a time. A second run waits until the first one ends, also when it comes from another browser tab. For example, two browser tabs import the season at the same time: the second import starts when the first one is done. Two different methods don't wait for each other.
+
+### Registering
+
+Call `AddLogicServices` once, when the application starts. It registers Logic, Shared, Database, Service.Nflverse and Service.Sleeper. `AddStateServices` in State already calls it, so a project that uses State doesn't have to.
+
+A project that uses Logic without State, such as a test project, also registers its own `INoticeBoard` and `ILimitedCallRegister`. The services that Logic calls need both, and only State registers them.

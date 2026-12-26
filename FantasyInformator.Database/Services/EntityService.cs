@@ -32,8 +32,8 @@ public interface IEntityService<TModel>
 }
 
 /// <summary>
-/// The database service for one class of models and its database model, with a <see cref="GetAllAsync"/> that a
-/// derived class may override.
+/// The database service for one class of models and its database model, whose read and save of imported data a derived
+/// class may override.
 /// </summary>
 internal abstract class EntityService<TModel, TDatabaseModel>(
     IDatabaseReadService databaseReadService,
@@ -49,7 +49,7 @@ internal abstract class EntityService<TModel, TDatabaseModel>(
             : null;
 
     /// <inheritdoc/>
-    public Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken) =>
+    public virtual Task<bool> SaveAllAsync(ImportedData<TModel> importedData, CancellationToken cancellationToken) =>
         importedData.CallerName is { } callerName
             ? importedDataService.SaveAllAsync(
                 context => Map(importedData.Data, context),

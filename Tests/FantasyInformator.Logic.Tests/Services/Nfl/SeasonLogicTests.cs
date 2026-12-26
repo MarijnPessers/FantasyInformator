@@ -70,17 +70,21 @@ public sealed class SeasonLogicTests(TestContext testContext)
     }
 
     /// <summary>
-    /// Checks that the logic returns false and saves nothing when the imported data holds no season.
+    /// Checks that the logic saves the imported data and returns true when it holds no season.
     /// </summary>
     [TestMethod]
-    public async Task ImportSeasonAsync_ShouldReturnFalseWithoutSaving_WhenImportedDataIsEmpty()
+    public async Task ImportSeasonAsync_ShouldSaveAndReturnTrue_WhenImportedDataIsEmpty()
     {
-        SetImportResult(_importedSeasons with { Data = [] });
+        var importedDataWithoutSeason = _importedSeasons with { Data = [] };
+        SetImportResult(importedDataWithoutSeason);
+        _ = _databaseSeasonService.SaveAllAsync(importedDataWithoutSeason, testContext.CancellationToken)
+            .Returns(true);
 
         var result = await _logic.ImportSeasonAsync(testContext.CancellationToken);
 
-        Assert.IsFalse(result);
-        await CheckNothingIsSavedAsync();
+        Assert.IsTrue(result);
+        _ = await _databaseSeasonService.Received(1)
+            .SaveAllAsync(importedDataWithoutSeason, testContext.CancellationToken);
     }
 
     /// <summary>

@@ -40,10 +40,10 @@ Interface method: `ILeagueService.GetLeaguesOfUserAsync`. It returns the leagues
 
 Used for:
 
-- `league_id`: `LeagueInstance.ExternalId`
+- `league_id`: `LeagueInstance.ExternalId`, and `League.ExternalId` of a league that is saved for the first time
 - `name`: `League.Name`
 - `season`: the `Season` of `LeagueInstance`
-- `previous_league_id`: links this `LeagueInstance` to the `League` of the previous season
+- `previous_league_id`: `LeagueInstance.PreviousExternalId`, the `league_id` of the same league one season earlier
 - `roster_positions`, `settings.taxi_slots`, `settings.reserve_slots`: `LeagueSlot` (Lineup group) and its `Count`
 
 Not used: `total_rosters`, `status`, `sport`, `season_type`, `draft_id`, `avatar`, `scoring_settings`, and every other key of `settings`.

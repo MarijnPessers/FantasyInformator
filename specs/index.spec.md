@@ -13,6 +13,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 | `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer version, stable or prerelease. | At the start of each session. |
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |
 | `persistent/projects/<project>.spec.md` | The decisions and rules of one project. Each project has its own file. | Before any answer about the code of that project, or any change to it. |
+| `persistent/projects/solution.spec.md` | The rules that count for every project. | Before any answer about code. |
 | `persistent/readme-images.spec.md` | Rules for README visuals: Markdown before draw.io, where image files go, the timestamp on image links, and how the models diagram (draw.io) is drawn and kept in sync. | Adding or changing a visual in a README. |
 | `persistent/roadmap.spec.md` | Roadmap: the features still to come. | Planning or designing a new feature. |
 | `persistent/serilog.spec.md` | Serilog, how it works and how we use it: version, where to look, registering, settings, console sink. | Before any answer about Serilog; read all of it. |

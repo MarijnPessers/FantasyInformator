@@ -1,84 +1,54 @@
 # FantasyInformator.State
 
-Holds the state of the application. Its handlers call Logic for the work.
+The project that holds the data on the screen, such as the years you can pick and the notices about what went wrong. The App only reads that data. To change it, the App sends an action to State. For example, you pick 2025 in the dropdown at the top: the App sends the action to change the year, State puts 2025 in its data, and every part of the screen that shows the year refreshes by itself.
+
+Each browser tab has its own data.
+
+State knows Domain, Shared and Logic. State.Analyzers checks the code of State on every build. The App uses State.
+
+[[_TOC_]]
 
 ## Settings
 
-The settings are in the `StateLogging` section of `appsettings.json`.
+The setting is in the `StateLogging` section. It isn't in the .NET user secrets.
 
 | Setting | Meaning | Without the setting |
 |---|---|---|
-| `IncludeStackTracingLevel` | The lowest level a notice needs for its stack trace to be logged with it. See "Logging". | `Warning` |
+| `IncludeStackTracingLevel` | The lowest severity a notice needs for its stack trace to go in the log. From low to high: `Debug`, `Information`, `Success`, `Warning`, `Error`, `Critical`. | `Warning` |
 
-## The state lock
+## How to use it
 
-Every action passes through TimeWarp's pipeline steps. One of ours is `StateLockBehavior`, at order 250. It takes the semaphore of the action's state from `StateLocks`. That semaphore lets one action in at a time. If another action is in, the semaphore hands out a task, and the action awaits it. The semaphore keeps a list of those tasks. When the running action ends, it releases the semaphore, which marks the first task in the list done. That action goes through; the rest keep waiting.
+### Registering
 
-## No copy before each action
+Call `AddStateServices` once, when the application starts. It registers everything State needs, Logic included.
 
-By default, TimeWarp copies the action's state before each action, lets the handler change the copy, and puts the original back when the handler throws. `AddStateServices` turns that off with `UseStateTransactionBehavior = false`, because:
+### Read data
 
-- The copy would share everything marked `[CloneShared]`, such as the players, so changes inside a player would stay anyway.
+Read a state when a component shows its data. Each state is a class in the folder `Store`, such as `SeasonState` with the years.
 
-So a handler that throws halfway leaves its changes in the state.
+1. Derive the component from `TimeWarpStateComponent`.
+2. Get the state with `GetState`. From then on, the component refreshes after each action on that state.
 
-## No cycles between states
+A class that can't derive from it, such as a layout, gets `IStore` in its constructor and calls `GetState` on that. It doesn't refresh by itself.
 
-`StateLockBehavior` locks a state while one of its actions runs. A handler that sends an action and waits for it keeps its own state locked meanwhile. So states must never wait for each other in a cycle of any length: if a handler of state A waits for an action on state B, while a handler of state B waits for an action on state A, both hang. The same goes for A, B and C in a row, and for a handler that waits for an action on its own state.
+### Change data
 
-The build checks this: `StateCycleAnalyzer` fails the build with error `FIS0001` on each `Send` that is part of such a cycle. A `Send` that is not waited for (`_ = sender.Send(...).AsTask()`) doesn't count. What it checks, and its limits, are in the [README of the analyzer project](../FantasyInformator.State.Analyzers/README.md).
+Send an action when data has to change, or when an import has to start. Each action is in the folder of its state, such as `ChangeYearAction` in `Store/Season`.
 
-To see the build fail, see the [README of the test project](../Tests/FantasyInformator.State.Tests/README.md).
+1. Add `ISender<ClientPipeline>` to the constructor of your class.
+2. Call `Send` with the action, and wait for it.
 
-## Logging
+An action gives nothing back. The new data is in the state, and a notice tells what went wrong.
 
-Every pinned notice is logged at its own level, with its header, message, trace ID, action name and exception. From `IncludeStackTracingLevel` (Warning) up, its stack trace is added. That level is set in the `StateLogging` section of `appsettings.json`.
+### Spinners
 
-## Uncaught exceptions
+Show a spinner while the user has to wait.
 
-`UncaughtExceptionBehavior`, at order 50, wraps every action. When the handler throws an exception that nothing caught, it pins a Critical notice that names the action and the exception, such as "StartUpAction threw System.NullReferenceException, which nothing caught." The Critical notice marks the application as broken, so the Error page shows it.
+- A spinner for every call of one action: let the action implement `ISpinnerAction` instead of `IAction`. The spinner ends when the action is done, also when it fails. To show a text of your own, give the action a `SpinnerMessage` property and pass the text when you send the action, such as with `StartUpAction`.
+- One spinner around several calls: call `StartSpinnerAsync` on the sender, with your text or `null`, and put `await using` before it. The spinner ends at the end of that block, also when a call fails. Its text stays on screen while the actions inside the block start and end their own spinners.
 
-- A cancel (`OperationCanceledException`) that reaches the behavior also gives a Critical notice, and so breaks the application.
-- When a handler sends a second action that throws, the behavior around that second action pins the notice and returns normally. The first handler doesn't see the failure and goes on.
-- An exception of `PinNoticeAction` or `MarkApplicationBrokenAction` still throws, so a failing pin doesn't pin again forever.
+### Logging
 
-## Spinners
+To write something to the log, pin a notice: see "Notice board" in the [Shared README](../FantasyInformator.Shared/README.md). State logs every pinned notice at its own severity, and a Success notice as Information.
 
-A spinner tells the App that something is running. How the App shows it is in the App README, under "Spinners".
-
-- `SpinnerState` holds the list of active spinners. Each has its own `SpinnerId` and an optional message.
-- `IsSpinnerShown` is true while at least one spinner is active.
-- `ShownSpinner` is the oldest active spinner, so its message is the one shown.
-- A spinner without a message gets the App's default text, "Loading".
-
-### A spinner for every call of an action
-
-Let the action implement `ISpinnerAction` instead of `IAction`. `SpinnerBehavior` then starts a spinner before the handler runs and ends it when the handler is done, also when the handler throws.
-
-Without a text, the spinner shows "Loading":
-
-```csharp
-public record LoadAllOwnersAction : ISpinnerAction;
-```
-
-With a text, give the action a `SpinnerMessage` property. The App passes the text, because the texts live in the App's `Texts.resx`:
-
-```csharp
-public record StartUpAction(string? SpinnerMessage = null) : ISpinnerAction;
-
-await sender.Send(new DatabaseState.StartUpAction(Texts.ConnectingToDatabase), CancellationToken.None);
-```
-
-### One spinner around several calls
-
-`sender.StartSpinnerAsync(message, cancellationToken)` starts a spinner and returns a `SpinnerScope`. With `await using`, the spinner ends when the scope ends, also when a call throws. The scope's spinner is the oldest, so its text stays on screen while the actions inside it start and end their own spinners.
-
-Several calls under one text:
-
-```csharp
-await using var spinner = await sender.StartSpinnerAsync(Texts.DefaultSpinnerMessage, CancellationToken.None);
-await sender.Send(new OwnerState.LoadAllOwnersAction(), CancellationToken.None);
-await sender.Send(new PlayerState.LoadAllPlayersAction(), CancellationToken.None);
-```
-
-Here the scope's "Loading" spinner shows the whole time, while both actions start and end spinners of their own.
+The log gets the header, message, trace ID, action name and exception of the notice, and its stack trace from `IncludeStackTracingLevel` up. The `Data` of a notice isn't logged.

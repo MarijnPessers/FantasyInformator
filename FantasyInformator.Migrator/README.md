@@ -1,43 +1,55 @@
 # FantasyInformator.Migrator
 
-A console program with a menu to manage the database migrations of `FantasyInformator.Database`.
+A console program with a menu that creates and changes the tables of the database. The application itself can't do that, because its database user may only read and write data. For example, you add a field to `PlayerDb`. With the Migrator you create a migration, a file that describes that change, and apply it. The table of the players then has a column for the new field.
 
-## Settings
+You can use it instead of the commands under "EF commands" in the [Database README](../FantasyInformator.Database/README.md#ef-commands).
 
-The settings are in `appsettings.json`; `appsettings.example.json` shows every key.
-
-| Setting | Meaning | Without the setting |
-|---|---|---|
-| `Database:ConnectionStringEF` | The connection string of the `ef` user. See "What it needs". | Empty |
-| `Migrator:DatabaseProjectPath` | The folder of the Database project, absolute or relative. See "What it needs". | Empty; the `appsettings.json` default works |
-| `Migrator:StartupProjectPath` | The folder of the startup project for `dotnet ef`. See "What it needs". | Empty; the `appsettings.json` default works |
+The Migrator knows Database. No project uses it: it runs by itself.
 
 [[_TOC_]]
 
-## What it does
+## Settings
 
-- **Create a migration:** asks for a name and creates it. If the model has no changes, nothing is created.
-- **Apply all migrations:** applies every migration that is not applied yet.
-- **Apply or roll back to a migration:** pick a migration from a list (9 at a time) to go to it.
-- **Exit.**
+The connection string holds a password, so it is in .NET user secrets. The Migrator has its own user secrets: it doesn't read those of the App. The other two settings are in `appsettings.json`.
 
-If something fails, the error is shown and the menu appears again.
+| Setting | Meaning | Without the setting |
+|---|---|---|
+| `Database:ConnectionStringEF` | The connection string of the database user that creates and changes tables. | Not in the user secrets: the Migrator uses the one in `appsettings.json`, which has `{your_password}` instead of a password, so the database refuses it. |
+| `Migrator:DatabaseProjectPath` | The folder of the Database project: a full path, or a path inside one of the folders above the program. | Creating a migration fails, and the Migrator doesn't find a migration that was created after it was built. |
+| `Migrator:StartupProjectPath` | The folder of the project that registers the database context, which is the App. It is written like `Migrator:DatabaseProjectPath`. | Creating a migration fails, and so does applying one that was created after the Migrator was built. |
 
-## What it needs
+## How to use it
 
-- The `dotnet-ef` tool: `dotnet tool install --global dotnet-ef`.
-- The connection string of the `ef` user (the one that may create and change tables), in `Database:ConnectionStringEF`. `appsettings.json` has it with a `{your_password}` placeholder. Do not put the real password there, because the file is in git. Use user secrets (`secrets.json`), which override `appsettings.json`:
+### Before the first run
 
-  ```
-  dotnet user-secrets set "Database:ConnectionStringEF" "<connection string of the ef user>" --project FantasyInformator.Migrator
-  ```
+1. Install the `dotnet-ef` tool: `dotnet tool install --global dotnet-ef`.
+2. Put the connection string in the user secrets, from the solution folder: `dotnet user-secrets set "Database:ConnectionStringEF" "<connection string>" --project FantasyInformator.Migrator`. Never put the real password in `appsettings.json`, because that file is in git.
+3. Let the firewall of the database allow your IP address: see "Firewall" in the [Database README](../FantasyInformator.Database/README.md#firewall).
 
-- The setting `Migrator:DatabaseProjectPath` in `appsettings.json`, the folder of the Database project. The default works. `appsettings.example.json` shows every key.
-- The setting `Migrator:StartupProjectPath`, the folder of the app that registers the database context (`FantasyInformator.App`). `dotnet ef` needs it as `--startup-project`, because the Database project has no way to create the context itself. The default works.
-- An IP address that the firewall of the Azure SQL server allows.
+### Starting it
 
-## Run
+Run `dotnet run --project FantasyInformator.Migrator` in the solution folder. Type the number of your choice and press Enter. When a choice fails, you see the error and then the menu again.
 
-```
-dotnet run --project FantasyInformator.Migrator
-```
+### Create a migration
+
+Do this after you changed a database model, or a class in the `Schema` folder of Database.
+
+1. Choose 1.
+2. Type a name that says what changed, such as `add CurrentWeek to season`. Leave it empty to cancel.
+
+The migration is now in the `Migrations` folder of Database. When nothing changed since the last migration, none is created. The database itself doesn't change until you apply the migration.
+
+### Apply all migrations
+
+Do this after you created a migration, or when the database is still empty. Choose 2. You see which migrations were applied.
+
+This fails when a database model has a change that isn't in a migration yet. Create that migration first.
+
+### Apply or roll back to a migration
+
+Do this to undo migrations, or to apply only a part of them.
+
+1. Did you create a migration since you started the Migrator? Then exit and start it again first. Otherwise it can undo migrations without asking you.
+2. Choose 3. You see the newest 9 migrations, each with the time it was created (UTC), its name, its file, and whether it is applied. `P` shows older ones, `N` newer ones, and `0` goes back to the menu.
+3. Type the number of the migration that must be the last one applied. "Empty database", above the oldest migration, undoes all of them.
+4. When this undoes migrations, type `yes` to go on. Undoing a migration can delete data.

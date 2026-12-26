@@ -12,6 +12,11 @@ public class LeagueInstance : BaseEntity
 {
     public required string ExternalId { get; set; }
 
+    /// <summary>
+    /// The external id of the league instance of the season before, or null when there is none.
+    /// </summary>
+    public string? PreviousExternalId { get; set; }
+
     public Guid LeagueId { get; set; }
 
     public League? League { get; set; }

@@ -7,7 +7,7 @@ It finds what to write in one of two ways, or both in one run:
 - From models: it reads the models from the built DLL of another project, such as `FantasyInformator.Domain.dll`, through reflection, and writes a `.Map()` both ways between each model and its other model. The code it writes uses `Mapper` and `MapperLookup` from `FantasyInformator.Shared`.
 - From a lookup class: it reads the source file of a class such as `SleeperMapLookup` with Roslyn, without compiling it, and writes a `.Map()` one way for each mapper the class lists. The code it writes calls the properties of that class, which hold a `OneWayMapper` from `FantasyInformator.Shared`.
 
-It never needs the mappers themselves, so it works before the project with the mappers is built. It references no other project. See the [Mappers README](../../FantasyInformator.Shared/Mappers/README.md) for `Mapper`, `MapperLookup` and `OneWayMapper`.
+It never needs the mappers themselves, so it works before the project with the mappers is built. It references no other project. See "Mappers" in the [Shared README](../../FantasyInformator.Shared/README.md#mappers) for `Mapper` and `OneWayMapper`.
 
 `FantasyInformator.Database` runs it from models. `FantasyInformator.Service.Sleeper` and `FantasyInformator.Service.Nflverse` run it from a lookup class. This README uses the real values of Database and Sleeper.
 

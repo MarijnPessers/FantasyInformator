@@ -1,30 +1,25 @@
 # FantasyInformator.State.Analyzers
 
-A check that runs on every build of the projects that use it, and fails the build when states wait for each other in a cycle. The reason is in the State README, under "No cycles between states".
+A check on the code of State. It runs on every build and stops the build when states wait for each other in a circle, because the app would hang there.
 
-## What it checks
+A state is a class that holds data for the screen, such as `SeasonState` with the years. An action asks a state to do something, and a state runs one action at a time. For example, when the app starts, an action on `DatabaseState` waits until an action on `SeasonState` has loaded the years. Suppose that second action also waited for an action on `DatabaseState`. That third action can't start, because `DatabaseState` is still busy with the first one. So all three wait forever.
 
-`StateCycleAnalyzer` reads the source of the project. It reports error `FIS0001` on each `Send` that is part of a cycle.
+The project does nothing while the app runs. It knows no other project. State and State.Tests use it.
 
-- A handler is a class that derives from `ActionHandler<>`. Its state is the state class it is nested in.
-- A `Send` counts when it sits in a handler and sends an action that is nested in a state class. That draws an arrow from the handler's state to the action's state.
-- A `Send` that is not waited for does not count: `sender.Send(...)` as a statement on its own, and `_ = sender.Send(...)`, both also with `.AsTask()` behind it. Every other use counts, `await` and `Task.WhenAll` included.
-- A state that sends to itself is a cycle of one state.
-- An action sent by a class that is not a handler, such as `NoticeBoard` or a behavior, does not count.
+[[_TOC_]]
 
-Example: `AState` has a handler that waits for an action on `BState`, and `BState` has a handler that waits for an action on `AState`. Both `Send` lines get `FIS0001`.
+## How to use it
 
-## Where it is switched on
+### Switch it on
 
-`FantasyInformator.State` and `FantasyInformator.State.Tests` reference this project as an analyzer, so their builds fail on a cycle. `Tests/FantasyInformator.State.Tests/CircularReferenceDemo` holds a cycle on purpose; see its README for how to see the build fail.
+Switch the check on in a project that gets states with actions of its own.
 
-To switch it on in another project, add this to its `.csproj`:
+1. Copy the `ProjectReference` to `FantasyInformator.State.Analyzers` from `FantasyInformator.State.csproj` to the `.csproj` of that project, with its `OutputItemType` and `ReferenceOutputAssembly`. Those two make the build run the project as a check.
+2. Correct the path when the project is in another folder, such as `Tests`.
 
-```xml
-<ProjectReference Include="..\FantasyInformator.State.Analyzers\FantasyInformator.State.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-```
+### Solve error `FIS0001`
 
-## Limits
+The build stops with this error on each `Send` that is part of the circle.
 
-- It checks one project at a time. A cycle through states in two projects is not found.
-- It only sees a `Send` written in the handler itself, not one inside a method that the handler calls in another class.
+1. Read in the message which state waits, and for which state.
+2. Change the actions, so that the states no longer wait for each other in a circle.

@@ -24,10 +24,10 @@ public class LeagueInstanceMapperTests
     }
 
     /// <summary>
-    /// Checks that the league id is copied and the season "2025" becomes the year 2025.
+    /// Checks that the league id and the previous league id are copied and the season "2025" becomes the year 2025.
     /// </summary>
     [TestMethod]
-    public void Map_ShouldMapExternalIdAndSeasonYear_WhenLeagueIsGiven()
+    public void Map_ShouldMapExternalIdsAndSeasonYear_WhenLeagueIsGiven()
     {
         var league = _fixture.Create<SleeperModels.League>();
         league.Season = "2025";
@@ -35,6 +35,7 @@ public class LeagueInstanceMapperTests
         var result = _mapper.Map(league);
 
         Assert.AreEqual(league.LeagueId, result.ExternalId);
+        Assert.AreEqual(league.PreviousLeagueId, result.PreviousExternalId);
         Assert.AreEqual(2025, result.Season!.Year);
     }
 

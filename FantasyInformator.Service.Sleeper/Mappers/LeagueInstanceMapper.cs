@@ -20,6 +20,7 @@ internal sealed class LeagueInstanceMapper : SleeperMapper<SleeperModels.League,
         return new()
         {
             ExternalId = input.LeagueId,
+            PreviousExternalId = input.PreviousLeagueId,
             Season = new Season { Year = int.Parse(input.Season, CultureInfo.InvariantCulture) },
         };
     }

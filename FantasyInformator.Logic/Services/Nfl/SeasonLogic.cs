@@ -24,7 +24,7 @@ public class SeasonLogic(
 {
     /// <inheritdoc/>
     public async Task<bool> ImportSeasonAsync(CancellationToken cancellationToken) =>
-        await sleeperNflService.GetStateAsync(cancellationToken) is { Data: [_, ..] } importedSeasons
+        await sleeperNflService.GetStateAsync(cancellationToken) is { } importedSeasons
         && await databaseSeasonService.SaveAllAsync(importedSeasons, cancellationToken);
 
     /// <inheritdoc/>
