@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using FantasyInformator.Shared.Database.Helpers;
 using FantasyInformator.Shared.ExternalCalls;
 using FantasyInformator.Shared.SessionRecords.Notices;
 using Microsoft.EntityFrameworkCore;
@@ -157,15 +158,14 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
                 .Where(Expression.Lambda<Func<TDatabaseModel, bool>>(filter, databaseModel))
                 .ToListAsync(cancellationToken))
             .ToDictionary(
-                x => GetPropertyValues(x, uniqueKeyProperties),
-                x => GetPropertyValues(x, primaryKeyProperties),
-                PropertyValuesComparer.Instance);
+                x => UniqueKeyHelper.ConcatenateFields(GetPropertyValues(x, uniqueKeyProperties)),
+                x => GetPropertyValues(x, primaryKeyProperties));
 
         // Keeps only the entries that match one model on every unique key value.
         foreach (var newDatabaseModel in newDatabaseModels)
         {
             if (databaseKeysByUniqueKey.TryGetValue(
-                GetPropertyValues(newDatabaseModel, uniqueKeyProperties),
+                UniqueKeyHelper.ConcatenateFields(GetPropertyValues(newDatabaseModel, uniqueKeyProperties)),
                 out var databaseKey))
             {
                 databaseKeys[newDatabaseModel] = databaseKey;
@@ -243,32 +243,6 @@ public abstract class BaseDatabaseWriteService(INoticeBoard noticeBoard) : IData
             default:
                 // Any other action is not saved.
                 break;
-        }
-    }
-
-    /// <summary>
-    /// Makes two lists of values equal when they hold the same values in the same order, so a dictionary finds a key by
-    /// its values.
-    /// </summary>
-    private sealed class PropertyValuesComparer : IEqualityComparer<object?[]>
-    {
-        public static PropertyValuesComparer Instance { get; } = new();
-
-        /// <inheritdoc/>
-        public bool Equals(object?[]? x, object?[]? y) =>
-            ReferenceEquals(x, y) || (x is not null && y is not null && x.SequenceEqual(y));
-
-        /// <inheritdoc/>
-        public int GetHashCode(object?[] obj)
-        {
-            var hash = new HashCode();
-
-            foreach (var value in obj)
-            {
-                hash.Add(value);
-            }
-
-            return hash.ToHashCode();
         }
     }
 }

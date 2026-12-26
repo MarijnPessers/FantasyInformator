@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="README.md" />
+    <File Path="UserManual.md" />
   </Folder>
   <Folder Name="/Solution Items/Claude/">
     <File Path="CLAUDE.local.md" />
@@ -21,6 +22,7 @@
     <File Path="Specs/fleeting/steps.spec.md" />
   </Folder>
   <Folder Name="/Solution Items/Specs/persistent/">
+    <File Path="Specs/persistent/documentation.spec.md" />
     <File Path="Specs/persistent/nflverse.spec.md" />
     <File Path="Specs/persistent/nugetcheck.spec.md" />
     <File Path="Specs/persistent/readme-images.spec.md" />

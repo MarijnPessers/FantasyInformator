@@ -8,6 +8,7 @@ Read a spec file only when its "Read when" fits the current task, or when Marijn
 
 | File | Content | Read when |
 |------|---------|-----------|
+| `persistent/documentation.spec.md` | Documentation: which document holds what (README, `UserManual.md`, project spec), for whom, and the parts of a project's README and spec. | Before writing or changing a README, `UserManual.md` or a project spec. |
 | `persistent/nflverse.spec.md` | The Nflverse data: per call its URL, the fields we use and the fields we don't, what is unofficial, and what is unknown. | Before any answer about Nflverse's data, its calls or its fields; read all of it. |
 | `persistent/nugetcheck.spec.md` | NuGet check: the date the prerelease packages were last checked for a newer version, stable or prerelease. | At the start of each session. |
 | `persistent/project-specific.spec.md` | Project-specific rules: projects, notices, tracing, calls, timeouts, words. | Before any answer about code. |

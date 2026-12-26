@@ -12,6 +12,8 @@ A personal application to manage multiple fantasy football teams on [Sleeper](ht
 - Keep what it imported separate from what is stored. You see what changed and decide what to save.
 - Warn you when you leave with unsaved changes.
 
+How the application works, page by page, is in the [user manual](UserManual.md).
+
 ## Projects
 
 Every functionality is a separate project. A project's README holds its details.

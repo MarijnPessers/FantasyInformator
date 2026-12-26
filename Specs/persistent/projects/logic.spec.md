@@ -4,6 +4,8 @@ What this project does and how it works, so the code needs no analysis. Only the
 
 `explanations/logic.spec.md` holds explanations of this code that worked for Marijn. Skip it, unless Marijn asks for an explanation; then read `explanations/general.spec.md` first.
 
+[[_TOC_]]
+
 ## What it does
 
 State's handlers call Logic. Logic calls the Sleeper services and the Database, and decides when to save. Each class has an interface in the same file, which State uses:

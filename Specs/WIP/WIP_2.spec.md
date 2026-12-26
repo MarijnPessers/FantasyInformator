@@ -11,7 +11,7 @@ Integration tests, no unit tests, in `Tests/FantasyInformator.Tests`, that play 
 
 ## Stand-ins
 
-- A fake file system: the code gets `IFileSystem` injected; the app registers `FileSystem`, the tests `MockFileSystem` (`TestableIO.System.IO.Abstractions`).
+- A fake that takes the place of `ITextFileReader` and `ITextFileWriter`, and keeps the file in memory.
 - EF's InMemory database.
 - Faked data, such as a players list.
 

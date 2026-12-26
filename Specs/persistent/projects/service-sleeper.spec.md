@@ -4,6 +4,8 @@ What this project does and how it works, so the code needs no analysis. Only the
 
 `explanations/service-sleeper.spec.md` holds explanations of this code that worked for Marijn. Skip it, unless Marijn asks for an explanation; then read `explanations/general.spec.md` first.
 
+[[_TOC_]]
+
 ## What it does
 
 It gets data from the Sleeper API and maps it to models. Each method returns `ImportedData<T>`: the list of models, the time of the answer and the caller name. It returns `null` when it failed; a notice has then been pinned.
