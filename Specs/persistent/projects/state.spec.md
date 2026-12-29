@@ -137,7 +137,7 @@ What each Logic method does, and its notices, is under "Logic classes" in `logic
 | Method | What it does |
 |--------|--------------|
 | `TryGetLastCallTime` | Reads the last-call time that belongs to no league. Not there: `false`. |
-| `SetLastCallTimeAsync` | Sends `UpdateLastApiCallsAction`, waits for it, and gives back `true`. The caller name is empty: an Error notice, and `false`. |
+| `SetLastCallTimeAsync` | Sends `UpdateLastApiCallsAction`, waits for it, and gives back whether the state holds the new time. An action that throws ends normally, so only the state shows that it failed: `false`, after the Critical notice of `UncaughtExceptionBehavior`. The caller name is empty: an Error notice, and `false`. |
 | `AddLimitedCallWithUnsavedData`, `RemoveLimitedCallWithUnsavedData` | Send `UpdateLimitedCallsWithUnsavedDataAction` and don't wait for it. |
 
 ### Spinners

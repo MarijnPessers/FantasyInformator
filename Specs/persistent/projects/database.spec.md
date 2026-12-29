@@ -105,7 +105,7 @@ The table `LastApiCalls` holds one time per caller name and league instance. The
 |--------|--------------|
 | `LoadAllAsync` | Puts the saved times in the limited call register, only of the caller names that `ApiCallerNames` in Shared finds in the code. So a time under an old method name is never loaded. |
 | `LoadAsync` | Puts the time of one caller name in the register. No saved time: it puts the time of one year ago there, and saves nothing. |
-| `SaveAsync` | Adds or updates the time in the table, then puts it in the register. The register refuses it, because the caller name is empty: `false`, but the time stays in the table unless a transaction around it is undone. |
+| `SaveAsync` | Adds or updates the time in the table, then puts it in the register. The caller name is empty or the state doesn't hold the time: `false`, but the time stays in the table unless a transaction around it is undone. |
 
 `LoadAsync` and `SaveAsync` also have a version for one league instance. Only tests call those from outside the class. All methods run through `ExternalCallHandler`, so a failure pins a notice and gives back `false`.
 

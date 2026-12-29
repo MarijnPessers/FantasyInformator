@@ -11,7 +11,7 @@ public interface ILimitedCallRegister
     bool TryGetLastCallTime(string callerName, out DateTime lastCallUtc);
 
     /// <summary>
-    /// Sets when a call was last made for one league; returns false when the caller name is empty.
+    /// Sets when a call was last made for one league; returns false when that fails.
     /// </summary>
     Task<bool> SetLastCallTimeAsync(
         string callerName,
@@ -20,7 +20,7 @@ public interface ILimitedCallRegister
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Sets when a call without a league was last made; returns false when the caller name is empty.
+    /// Sets when a call without a league was last made; returns false when that fails.
     /// </summary>
     Task<bool> SetLastCallTimeAsync(
         string callerName,

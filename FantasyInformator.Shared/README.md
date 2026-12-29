@@ -41,6 +41,10 @@ Run every API or database call through `ExternalCallHandler`. A timeout, a cance
 
 Any other error throws on, such as an API call without internet.
 
+### Reading Ids
+
+A save reads the Ids of whole tables. Planned: only the Ids it needs.
+
 ### Mappers
 
 Write a mapper to copy an object of one class into a new object of another class, such as a `Player` into a `PlayerDb`.

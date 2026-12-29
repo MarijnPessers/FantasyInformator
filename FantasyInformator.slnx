@@ -45,6 +45,7 @@
     <File Path="Specs/persistent/projects/solution.spec.md" />
     <File Path="Specs/persistent/projects/state.spec.md" />
     <File Path="Specs/persistent/projects/state-analyzers.spec.md" />
+    <File Path="Specs/persistent/projects/tests.spec.md" />
     <File Path="Specs/persistent/projects/tool-mapgenerator.spec.md" />
   </Folder>
   <Folder Name="/Solution Items/Specs/persistent/projects/explanations/">

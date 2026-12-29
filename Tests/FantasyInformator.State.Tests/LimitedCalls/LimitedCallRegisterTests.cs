@@ -99,14 +99,43 @@ public class LimitedCallRegisterTests
     }
 
     /// <summary>
+    /// Checks that a last-call time that is put in the state gives true.
+    /// </summary>
+    [TestMethod]
+    public async Task SetLastCallTimeAsync_ShouldReturnTrue_WhenTheStateHoldsTheTimeAsync()
+    {
+        var register = new LimitedCallRegister(
+            _serviceProvider.GetRequiredService<ISender<ClientPipeline>>(),
+            _serviceProvider.GetRequiredService<IStore>());
+
+        var result = await register.SetLastCallTimeAsync(
+            CallerName,
+            LeagueInstanceExternalId,
+            TestTime,
+            TestContext.CancellationToken);
+
+        Assert.IsTrue(result);
+    }
+
+    /// <summary>
+    /// Checks that a last-call time that the action didn't put in the state gives false.
+    /// </summary>
+    [TestMethod]
+    public async Task SetLastCallTimeAsync_ShouldReturnFalse_WhenTheStateDoesNotHoldTheTimeAsync()
+    {
+        var result = await _register.SetLastCallTimeAsync(CallerName, TestTime, TestContext.CancellationToken);
+
+        Assert.IsFalse(result);
+    }
+
+    /// <summary>
     /// Checks that the time is sent with an empty league instance when none is given.
     /// </summary>
     [TestMethod]
     public async Task SetLastCallTimeAsync_ShouldSendAnEmptyLeagueInstance_WhenNoneIsGivenAsync()
     {
-        var result = await _register.SetLastCallTimeAsync(CallerName, TestTime, TestContext.CancellationToken);
+        _ = await _register.SetLastCallTimeAsync(CallerName, TestTime, TestContext.CancellationToken);
 
-        Assert.IsTrue(result);
         await _sender.Received(1).Send(
             Arg.Is<ApplicationState.UpdateLastApiCallsAction>(action =>
                 action.LastApiCall.CallerName == CallerName

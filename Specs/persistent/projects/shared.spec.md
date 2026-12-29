@@ -161,7 +161,7 @@ A missing mapper or property shows at the first copy of that pair of classes, no
 The README says what a session record is and how to add one. The classes behind these interfaces are described in `state.spec.md`.
 
 - `INoticeBoard`: pins a notice. A `Notice` holds the severity, header, message, whether the user must see it, the exception and, when needed, data such as raw data that couldn't be written. The severity is a `NoticeLevel`, lowest first: Debug, Information, Success, Warning, Error or Critical. When a notice is made, it takes the time, action name, trace ID and stack trace by itself.
-- `ILimitedCallRegister`: the last-call time per caller name (and per league, when a call is made per league), and which limited calls have unsaved data. A service only asks for times without a league. `SetLastCallTimeAsync` gives back `false` when the caller name is empty. Only tests use the one without a league; Database always gives a league, empty when the call has none.
+- `ILimitedCallRegister`: the last-call time per caller name (and per league, when a call is made per league), and which limited calls have unsaved data. A service only asks for times without a league. `SetLastCallTimeAsync` gives back `false` when the caller name is empty or the state doesn't hold the new time. Only tests use the one without a league; Database always gives a league, empty when the call has none.
 
 ### Registering
 

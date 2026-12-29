@@ -58,6 +58,8 @@ Give `SaveAllAsync` one of these two:
 
 It saves the last-call time too. Either everything is saved, or nothing. Only a new league stays saved when the league instances after it can't be saved.
 
+Saving one fantasy team reads the Ids of all league instances. Planned: only its own.
+
 **A list of models**, for models that the application itself changed. The `State` of each model decides, and everything is saved together or not at all:
 
 | `State` | What the save does |

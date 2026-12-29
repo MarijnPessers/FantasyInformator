@@ -46,7 +46,7 @@ public class LimitedCallRegister(ISender<ClientPipeline> sender, IStore store) :
         };
         await sender.Send(new ApplicationState.UpdateLastApiCallsAction(lastApiCall), cancellationToken);
 
-        return true;
+        return store.GetState<ApplicationState>().LastApiCalls.Contains(lastApiCall);
     }
 
     /// <inheritdoc/>
